@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#25364b">
 <meta name="description" content="Gumani kart — Grocery, daily essentials and restaurant food delivered locally in 25–30 minutes.">
-<title>Gumani kart | Grocery &amp; Daily Essentials</title>
+<title>Gumani Kart | Grocery, Medicines &amp; Daily Essentials</title>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -822,6 +822,9 @@ body.header-dismissed .header {
 @media(max-width:380px){#founderIntro{padding:13px}#founderIntro .founder-grid{gap:9px}#founderIntro .founder-card{padding:7px}#founderIntro .founder-card img{height:220px}}
 @media(prefers-reduced-motion:reduce){#founderIntro{transition:none}}
 
+
+.order-review-box{margin:14px 0;padding:14px;border:1px solid #dbeafe;background:#f8fbff;border-radius:14px}
+.order-review-box h4{margin:0 0 7px;font-size:14px}.order-review-stars{display:flex;gap:7px;margin:10px 0}.order-review-stars button{border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:7px 10px;font-size:20px;color:#d1d5db}.order-review-stars button.selected{color:#f59e0b;border-color:#f59e0b;background:#fffbeb}.order-review-box textarea{width:100%;border:1px solid #dbe2ea;border-radius:10px;padding:10px;min-height:64px}.order-review-box .btnprimary{margin-top:9px}
 </style>
 </head>
 <body class="fk-theme">
@@ -916,7 +919,7 @@ body.header-dismissed .header {
         <div class="sectionhead">
           <div>
             <h2 id="homeProductHeading">Popular Grocery Picks</h2>
-            <div class="subline" id="homeProductSub">Showing curated essentials from our 421-item catalog</div>
+            <div class="subline" id="homeProductSub">Showing grocery, daily essentials and medical products</div>
           </div>
           <button class="seeall" onclick="clearSearchFilter()">Clear filter</button>
         </div>
@@ -944,7 +947,7 @@ body.header-dismissed .header {
     <!-- SEPARATE CATEGORIES VIEW -->
     <section class="view" id="view-categories">
       <div class="sectionhead">
-        <div><h2>All Categories</h2><div class="subline">Shop Grocery, Restaurants, Fresh Fruits and Local Workers</div></div>
+        <div><h2>All Categories</h2><div class="subline">Shop Grocery, Medicines, Restaurants, Fresh Fruits and Local Workers</div></div>
         <button class="seeall" onclick="selectCategory('')">Show All</button>
       </div>
       <div class="categorygrid" id="categoryGrid"></div>
@@ -963,6 +966,7 @@ body.header-dismissed .header {
     <section class="view" id="view-workers">
       <div class="sectionhead"><div><h2>Local Helper &amp; Services Catalog</h2><div class="subline">Electrician, Plumber, Carpenter, AC Technician &amp; Home Services</div></div></div>
       <div class="fk-recent-row" id="helperPhotoStrip"></div>
+      <button class="hero-cta" style="margin:0 0 14px;background:#1769c2" onclick="selectHubGroup('Medicines')">💊 Browse Indian Pharmacist Medicines</button>
       <div class="workerfilters" id="workerFilters"></div>
       <div class="workergrid" id="workerGrid"></div>
     </section>
@@ -991,11 +995,33 @@ body.header-dismissed .header {
       </div>
       <div id="profileContainer"></div>
     </section>
-  </main>
+  
+<!-- Ghumani Kart marketplace bulk catalog importer -->
+<style>
+.gk-catalog-launch{position:fixed;right:14px;bottom:104px;z-index:120;background:#1769c2;color:#fff;border:0;border-radius:999px;padding:12px 15px;font-weight:900;font-size:11px;box-shadow:0 8px 24px #173b6640}
+.gk-catalog-modal{display:none;position:fixed;inset:0;z-index:310;background:#0b1728b8;padding:16px;overflow:auto;align-items:center;justify-content:center}
+.gk-catalog-modal.open{display:flex}.gk-catalog-box{background:#fff;color:#172337;border-radius:20px;width:min(100%,560px);max-height:92dvh;overflow:auto;padding:19px;box-shadow:0 22px 70px #0005}
+.gk-catalog-box h2{font-size:20px;margin:0 0 5px}.gk-catalog-box p{font-size:12px;line-height:1.5;color:#64748b}.gk-catalog-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.gk-catalog-stat{background:#f1f6fb;border-radius:12px;padding:10px;text-align:center}.gk-catalog-stat b{display:block;font-size:18px;color:#1769c2}.gk-catalog-stat small{font-size:9px;color:#64748b}.gk-catalog-box label{display:block;font-size:11px;font-weight:800;margin:12px 0 6px}.gk-catalog-box select,.gk-catalog-box input[type=file]{width:100%;padding:11px;border:1px solid #d8e0e9;border-radius:10px;background:#fff;font-size:12px}.gk-catalog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.gk-catalog-actions button{border:0;border-radius:10px;padding:11px 13px;font-weight:800;font-size:11px;background:#1769c2;color:#fff}.gk-catalog-actions .secondary{background:#edf2f7;color:#1e293b}.gk-catalog-msg{font-size:11px;font-weight:700;margin-top:12px;white-space:pre-wrap}
+</style>
+<button class="gk-catalog-launch" type="button" onclick="openGkCatalogImporter()">＋ Catalog Import</button>
+<div class="gk-catalog-modal" id="gkCatalogModal" onclick="if(event.target===this)closeGkCatalogImporter()">
+ <section class="gk-catalog-box" role="dialog" aria-modal="true" aria-label="Bulk catalog import">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><h2>Ghumani Kart · Bulk Catalog</h2><p style="margin:3px 0 0">Meesho + Flipkart + Blinkit · All categories</p></div><button class="secondary" style="border:0;border-radius:9px;padding:8px 11px" onclick="closeGkCatalogImporter()">✕</button></div>
+  <div class="gk-catalog-stats"><div class="gk-catalog-stat"><b id="gkTotalImported">0</b><small>Imported here</small></div><div class="gk-catalog-stat"><b>1,400</b><small>Meesho target</small></div><div class="gk-catalog-stat"><b>1,500</b><small>Flipkart target</small></div><div class="gk-catalog-stat"><b>2,000</b><small>Blinkit home target</small></div></div>
+  <p><b>CSV upload:</b> Meesho, Flipkart या Blinkit source चुनकर CSV अपलोड करें। Blinkit के लिए घर में उपयोग होने वाले सामान जैसे cleaning, kitchen, bathroom, storage, home care और daily utility products जोड़ें। हर product की असली फोटो, सही कीमत और stock भरें।</p>
+  <label for="gkCatalogSource">Marketplace source</label><select id="gkCatalogSource"><option value="Meesho">Meesho</option><option value="Flipkart">Flipkart</option><option value="Blinkit">Blinkit · Home &amp; Household</option></select>
+  <label for="gkCatalogFile">Product CSV file</label><input id="gkCatalogFile" type="file" accept=".csv,text/csv">
+  <div class="gk-catalog-actions"><button onclick="importGkCatalogCSV()">Import Products</button><button class="secondary" onclick="downloadGkCatalogTemplate()">Download CSV Template</button><button class="secondary" onclick="exportGkCatalogCSV()">Export Imported</button></div>
+  <div id="gkCatalogMsg" class="gk-catalog-msg" aria-live="polite"></div>
+  <p style="font-size:10px">ध्यान दें: 1,400 Meesho, 1,500 Flipkart और 2,000 Blinkit केवल catalog targets हैं—ये products अभी अपने-आप भरे हुए नहीं हैं। यह HTML किसी marketplace से अपने-आप products, photos या live prices नहीं खींचता। केवल अधिकृत seller/export CSV या आपकी अनुमति वाले verified source से data import करें। Imported products की कीमत, फोटो, उपलब्धता और stock publish करने से पहले जाँचें। Import इसी device/browser के local storage में रहता है।</p>
+ </section>
+</div>
+
+</main>
 
   <footer class="footer">
     <div class="footergrid">
-      <div><h3>Gumani kart</h3><p>Your local grocery &amp; food marketplace serving 15 villages around Gumani, Srikund &amp; Barharwa. Cash on Delivery only.</p></div>
+      <div><h3>Gumani kart</h3><p>Your local grocery, medicine &amp; food marketplace serving 15 villages around Gumani, Srikund &amp; Barharwa. Cash on Delivery only.</p></div>
       <div><h3>Explore</h3><a href="#" onclick="switchView('home');return false">Home</a><a href="#" onclick="switchView('categories');return false">Categories</a><a href="#" onclick="switchView('categories');return false">Shop by Category</a></div>
       <div><h3>Support</h3><a href="#" onclick="toast('Estimated delivery: 25–30 minutes (not guaranteed)');return false">Delivery Info</a><a href="#" onclick="switchView('orders');return false">Track Order</a><a href="#" onclick="toast('Support: Gumani kart Local Desk');return false">Contact Support</a></div>
     </div>
@@ -1135,6 +1161,54 @@ products.push(
  {id:'veg-009',name:'Fresh Tomato',brand:'Fresh Vegetables',category:'Fresh Vegetables',unit:'500 g',price:18,mrp:18,img:'https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=700&auto=format&fit=crop&q=88',stock:'In Stock',sellerId:'gumani-grocery',isSample:true},
  {id:'veg-010',name:'Fresh Cucumber',brand:'Fresh Vegetables',category:'Fresh Vegetables',unit:'500 g',price:18,mrp:18,img:'https://images.unsplash.com/photo-1604977042946-1eecc30f269e?w=700&auto=format&fit=crop&q=88',stock:'In Stock',sellerId:'gumani-grocery',isSample:true}
 );
+
+
+// Indian Pharmacist starter catalogue. Prices and stock are intentionally pending seller verification;
+// do not publish as purchasable inventory until the licensed pharmacy confirms SKU, pack, MRP and stock.
+const pharmacyImage=(label)=>'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" rx="34" fill="#f1f6fb"/><rect x="170" y="95" width="260" height="330" rx="24" fill="#fff" stroke="#cbd5e1" stroke-width="8"/><rect x="190" y="135" width="220" height="70" rx="12" fill="#1769c2"/><path d="M300 148v44M278 170h44" stroke="#fff" stroke-width="14" stroke-linecap="round"/><text x="300" y="270" text-anchor="middle" font-family="Arial" font-size="25" font-weight="bold" fill="#1e293b">${label.replace(/[<>&]/g,'')}</text><text x="300" y="475" text-anchor="middle" font-family="Arial" font-size="23" fill="#64748b">PACK IMAGE PENDING</text><text x="300" y="515" text-anchor="middle" font-family="Arial" font-size="17" fill="#64748b">Indian Pharmacist</text></svg>`);
+const pharmacyStarter=[
+ ['med-001','Paracetamol 500 mg','Generic','10 tablets','OTC / pharmacist confirmation'],
+ ['med-002','Paracetamol 650 mg','Generic','15 tablets','OTC / pharmacist confirmation'],
+ ['med-003','ORS Sachet','WHO-formula ORS','1 sachet','OTC / pharmacist confirmation'],
+ ['med-004','Cetirizine 10 mg','Generic','10 tablets','Schedule / pharmacist check'],
+ ['med-005','Antacid Chewable Tablets','Generic','10 tablets','OTC / pharmacist confirmation'],
+ ['med-006','Pantoprazole 40 mg','Generic','10 tablets','Prescription verification required'],
+ ['med-007','Azithromycin 500 mg','Generic','3 tablets','Prescription verification required'],
+ ['med-008','Amoxicillin 500 mg','Generic','10 capsules','Prescription verification required'],
+ ['med-009','Zerol-SP','Brand / composition to verify','10 tablets','Prescription verification required'],
+ ['med-010','Vitamin C Tablets','Generic','10 tablets','Pack and strength to verify'],
+ ['med-011','Multivitamin Tablets','Generic','10 tablets','Pack and composition to verify'],
+ ['med-012','Cough Syrup','Brand / formulation to verify','100 ml','Formulation and age suitability to verify'],
+ ['med-013','Antiseptic Liquid','Generic','100 ml','Pack and MRP to verify'],
+ ['med-014','Calamine Lotion','Generic','100 ml','Pack and MRP to verify'],
+ ['med-015','Digital Thermometer','Healthcare device','1 unit','Device model and warranty to verify']
+].map(([id,name,brand,unit,verification])=>({id,name,brand,category:'Medicines',unit,price:0,mrp:0,img:pharmacyImage(name),stock:'Verification Pending',sellerId:'indian-pharmacist',sellerName:'Indian Pharmacist',sellerCode:'IP-GK-001 (demo; activate after verification)',isSample:true,pricePending:true,verification, prescriptionRequired:verification.includes('Prescription')}));
+products.push(...pharmacyStarter);
+
+// Household and daily-use products added for the expanded catalogue.
+// Prices are indicative sample prices only; seller must confirm local MRP/stock before sale.
+const householdAdditions=[
+ ['home-001','Microfiber Floor Mop','Gumani Home','1 piece',199,249,'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=700&q=85'],
+ ['home-002','Cotton Floor Pocha Mop','Gumani Home','1 piece',99,129,'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=700&q=85'],
+ ['home-003','Spin Mop with Bucket','Gumani Home','1 set',499,699,'https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?auto=format&fit=crop&w=700&q=85'],
+ ['home-004','Floor Wiper','Gumani Home','1 piece',89,120,'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=700&q=85'],
+ ['home-005','Dalmia Gold Big Brand Tea','Dalmia Gold','250 g Jar',158,190,'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=700&q=85'],
+ ['home-006','Dalmia Gold Tea','Dalmia Gold','500 g',255,255,'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=700&q=85'],
+ ['home-007','Parachute Pure Coconut Oil','Parachute','100 ml',65,69,'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=700&q=85'],
+ ['home-008','Parachute Pure Coconut Oil','Parachute','200 ml',139,145,'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=700&q=85'],
+ ['home-009','Parachute Pure Coconut Oil','Parachute','300 ml',169,199,'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=700&q=85'],
+ ['home-010','Parachute Pure Coconut Oil','Parachute','600 ml',314,349,'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=700&q=85'],
+ ['home-011','Scotch-Brite Scrub Sponge','Scotch-Brite','Pack of 2',38,45,'https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?auto=format&fit=crop&w=700&q=85'],
+ ['home-012','Lizol Disinfectant Floor Cleaner','Lizol','500 ml',120,135,'https://images.unsplash.com/photo-1563453392212-326f5e854473?auto=format&fit=crop&w=700&q=85'],
+ ['home-013','Colin Glass Cleaner','Colin','500 ml',108,120,'https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?auto=format&fit=crop&w=700&q=85'],
+ ['home-014','Vim Dishwash Bar','Vim','200 g',25,30,'https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?auto=format&fit=crop&w=700&q=85'],
+ ['home-015','Good Knight Mosquito Refill','Good Knight','45 ml',75,85,'https://images.unsplash.com/photo-1583947581924-a6d4f6f3f1b7?auto=format&fit=crop&w=700&q=85'],
+ ['home-016','Surf Excel Easy Wash','Surf Excel','1 kg',125,140,'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=700&q=85'],
+ ['home-017','Ariel Matic Liquid','Ariel','1 L',225,250,'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=700&q=85'],
+ ['home-018','Dettol Original Soap','Dettol','Pack of 4',145,160,'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=700&q=85']
+].map(([id,name,brand,unit,price,mrp,img])=>({id,name,brand,category:'Home Care & Cleaning',unit,price,mrp,img:img.replace('photo-158157873 ?','photo-158157873?'),stock:'Seller confirmation required',sellerId:'gumani-grocery',isSample:true,priceIndicative:true}));
+products.push(...householdAdditions);
+
 
 
 
@@ -1561,14 +1635,14 @@ function productCardHTML(p){
     <div class="productunit">${p.unit} · ${p.category}</div>
     <div class="product-policy-mini"><span>↩ No returns</span><span>💵 COD</span><span>⚡ 20–30 min*</span></div>
     <div class="productbottom">
-      <div><div class="price">${money(p.price)}</div>${p.mrp>p.price?`<div class="mrp">${money(p.mrp)}</div>`:''}</div>
-      <button class="addbtn" onclick="event.stopPropagation();addToCart('${p.id}')">ADD TO CART</button>
+      <div><div class="price">${p.pricePending?'Price on verification':money(p.price)}</div>${p.mrp>p.price?`<div class="mrp">${money(p.mrp)}</div>`:''}</div>
+      ${p.pricePending?'<span class="addbtn" style="font-size:9px">VERIFY FIRST</span>':`<button class="addbtn" onclick="event.stopPropagation();addToCart('${p.id}')">ADD TO CART</button>`}
     </div>
   </article>`;
 }
 
 function productSearchText(p){
-  const aliases={'atta & flour':'atta aata आटा flour wheat','rice & dal':'chawal चावल dal दाल','oil & ghee':'tel तेल ghee घी','fresh fruits':'fruit fruits फल','fresh vegetables':'sabzi सब्जी vegetable vegetables','dairy':'milk दूध dahi दही paneer पनीर','spices & salt':'masala मसाला namak नमक','home care & cleaning':'cleaner detergent साबुन सफाई'};
+  const aliases={'atta & flour':'atta aata आटा flour wheat','rice & dal':'chawal चावल dal दाल','oil & ghee':'tel तेल ghee घी','fresh fruits':'fruit fruits फल','fresh vegetables':'sabzi सब्जी vegetable vegetables','dairy':'milk दूध dahi दही paneer पनीर','spices & salt':'masala मसाला namak नमक','home care & cleaning':'cleaner detergent साबुन सफाई','medicines':'medicine medical pharmacy pharmacist tablet capsule syrup paracetamol zerolsp zerol-sp zerol sp दवा दवाई'};
   return [p.name,p.brand,p.category,p.unit,aliases[String(p.category||'').toLowerCase()]||''].join(' ').toLowerCase();
 }
 function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1611,6 +1685,7 @@ async function openProductDetail(id){
       <div class="detail-brand">${safeText(p.brand||'Gumani kart')}</div><h3>${safeText(p.name)}</h3>
       <div class="fk-detail-price-big">${disc?`<span class="fk-detail-disc">↓${disc}%</span>`:''}${p.mrp>p.price?`<span class="fk-detail-mrp">${money(p.mrp)}</span>`:''}<span class="fk-detail-price">${money(p.price)}</span></div>
       <div class="detail-meta">${safeText(p.category)} · ${safeText(p.stock||'In Stock')}</div>
+      ${p.pricePending?`<div style="margin:12px 0;padding:12px;border:1px solid #f0d59b;background:#fff8e8;border-radius:12px;font-size:11px;color:#795516"><b>Catalogue preview only</b><br>Price, actual pack image, composition, MRP and stock must be confirmed by Indian Pharmacist before listing. ${safeText(p.verification||'')}</div>`:''}
       ${variants.length>1?`<div class="variant-row"><b>Available pack sizes</b><div>${variants.map(v=>`<button class="variant-chip ${v.id===p.id?'selected':''}" onclick="openProductDetail('${v.id}')">${safeText(v.unit)}</button>`).join('')}</div></div>`:''}
       <h4>Product Description</h4><p>${safeText(productDescription(p))}</p>
       <div class="fk-trust-strip">
@@ -1622,10 +1697,9 @@ async function openProductDetail(id){
         <span class="fk-cod-stamp">COD</span>
         <div><b>Cash on Delivery Available</b><small>No returns after delivery. Wrong, damaged or missing item? Contact Gumani kart support.</small></div>
       </div>
-      <div class="seller-panel"><span>SELLER</span><b>${seller}</b><small>Local seller · COD available</small></div>
+      <div class="seller-panel"><span>SELLER</span><b>${seller}</b><small>${p.category==='Medicines'?'Seller ID: '+safeText(p.sellerCode||'Pending')+' · licence and pharmacist verification required':'Local seller · COD available'}</small></div>
       <div class="detail-actions detail-sticky-actions">
-        <button class="btnsecondary fk-add-btn" onclick="addToCart('${p.id}');this.textContent='Added ✓'">Add to Cart</button>
-        <button class="btnprimary buy-shine fk-buy-btn" onclick="buyNow('${p.id}')">Buy Now <small>${money(p.price)}</small></button>
+        ${p.pricePending?'<button class="btnsecondary fk-add-btn" disabled>Verification pending</button><button class="btnprimary fk-buy-btn" disabled>Not available to order yet</button>':`<button class="btnsecondary fk-add-btn" onclick="addToCart('${p.id}');this.textContent='Added ✓'">Add to Cart</button><button class="btnprimary buy-shine fk-buy-btn" onclick="buyNow('${p.id}')">Buy Now <small>${money(p.price)}</small></button>`}
       </div>
       <section class="suggested-products"><h3>Suggested Products</h3><div class="suggested-grid">${suggestions.map(x=>`<button class="suggested-item" onclick="openProductDetail('${x.id}')"><img src="${x.img||PLACEHOLDER_SVG}" alt="${safeText(x.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"><b>${safeText(x.name)}</b><span>${money(x.price)}</span></button>`).join('')||'<p>More products coming soon.</p>'}</div></section>
       <div class="review-section"><h3>Customer Ratings &amp; Reviews</h3>${(()=>{const rt=getProductRatingInfo(p);return rt.reviews.map(r=>`<div class="fk-sample-review"><div class="fk-sample-review-top"><b>${safeText(r.name)}</b><span class="fk-sample-review-stars">${'★'.repeat(r.stars)} ${r.stars}.0</span></div><p>${safeText(r.text)}</p></div>`).join('');})()}</div>
@@ -1656,7 +1730,7 @@ function renderSearchSuggestions(){
   const matches=uniqueCatalogProducts(products.filter(p=>productSearchText(p).includes(q))).slice(0,6);
   const cats=[...new Set(products.filter(p=>p.category.toLowerCase().includes(q)||p.name.toLowerCase().includes(q)).map(p=>p.category))].slice(0,3);
   const foodMatches=restaurants.filter(r=>`${r.item} ${r.name}`.toLowerCase().includes(q)).slice(0,3);
-  box.innerHTML=(matches.length?matches.map(p=>`<button class="suggestion" onclick="document.getElementById('searchInput').value='${safeText(p.name).replace(/'/g,"\\'")}';runProductSearch()"><img src="${p.img||PLACEHOLDER_SVG}" alt=""><span><b>${safeText(p.name)}</b><small>${safeText(p.category)} · ${safeText(p.unit)}</small></span><strong>${money(p.price)}</strong></button>`).join(''):'<div class="suggestion-empty">No exact product found. Try another spelling.</div>')+(foodMatches.length?`<div class="suggestion-cats">Restaurant dishes: ${foodMatches.map(r=>`<button onclick="document.getElementById('searchInput').value='${safeText(r.item)}';renderFood();runProductSearch()">${safeText(r.item)}</button>`).join('')}</div>`:'')+(cats.length?`<div class="suggestion-cats">Categories: ${cats.map(c=>`<button onclick="selectHomeCategory('${safeText(c).replace(/'/g,"\\'")}')">${safeText(c)}</button>`).join('')}</div>`:'');
+  box.innerHTML=(matches.length?matches.map(p=>`<button class="suggestion" onclick="document.getElementById('searchInput').value='${safeText(p.name).replace(/'/g,"\\'")}';runProductSearch()"><img src="${p.img||PLACEHOLDER_SVG}" alt=""><span><b>${safeText(p.name)}</b><small>${safeText(p.category)} · ${safeText(p.unit)}</small></span><strong>${p.pricePending?'Verify price':money(p.price)}</strong></button>`).join(''):'<div class="suggestion-empty">No exact product found. Try another spelling.</div>')+(foodMatches.length?`<div class="suggestion-cats">Restaurant dishes: ${foodMatches.map(r=>`<button onclick="document.getElementById('searchInput').value='${safeText(r.item)}';renderFood();runProductSearch()">${safeText(r.item)}</button>`).join('')}</div>`:'')+(cats.length?`<div class="suggestion-cats">Categories: ${cats.map(c=>`<button onclick="selectHomeCategory('${safeText(c).replace(/'/g,"\\'")}')">${safeText(c)}</button>`).join('')}</div>`:'');
   box.hidden=false;
 }
 
@@ -1724,16 +1798,18 @@ const HUB_GROUPS = [
   {label:'Grocery',keys:['Rice & Dal','Oil & Ghee','Spices & Salt','Atta & Flour','Snacks','Beverages','Dairy','Personal Care','Home Care & Cleaning','Baby Care','Fresh Vegetables','Cleaning','Bakery','Frozen Food']},
   {label:'Restaurant',keys:['Restaurant Food']},
   {label:'Fruits',keys:['Fresh Fruits']},
-  {label:'Workers',keys:[]}
+  {label:'Workers',keys:[]},
+  {label:'Medicines',keys:['Medicines']}
 ];
 let activeHubGroup='All';
 function renderQuickCategories(){
  const box=document.getElementById('quickCategories');if(!box)return;
- box.innerHTML=HUB_GROUPS.map(g=>`<button class="quick-cat ${activeHubGroup===g.label?'active':''}" onclick="selectHubGroup('${g.label}')">${g.label==='Restaurant'?'🍽️ Restaurant':g.label==='Grocery'?'🛒 Grocery':g.label==='Fruits'?'🍎 Fruits':g.label==='Workers'?'🧰 Workers':'All'}</button>`).join('');
+ box.innerHTML=HUB_GROUPS.map(g=>`<button class="quick-cat ${activeHubGroup===g.label?'active':''}" onclick="selectHubGroup('${g.label}')">${g.label==='Restaurant'?'🍽️ Restaurant':g.label==='Grocery'?'🛒 Grocery':g.label==='Fruits'?'🍎 Fruits':g.label==='Workers'?'🧰 Workers':g.label==='Medicines'?'💊 Medicines':'All'}</button>`).join('');
 }
 function selectHubGroup(label){
  activeHubGroup=label;selectedCategory='';document.getElementById('searchInput').value='';renderQuickCategories();
  if(label==='Workers'){switchView('workers');renderWorkers();return;}
+ if(label==='Medicines'){selectedCategory='Medicines';switchView('categories');renderCategoriesView();document.getElementById('catProductsHeading').textContent='Indian Pharmacist · Medicines';document.getElementById('catProductsSub').textContent='Medicine listings are subject to pharmacist, prescription and stock verification.';document.getElementById('catProductsHeading').scrollIntoView({behavior:'smooth'});return;}
  switchView(label==='Restaurant'?'home':label==='Fruits'?'categories':label==='Grocery'?'categories':'home');
  if(label==='Restaurant'){
   document.getElementById('homeProductHeading').textContent='Restaurant Menu';document.getElementById('homeProductSub').textContent='Meals, biryani, tandoori, pizza and snacks';
@@ -1992,6 +2068,8 @@ function setVillage(v){
 
 function addToCart(id){
   const p=products.find(x=>x.id===id);if(!p)return;
+  if(p.pricePending){toast('Indian Pharmacist must verify the exact pack, MRP, stock and licence before this medicine can be ordered.');return;}
+  if(p.prescriptionRequired){toast('A valid prescription and pharmacist approval are required.');return;}
   const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({...p,qty:1});
   updateCartCount();saveCartToFirestore();toast(p.name+' added to cart');
 }
@@ -2688,6 +2766,50 @@ function renderCustomerOrdersFromCache(){
     </button>`;
   }).join('');
 }
+async function creditEligibleOrderCoins(order){
+  if(!currentUser||!db||!order||order.status!=='Delivered'||order.ghCoinsCredited||!order.ghCoinsPending)return false;
+  const deliveredAt=gkTrackingDate(order.deliveredAt), eligibleAt=gkTrackingDate(order.coinEligibleAt);
+  const readyAt=eligibleAt||(deliveredAt?new Date(deliveredAt.getTime()+30*60000):null);
+  if(!readyAt||Date.now()<readyAt.getTime())return false;
+  const orderRef=db.collection('gumaniHubOrders').doc(order.id), userRef=db.collection('gumaniHubUsers').doc(currentUser.uid);
+  try{
+    await db.runTransaction(async tx=>{
+      const os=await tx.get(orderRef), us=await tx.get(userRef);
+      if(!os.exists)return;
+      const od=os.data()||{}; if(od.ghCoinsCredited||od.status!=='Delivered')return;
+      const coins=Math.max(0,Number(od.ghCoinsPending||0)); if(!coins)return;
+      const ud=us.exists?(us.data()||{}):{};
+      tx.set(userRef,{ghCoins:Number(ud.ghCoins||0)+coins,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      tx.update(orderRef,{ghCoinsCredited:true,ghCoinsCreditedAt:firebase.firestore.FieldValue.serverTimestamp(),ghCoinsPending:0});
+    });
+    const fresh=await userRef.get(); if(fresh.exists)userProfile={...userProfile,...fresh.data()};
+    return true;
+  }catch(e){console.warn('Mega Coin credit pending:',e);return false;}
+}
+function canReviewDeliveredOrder(order){
+ const delivered=gkTrackingDate(order?.deliveredAt);return order?.status==='Delivered'&&delivered&&Date.now()>=delivered.getTime()+30*60000;
+}
+function openOrderReview(orderId){
+ const order=customerOrdersCache.find(x=>x.id===orderId);if(!order||!canReviewDeliveredOrder(order)){toast('Rating will be available 30 minutes after delivery.');return;}
+ if(order.customerRating){toast('You have already rated this order.');return;}
+ openSheet('Rate your order','Your feedback helps improve Gumani Kart.',`<div class="order-review-box"><h4>How was your delivery?</h4><div class="order-review-stars" id="orderReviewStars">${[1,2,3,4,5].map(n=>`<button type="button" onclick="selectOrderRating(${n})" aria-label="${n} stars">★</button>`).join('')}</div><textarea id="orderReviewText" placeholder="Share your experience (optional)"></textarea><button class="btnprimary" onclick="submitOrderReview('${orderId}')">Submit Rating</button></div>`);
+ window.selectedOrderRating=5;selectOrderRating(5);
+}
+function selectOrderRating(n){window.selectedOrderRating=n;document.querySelectorAll('#orderReviewStars button').forEach((b,i)=>b.classList.toggle('selected',i<n));}
+async function submitOrderReview(orderId){
+ const rating=Number(window.selectedOrderRating||0),comment=(document.getElementById('orderReviewText')?.value||'').trim();
+ if(!currentUser||!db||rating<1||rating>5){toast('Please sign in and choose a rating.');return;}
+ try{
+  const ref=db.collection('gumaniHubOrders').doc(orderId),snap=await ref.get();
+  if(!snap.exists||snap.data().customerUid!==currentUser.uid){toast('Order not found.');return;}
+  const o=snap.data();if(!canReviewDeliveredOrder(o)){toast('Rating unlocks 30 minutes after delivery.');return;}if(o.customerRating){toast('Rating already submitted.');return;}
+  await ref.update({customerRating:rating,customerReview:comment,customerRatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection('gumaniHubOrderReviews').doc(orderId).set({orderId,customerUid:currentUser.uid,customerName:o.customerName||currentUser.displayName||'Customer',rating,comment,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  const cached=customerOrdersCache.find(x=>x.id===orderId);if(cached){cached.customerRating=rating;cached.customerReview=comment;}
+  closeSheet();toast('Thank you! Your order rating is saved.');openOrderDetails(orderId);
+ }catch(e){console.error(e);toast('Could not save rating. Please try again.');}
+}
+
 async function loadCustomerOrders(){
   const box=document.getElementById('ordersContainer');
   if(!box)return;
@@ -2702,6 +2824,7 @@ async function loadCustomerOrders(){
     const snap=await db.collection('gumaniHubOrders').where('customerUid','==',currentUser.uid).get();
     let liveRows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     await autoCancelOverdueOrders(liveRows);
+    for(const order of liveRows){if(canReviewDeliveredOrder(order)&&!order.ghCoinsCredited)await creditEligibleOrderCoins(order);}
     const localCancelled=getLocalCancelledOrders();
     const liveIds=new Set(liveRows.filter(x=>!x.localOnly).map(x=>x.id));
     customerOrdersCache=[...liveRows.filter(x=>!x.localOnly),...localCancelled.filter(x=>!liveIds.has(x.id))];
@@ -2818,6 +2941,7 @@ async function openOrderDetails(orderId){
      if(!doc.exists){toast('Order not found');return;}
      o={id:doc.id,...doc.data()};
      await autoCancelOverdueOrders([o]);
+     if(canReviewDeliveredOrder(o)&&!o.ghCoinsCredited)await creditEligibleOrderCoins(o);
    }
    openSheet('Order Details',`Order #${o.id.slice(0,8).toUpperCase()} · ${canonicalOrderStatus(o.status||'Pending')}`,`
      <div class="order-full">
@@ -2837,6 +2961,7 @@ async function openOrderDetails(orderId){
        <h3>Delivery address</h3>
        <div class="order-info"><p><b>${safeText(o.customerName||'Customer')}</b> · ${safeText(o.customerPhone||'')}</p><p>${safeText(o.village||'')} · ${safeText(o.address||'')}</p></div>
        ${['Out for delivery','Dispatched'].includes(o.status)&&o.qrToken&&!o.qrUsed?`<button class="btnprimary" onclick="showDeliveryQR('${o.id}','${o.qrToken}')">Show delivery QR</button>`:''}
+       ${o.status==='Delivered'?(canReviewDeliveredOrder(o)?(o.customerRating?`<div class="order-review-box"><b>Your rating: ${'★'.repeat(Number(o.customerRating))}</b><p>Thanks for your feedback!</p></div>`:`<div class="order-review-box"><h4>⭐ Rate your order</h4><p style="font-size:11px;color:#64748b">Rating is available 30 minutes after delivery.</p><button class="btnprimary" onclick="openOrderReview('${o.id}')">Rate this order</button></div>`):`<div class="order-review-box"><b>Rating unlocks 30 minutes after delivery.</b></div>`):''}
        ${['Pending','Confirmation Call','Confirmed'].includes(o.status||'Pending')?`<button type="button" class="fk-cancel-btn" onclick="openCancelOrderSheet('${o.id}')">Cancel Order</button>`:(o.status==='Cancelled'?`<div class="fk-cancel-note"><b>Order Cancelled</b>${o.cancelReason?` · Reason: ${safeText(o.cancelReason)}`:''}${o.cancelDescription?`<div style="margin-top:3px">${safeText(o.cancelDescription)}</div>`:''}</div>`:`<div class="fk-cancel-note">Order cancellation is not available after packing has started.</div>`)}
      </div>`);
    document.getElementById('overlay').classList.add('order-fullscreen');
@@ -3459,6 +3584,19 @@ async function loadSellerProducts(){
     renderHomeProducts();
   }catch(e){}
 }
+
+
+// Marketplace catalog import: local browser storage; never invent marketplace data.
+const GK_IMPORT_KEY='gkMarketplaceCatalogV1';
+function gkImportedRows(){try{return JSON.parse(localStorage.getItem(GK_IMPORT_KEY)||'[]')}catch(e){return []}}
+function gkCsvParse(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++}else if(c==='"'){quoted=!quoted}else if(c===','&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);if(!rows.length)return [];const headers=rows.shift().map(x=>x.trim().toLowerCase());return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||'').trim()])))}
+function openGkCatalogImporter(){document.getElementById('gkCatalogModal').classList.add('open');gkUpdateCatalogStats()}
+function closeGkCatalogImporter(){document.getElementById('gkCatalogModal').classList.remove('open')}
+function gkUpdateCatalogStats(){const el=document.getElementById('gkTotalImported');if(el)el.textContent=gkImportedRows().length.toLocaleString('en-IN')}
+function downloadGkCatalogTemplate(){const csv='id,name,brand,category,unit,price,mrp,img,stock\nBL-0001,Example home utility item,Brand,Home & Kitchen,1 pc,99,129,https://example.com/product.jpg,In Stock\nBL-0002,Example floor cleaning item,Brand,Home Care & Cleaning,1 pc,149,179,https://example.com/product2.jpg,In Stock\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ghumani-kart-catalog-template.csv';a.click();URL.revokeObjectURL(a.href)}
+function importGkCatalogCSV(){const file=document.getElementById('gkCatalogFile').files[0],msg=document.getElementById('gkCatalogMsg');if(!file){msg.textContent='पहले CSV file चुनें।';return}const source=document.getElementById('gkCatalogSource').value;const reader=new FileReader();reader.onload=()=>{try{const rows=gkCsvParse(String(reader.result||''));let added=0,skipped=0;const existing=gkImportedRows();rows.forEach((r,i)=>{const name=r.name||r.title,price=Number(r.price||r.selling_price),category=r.category||r.product_category;if(!name||!category||!(price>0)){skipped++;return}const id=String(r.id||r.sku||`${source.toLowerCase()}-${Date.now()}-${i}`).replace(/[^a-zA-Z0-9_-]/g,'-');const item={id,name,brand:r.brand||'Unbranded',category,unit:r.unit||r.size||'1 pc',price,mrp:Number(r.mrp||r.original_price||price),img:/^https:\/\//i.test(r.img||r.image||r.image_url||'')?(r.img||r.image||r.image_url):PLACEHOLDER_SVG,stock:r.stock||'In Stock',sellerId:'gumani-grocery',source,isSample:false,importedFrom:source};if(existing.some(x=>x.id===id)){skipped++;return}existing.push(item);products.push(item);added++});localStorage.setItem(GK_IMPORT_KEY,JSON.stringify(existing));renderHomeProducts();renderHomeCategories();gkUpdateCatalogStats();msg.textContent=`${added} products imported from ${source}. ${skipped} rows skipped (missing name/category/valid price or duplicate ID).`;document.getElementById('gkCatalogFile').value=''}catch(e){console.error(e);msg.textContent='CSV पढ़ने में समस्या आई। Template के columns के अनुसार CSV बनाएं।'}};reader.readAsText(file)}
+function exportGkCatalogCSV(){const rows=gkImportedRows();if(!rows.length){document.getElementById('gkCatalogMsg').textContent='अभी export करने के लिए imported products नहीं हैं।';return}const cols=['id','name','brand','category','unit','price','mrp','img','stock','source'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[cols.join(','),...rows.map(r=>cols.map(c=>q(r[c])).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ghumani-kart-imported-products.csv';a.click();URL.revokeObjectURL(a.href)}
+(function restoreGkImportedCatalog(){gkImportedRows().forEach(p=>{if(!products.some(x=>x.id===p.id))products.push(p)})})();
 
 renderHomeProducts();
 renderBrands();
