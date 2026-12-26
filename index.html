@@ -996,26 +996,7 @@ body.header-dismissed .header {
       <div id="profileContainer"></div>
     </section>
   
-<!-- Ghumani Kart marketplace bulk catalog importer -->
-<style>
-.gk-catalog-launch{position:fixed;right:14px;bottom:104px;z-index:120;background:#1769c2;color:#fff;border:0;border-radius:999px;padding:12px 15px;font-weight:900;font-size:11px;box-shadow:0 8px 24px #173b6640}
-.gk-catalog-modal{display:none;position:fixed;inset:0;z-index:310;background:#0b1728b8;padding:16px;overflow:auto;align-items:center;justify-content:center}
-.gk-catalog-modal.open{display:flex}.gk-catalog-box{background:#fff;color:#172337;border-radius:20px;width:min(100%,560px);max-height:92dvh;overflow:auto;padding:19px;box-shadow:0 22px 70px #0005}
-.gk-catalog-box h2{font-size:20px;margin:0 0 5px}.gk-catalog-box p{font-size:12px;line-height:1.5;color:#64748b}.gk-catalog-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.gk-catalog-stat{background:#f1f6fb;border-radius:12px;padding:10px;text-align:center}.gk-catalog-stat b{display:block;font-size:18px;color:#1769c2}.gk-catalog-stat small{font-size:9px;color:#64748b}.gk-catalog-box label{display:block;font-size:11px;font-weight:800;margin:12px 0 6px}.gk-catalog-box select,.gk-catalog-box input[type=file]{width:100%;padding:11px;border:1px solid #d8e0e9;border-radius:10px;background:#fff;font-size:12px}.gk-catalog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.gk-catalog-actions button{border:0;border-radius:10px;padding:11px 13px;font-weight:800;font-size:11px;background:#1769c2;color:#fff}.gk-catalog-actions .secondary{background:#edf2f7;color:#1e293b}.gk-catalog-msg{font-size:11px;font-weight:700;margin-top:12px;white-space:pre-wrap}
-</style>
-<button class="gk-catalog-launch" type="button" onclick="openGkCatalogImporter()">＋ Catalog Import</button>
-<div class="gk-catalog-modal" id="gkCatalogModal" onclick="if(event.target===this)closeGkCatalogImporter()">
- <section class="gk-catalog-box" role="dialog" aria-modal="true" aria-label="Bulk catalog import">
-  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><h2>Ghumani Kart · Bulk Catalog</h2><p style="margin:3px 0 0">Meesho + Flipkart + Blinkit · All categories</p></div><button class="secondary" style="border:0;border-radius:9px;padding:8px 11px" onclick="closeGkCatalogImporter()">✕</button></div>
-  <div class="gk-catalog-stats"><div class="gk-catalog-stat"><b id="gkTotalImported">0</b><small>Imported here</small></div><div class="gk-catalog-stat"><b>1,400</b><small>Meesho target</small></div><div class="gk-catalog-stat"><b>1,500</b><small>Flipkart target</small></div><div class="gk-catalog-stat"><b>2,000</b><small>Blinkit home target</small></div></div>
-  <p><b>CSV upload:</b> Meesho, Flipkart या Blinkit source चुनकर CSV अपलोड करें। Blinkit के लिए घर में उपयोग होने वाले सामान जैसे cleaning, kitchen, bathroom, storage, home care और daily utility products जोड़ें। हर product की असली फोटो, सही कीमत और stock भरें।</p>
-  <label for="gkCatalogSource">Marketplace source</label><select id="gkCatalogSource"><option value="Meesho">Meesho</option><option value="Flipkart">Flipkart</option><option value="Blinkit">Blinkit · Home &amp; Household</option></select>
-  <label for="gkCatalogFile">Product CSV file</label><input id="gkCatalogFile" type="file" accept=".csv,text/csv">
-  <div class="gk-catalog-actions"><button onclick="importGkCatalogCSV()">Import Products</button><button class="secondary" onclick="downloadGkCatalogTemplate()">Download CSV Template</button><button class="secondary" onclick="exportGkCatalogCSV()">Export Imported</button></div>
-  <div id="gkCatalogMsg" class="gk-catalog-msg" aria-live="polite"></div>
-  <p style="font-size:10px">ध्यान दें: 1,400 Meesho, 1,500 Flipkart और 2,000 Blinkit केवल catalog targets हैं—ये products अभी अपने-आप भरे हुए नहीं हैं। यह HTML किसी marketplace से अपने-आप products, photos या live prices नहीं खींचता। केवल अधिकृत seller/export CSV या आपकी अनुमति वाले verified source से data import करें। Imported products की कीमत, फोटो, उपलब्धता और stock publish करने से पहले जाँचें। Import इसी device/browser के local storage में रहता है।</p>
- </section>
-</div>
+<!-- Marketplace CSV importer removed as requested. -->
 
 </main>
 
@@ -3586,17 +3567,7 @@ async function loadSellerProducts(){
 }
 
 
-// Marketplace catalog import: local browser storage; never invent marketplace data.
-const GK_IMPORT_KEY='gkMarketplaceCatalogV1';
-function gkImportedRows(){try{return JSON.parse(localStorage.getItem(GK_IMPORT_KEY)||'[]')}catch(e){return []}}
-function gkCsvParse(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++}else if(c==='"'){quoted=!quoted}else if(c===','&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);if(!rows.length)return [];const headers=rows.shift().map(x=>x.trim().toLowerCase());return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||'').trim()])))}
-function openGkCatalogImporter(){document.getElementById('gkCatalogModal').classList.add('open');gkUpdateCatalogStats()}
-function closeGkCatalogImporter(){document.getElementById('gkCatalogModal').classList.remove('open')}
-function gkUpdateCatalogStats(){const el=document.getElementById('gkTotalImported');if(el)el.textContent=gkImportedRows().length.toLocaleString('en-IN')}
-function downloadGkCatalogTemplate(){const csv='id,name,brand,category,unit,price,mrp,img,stock\nBL-0001,Example home utility item,Brand,Home & Kitchen,1 pc,99,129,https://example.com/product.jpg,In Stock\nBL-0002,Example floor cleaning item,Brand,Home Care & Cleaning,1 pc,149,179,https://example.com/product2.jpg,In Stock\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ghumani-kart-catalog-template.csv';a.click();URL.revokeObjectURL(a.href)}
-function importGkCatalogCSV(){const file=document.getElementById('gkCatalogFile').files[0],msg=document.getElementById('gkCatalogMsg');if(!file){msg.textContent='पहले CSV file चुनें।';return}const source=document.getElementById('gkCatalogSource').value;const reader=new FileReader();reader.onload=()=>{try{const rows=gkCsvParse(String(reader.result||''));let added=0,skipped=0;const existing=gkImportedRows();rows.forEach((r,i)=>{const name=r.name||r.title,price=Number(r.price||r.selling_price),category=r.category||r.product_category;if(!name||!category||!(price>0)){skipped++;return}const id=String(r.id||r.sku||`${source.toLowerCase()}-${Date.now()}-${i}`).replace(/[^a-zA-Z0-9_-]/g,'-');const item={id,name,brand:r.brand||'Unbranded',category,unit:r.unit||r.size||'1 pc',price,mrp:Number(r.mrp||r.original_price||price),img:/^https:\/\//i.test(r.img||r.image||r.image_url||'')?(r.img||r.image||r.image_url):PLACEHOLDER_SVG,stock:r.stock||'In Stock',sellerId:'gumani-grocery',source,isSample:false,importedFrom:source};if(existing.some(x=>x.id===id)){skipped++;return}existing.push(item);products.push(item);added++});localStorage.setItem(GK_IMPORT_KEY,JSON.stringify(existing));renderHomeProducts();renderHomeCategories();gkUpdateCatalogStats();msg.textContent=`${added} products imported from ${source}. ${skipped} rows skipped (missing name/category/valid price or duplicate ID).`;document.getElementById('gkCatalogFile').value=''}catch(e){console.error(e);msg.textContent='CSV पढ़ने में समस्या आई। Template के columns के अनुसार CSV बनाएं।'}};reader.readAsText(file)}
-function exportGkCatalogCSV(){const rows=gkImportedRows();if(!rows.length){document.getElementById('gkCatalogMsg').textContent='अभी export करने के लिए imported products नहीं हैं।';return}const cols=['id','name','brand','category','unit','price','mrp','img','stock','source'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[cols.join(','),...rows.map(r=>cols.map(c=>q(r[c])).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ghumani-kart-imported-products.csv';a.click();URL.revokeObjectURL(a.href)}
-(function restoreGkImportedCatalog(){gkImportedRows().forEach(p=>{if(!products.some(x=>x.id===p.id))products.push(p)})})();
+// Marketplace CSV import/export system removed as requested.
 
 renderHomeProducts();
 renderBrands();
