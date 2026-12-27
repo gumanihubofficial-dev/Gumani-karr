@@ -2226,27 +2226,44 @@ async function openProductDetail(id){
         ${p.pricePending?'<button class="btnsecondary fk-add-btn" disabled>Verification pending</button><button class="btnprimary fk-buy-btn" disabled>Not available to order yet</button>':`<button class="btnsecondary fk-add-btn" onclick="addToCart('${p.id}');this.textContent='Added ✓'">Add to Cart</button><button class="btnprimary buy-shine fk-buy-btn" onclick="buyNow('${p.id}')">Buy Now <small>${money(p.price)}</small></button>`}
       </div>
       <section class="suggested-products"><h3>Suggested Products</h3><div class="suggested-grid">${suggestions.map(x=>`<button class="suggested-item" onclick="openProductDetail('${x.id}')"><img src="${x.img||PLACEHOLDER_SVG}" alt="${safeText(x.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"><b>${safeText(x.name)}</b><span>${money(x.price)}</span></button>`).join('')||'<p>More products coming soon.</p>'}</div></section>
-      <div class="review-section"><h3>Customer Ratings &amp; Reviews</h3>${(()=>{const rt=getProductRatingInfo(p);return rt.reviews.map(r=>`<div class="fk-sample-review"><div class="fk-sample-review-top"><b>${safeText(r.name)}</b><span class="fk-sample-review-stars">${'★'.repeat(r.stars)} ${r.stars}.0</span></div><p>${safeText(r.text)}</p></div>`).join('');})()}</div>
+      <div class="review-section"><h3>Verified Customer Ratings &amp; Reviews</h3><div id="productReviews-${p.id}" class="product-live-reviews"><p class="empty-reviews">Loading customer reviews...</p></div></div>
     </div>
   </div>`);
   document.getElementById('overlay').classList.add('product-detail-fullscreen');
   document.querySelector('.sheet')?.scrollTo(0,0);
+  loadProductReviews(p.id);
 }
 function buyNow(id){const p=products.find(x=>x.id===id);if(!p)return;const found=cart.find(x=>x.id===id);if(found)found.qty++;else cart.push({...p,qty:1});updateCartCount();saveCartToFirestore();closeSheet();switchView('cart');toast('Product added. Review your cart to continue.');}
 async function loadProductReviews(id){
-  const box=document.getElementById('reviewsList');if(!box)return;
-  if(!db){box.textContent='Reviews are temporarily unavailable. Please try again later.';return;}
-  try{const snap=await db.collection('gumaniHubProductReviews').where('productId','==',id).limit(30).get();
-    if(!snap.size){box.innerHTML='<p class="empty-reviews">No customer reviews yet. Be the first to review this product.</p>';return;}
-    box.innerHTML=snap.docs.map(d=>{const r=d.data();return `<article class="review"><div><b>${safeText(r.customerName||'Customer')}</b><span>${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))}</span></div><p>${safeText(r.text||'')}</p></article>`}).join('');
-  }catch(e){console.error(e);box.textContent='Could not load reviews right now. Please try again later.';}
+  const box=document.getElementById('productReviews-'+id)||document.getElementById('reviewsList');if(!box)return;
+  if(!db){box.textContent='Reviews are temporarily unavailable.';return;}
+  try{
+    const snap=await db.collection('gumaniHubProductReviews').where('productId','==',id).limit(50).get();
+    if(!snap.size){box.innerHTML='<p class="empty-reviews">No verified customer reviews yet.</p>';return;}
+    const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    box.innerHTML=rows.map(r=>`<article class="review"><div><b>${safeText(r.customerName||'Customer')}</b><span>${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))} ${Number(r.rating)||5}.0</span></div><p>${safeText(r.text||'Verified purchase review')}</p><small style="color:#15803d;font-size:10px">✓ Verified purchase</small></article>`).join('');
+  }catch(e){console.error(e);box.textContent='Could not load reviews. Check Firestore permissions.';}
 }
-async function submitProductReview(id){
+async function submitProductReview(id,orderId){
   if(!currentUser||!db){toast('Please sign in first.');return;}
-  const textValue=(document.getElementById('reviewText')?.value||'').trim(),rating=Number(document.getElementById('reviewRating')?.value||5);
+  const textValue=(document.getElementById('productReviewText-'+orderId+'-'+id)?.value||'').trim();
+  const rating=Number(document.getElementById('productReviewRating-'+orderId+'-'+id)?.value||0);
+  if(rating<1||rating>5){toast('Please select a rating from 1 to 5.');return;}
   if(textValue.length<3){toast('Please write a short review.');return;}
-  try{await db.collection('gumaniHubProductReviews').add({productId:id,customerUid:currentUser.uid,customerName:currentUser.displayName||'Customer',rating,text:textValue,createdAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Thank you for your review!');loadProductReviews(id);}
-  catch(e){console.error(e);toast('Review could not be saved. Please try again in a moment.');}
+  const reviewId=String(orderId)+'_'+String(id);
+  try{
+    const orderSnap=await db.collection('gumaniHubOrders').doc(orderId).get();
+    if(!orderSnap.exists||orderSnap.data().customerUid!==currentUser.uid||canonicalOrderStatus(orderSnap.data().status)!=='Delivered'){toast('Only delivered purchases can be reviewed.');return;}
+    const purchased=(orderSnap.data().items||[]).some(it=>String(it.productId||it.id)===String(id));
+    if(!purchased){toast('This product is not part of this order.');return;}
+    const reviewRef=db.collection('gumaniHubProductReviews').doc(reviewId);
+    await db.runTransaction(async tx=>{
+      const existing=await tx.get(reviewRef);if(existing.exists)throw new Error('REVIEW_ALREADY_EXISTS');
+      tx.set(reviewRef,{productId:id,orderId,customerUid:currentUser.uid,customerName:orderSnap.data().customerName||currentUser.displayName||'Customer',rating,text:textValue,verifiedPurchase:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    });
+    toast('Your verified product review is published. It cannot be edited.');
+    openProductDetail(id);
+  }catch(e){console.error(e);toast(e.message==='REVIEW_ALREADY_EXISTS'?'You have already reviewed this product from this order.':'Review could not be saved. Check Firestore permissions.');}
 }
 function renderSearchSuggestions(){
   const box=document.getElementById('searchSuggestions'),input=document.getElementById('searchInput');if(!box||!input)return;
@@ -2957,7 +2974,15 @@ function goToPaymentStep(){
 
 let useCoinsAtCheckout=false;
 let checkoutPaymentMethod='COD';
+let gkUpiSession=null;
+let gkUpiTimer=null;
+const GK_UPI_ID='Q091541651@ybl';
 function selectCheckoutPayment(method){checkoutPaymentMethod=method;renderPaymentStep();}
+function buildGkUpiUri(amount,orderNote='Gumani Kart Order'){return 'upi://pay?'+new URLSearchParams({pa:GK_UPI_ID,pn:'Gumani Kart',am:Number(amount).toFixed(2),cu:'INR',tn:orderNote}).toString();}
+function launchGkUpiApp(app){if(!gkUpiSession)return;const uri=buildGkUpiUri(gkUpiSession.amount,'Gumani Kart');let target=uri;if(app==='phonepe')target='phonepe://pay?'+uri.split('?')[1];else if(app==='gpay')target='tez://upi/pay?'+uri.split('?')[1];else if(app==='paytm')target='paytmmp://pay?'+uri.split('?')[1];window.location.href=target;}
+function startGkUpiSession(coinsUsed,deliveryFee,amount){gkUpiSession={coinsUsed:Number(coinsUsed||0),deliveryFee:Number(deliveryFee||0),amount:Number(amount),expiresAt:Date.now()+180000};checkoutPaymentMethod='UPI';renderGkUpiPayment();}
+function renderGkUpiPayment(){if(!gkUpiSession)return;const uri=buildGkUpiUri(gkUpiSession.amount,'Gumani Kart');const qr='https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data='+encodeURIComponent(uri);openSheet('UPI Payment · 3 Minute Session','Pay the exact amount, then submit your UTR for manual verification.',`<div style="text-align:center"><div style="font-size:28px;font-weight:900;color:#0f172a">${money(gkUpiSession.amount)}</div><p style="font-size:11px;color:#64748b">UPI ID: <b>${GK_UPI_ID}</b></p><img src="${qr}" alt="UPI payment QR" style="width:210px;height:210px;object-fit:contain;background:#fff;padding:8px;border:1px solid #e2e8f0;border-radius:16px;margin:8px auto"><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:8px 0"><button class="btnprimary" onclick="launchGkUpiApp('phonepe')">PhonePe</button><button class="btnprimary" onclick="launchGkUpiApp('gpay')">Google Pay</button><button class="btnprimary" onclick="launchGkUpiApp('paytm')">Paytm</button><button class="btnsecondary" onclick="launchGkUpiApp('any')">Other UPI App</button></div><div id="gkUpiCountdown" style="font-weight:900;color:#b45309;margin:8px 0">03:00 remaining</div></div><div class="field"><span>UTR / UPI Transaction ID *</span><input id="gkUpiUtr" maxlength="30" placeholder="Enter UTR number"></div><div class="field"><span>Paid Amount (₹) *</span><input id="gkUpiPaidAmount" inputmode="decimal" type="number" step="0.01" value="${gkUpiSession.amount.toFixed(2)}"></div><div class="field"><span>Mobile Number used for payment *</span><input id="gkUpiMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></div><button class="btnprimary" style="width:100%;margin-top:10px" onclick="submitGkUpiOrder()">Submit UTR &amp; Place Order</button><p style="font-size:10px;color:#64748b;margin-top:8px">Order will remain Pending Payment Verification until the admin checks the bank/UPI credit. Do not submit a false UTR.</p>`);if(gkUpiTimer)clearInterval(gkUpiTimer);gkUpiTimer=setInterval(()=>{const left=Math.max(0,gkUpiSession.expiresAt-Date.now());const el=document.getElementById('gkUpiCountdown');if(el)el.textContent=`${String(Math.floor(left/60000)).padStart(2,'0')}:${String(Math.floor((left%60000)/1000)).padStart(2,'0')} remaining`;if(left<=0){clearInterval(gkUpiTimer);gkUpiTimer=null;if(el)el.textContent='Session expired — start payment again';}},500);}
+async function submitGkUpiOrder(){if(!gkUpiSession||Date.now()>gkUpiSession.expiresAt){toast('UPI session expired. Please start payment again.');return;}const utr=(document.getElementById('gkUpiUtr')?.value||'').trim();const paid=Number(document.getElementById('gkUpiPaidAmount')?.value||0);const mobile=(document.getElementById('gkUpiMobile')?.value||'').trim();if(utr.length<8||!Number.isFinite(paid)||Math.abs(paid-gkUpiSession.amount)>0.01||!/^\d{10}$/.test(mobile)){toast('Enter valid UTR, exact paid amount and 10-digit payment mobile.');return;}const data={utr,paidAmount:paid,paymentMobile:mobile,upiId:GK_UPI_ID,paymentStatus:'Pending Verification',paymentSubmittedAt:firebase.firestore.FieldValue.serverTimestamp(),paymentSessionExpiresAt:new Date(gkUpiSession.expiresAt).toISOString()};if(gkUpiTimer)clearInterval(gkUpiTimer);gkUpiTimer=null;window.gkUpiSubmission=data;const c=gkUpiSession;gkUpiSession=null;await placeOrderCOD(c.coinsUsed,c.deliveryFee,'UPI');}
 function toggleCheckoutCoins(checked){
   useCoinsAtCheckout=Boolean(checked);
   renderPaymentStep();
@@ -3008,9 +3033,10 @@ function renderPaymentStep(){
         <input type="radio" name="checkoutPay" ${checkoutPaymentMethod==='COD'?'checked':''}>
         <span class="ck-pay-logo cod">💵</span><span style="flex:1"><b>Cash on Delivery</b><small>Pay ${money(payable)} in cash when your order arrives.</small></span>${checkoutPaymentMethod==='COD'?'<span class="pay-check">✓</span>':''}
       </label>
-      <div class="ck-pay-choice disabled" aria-disabled="true" style="opacity:.62;background:#f8fafc;cursor:not-allowed">
-        <span class="ck-pay-logo phonepe">पे</span><span style="flex:1"><b>PhonePe · UPI</b><small>Coming soon — online payment is not active yet.</small></span><span class="ck-soon-badge">Coming soon</span>
-      </div>
+      <label class="ck-pay-choice ${checkoutPaymentMethod==='UPI'?'selected':''}" onclick="selectCheckoutPayment('UPI')">
+        <input type="radio" name="checkoutPay" ${checkoutPaymentMethod==='UPI'?'checked':''}>
+        <span class="ck-pay-logo phonepe">₹</span><span style="flex:1"><b>UPI · PhonePe · Google Pay · Paytm</b><small>Pay now, submit UTR and wait for admin verification (3 minutes).</small></span>${checkoutPaymentMethod==='UPI'?'<span class="pay-check">✓</span>':''}
+      </label>
     `}
     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:12px">
       <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Items Subtotal</span><span>${money(rawSubtotal)}</span></div>
@@ -3021,7 +3047,7 @@ function renderPaymentStep(){
         <span>Total Payable</span><span>${money(payable)}</span>
       </div>
     </div>
-    <button class="btnprimary buy-shine" style="min-height:48px;font-size:13px" onclick="placeOrderCOD(${redeemableCoins},${deliveryFee},'${payable===0?'COINS':checkoutPaymentMethod}')">${payable===0?'Confirm Coin Payment':checkoutPaymentMethod==='PHONEPE'?'Continue with PhonePe':'Confirm COD Order'} · ${money(payable)}</button>
+    <button class="btnprimary buy-shine" style="min-height:48px;font-size:13px" onclick="${payable===0?`placeOrderCOD(${redeemableCoins},${deliveryFee},'COINS')`:checkoutPaymentMethod==='UPI'?`startGkUpiSession(${redeemableCoins},${deliveryFee},${payable})`:`placeOrderCOD(${redeemableCoins},${deliveryFee},'COD')`}">${payable===0?'Confirm Coin Payment':checkoutPaymentMethod==='UPI'?'Pay with UPI': 'Confirm COD Order'} · ${money(payable)}</button>
     <button class="btnsecondary" onclick="renderAddressStep()">← Back to Address</button>
   `);
 }
@@ -3042,7 +3068,7 @@ let orderSubmissionInProgress=false;
 async function placeOrderCOD(coinsUsed=0, deliveryFeeArg=null,paymentMethod='COD'){
   if(orderSubmissionInProgress){toast('Your order is already being submitted. Please wait.');return;}
   const {name,phone,village,address}=ckState;
-  if(paymentMethod==='PHONEPE'){toast('PhonePe online payment is not active yet. Please choose Cash on Delivery.');return;}
+  if(paymentMethod==='UPI' && !window.gkUpiSubmission){toast('Please complete UPI payment details first.');return;}
   if(!cart.length){toast('Your cart is empty');closeSheet();switchView('cart');return;}
   if(!name||!/^\d{10}$/.test(phone)||!village||!address){toast('Please enter your name, a valid 10-digit mobile number, village and full address');renderAddressStep();return}
   const feeInfo=getDeliveryFeeInfo(village);
@@ -3062,7 +3088,8 @@ async function placeOrderCOD(coinsUsed=0, deliveryFeeArg=null,paymentMethod='COD
     customerPhone:phone,
     village,
     address,
-    paymentMethod:paymentMethod==='COINS'?'Mega Coin':'COD',
+    paymentMethod:paymentMethod==='COINS'?'Mega Coin':paymentMethod==='UPI'?'UPI':'COD',
+    ...(paymentMethod==='UPI'?(window.gkUpiSubmission||{}):{}),
     sellerId:'gumani-grocery',
     items:cart.map(i=>({productId:i.id,name:i.name,brand:i.brand,unit:i.unit,category:i.category||'',price:i.price,qty:i.qty,img:i.img||i.image||i.imageUrl||'',gstRate:Number(i.gstRate??i.taxRate??0),hsnCode:i.hsnCode||i.hsn||'',returnable:i.returnable===true||Number(i.returnPolicyDays||0)>=7,returnPolicyDays:Number(i.returnPolicyDays|| (i.returnable===true?7:0))})),
     deliveryFee:deliveryFee,
@@ -3078,6 +3105,7 @@ async function placeOrderCOD(coinsUsed=0, deliveryFeeArg=null,paymentMethod='COD
     referralPending:hasPendingRef,
     referredByUid:hasPendingRef?userProfile.referredBy:'',
     status:'Pending',
+    ...(paymentMethod==='UPI'?{paymentStatus:'Pending Verification',paymentVerificationRequired:true}:{}),
     deliveryLabel:deliverySchedule.deliveryLabel,
     deliveryDate:deliverySchedule.deliveryDate,
     deliveryWindow:deliverySchedule.deliveryWindow,
@@ -3093,6 +3121,10 @@ async function placeOrderCOD(coinsUsed=0, deliveryFeeArg=null,paymentMethod='COD
   try{
     if(!db) throw new Error('firestore-unavailable');
     if(!currentUser || !currentUser.uid) throw new Error('auth-required');
+    if(paymentMethod==='UPI'){
+      const dup=await db.collection('gumaniHubOrders').where('utr','==',window.gkUpiSubmission?.utr||'').limit(1).get();
+      if(!dup.empty)throw new Error('duplicate-utr');
+    }
     const orderRef=db.collection('gumaniHubOrders').doc();
     const savedAddresses=normalizeSavedAddresses();
     const newAddrObj={name,phone,village,address};
@@ -3119,6 +3151,7 @@ async function placeOrderCOD(coinsUsed=0, deliveryFeeArg=null,paymentMethod='COD
     }
 
     userProfile={...userProfile,...(profileSaved?userUpdate:{cart:[]}),cart:[]};
+    if(paymentMethod==='UPI')window.gkUpiSubmission=null;
     useCoinsAtCheckout=false;
     appliedCoupon=null;couponErrorMsg='';couponBoomJustApplied=false;
     cart=[];updateCartCount();hideLoader();closeSheet();
@@ -3134,6 +3167,7 @@ async function placeOrderCOD(coinsUsed=0, deliveryFeeArg=null,paymentMethod='COD
     else if(code.includes('unavailable')||code.includes('deadline-exceeded')||code.includes('network')) message='Order service is temporarily unreachable. Check connection and retry. ('+(code||'network-error')+')';
     else if(code.includes('unauthenticated')||code==='auth-required') message='Your sign-in session expired. Please sign in again. (unauthenticated)';
     else if(code.includes('failed-precondition')) message='Order service needs a database configuration check. (failed-precondition)';
+    else if(code==='duplicate-utr') message='This UTR has already been submitted for another order. Please contact support if this is your genuine payment.';
     else if(code.includes('resource-exhausted')) message='Order service limit reached. Please try again later. (resource-exhausted)';
     else if(code) message='Order failed. Firebase error: '+code;
     else if(!navigator.onLine) message='Your device appears offline. Reconnect and retry.';
@@ -3301,7 +3335,7 @@ function gkRewardExpiryDate(creditedAt){
 }
 async function creditEligibleOrderCoins(order){
   if(!currentUser||!db||!order||canonicalOrderStatus(order.status)!=='Delivered'||order.ghCoinsCredited)return false;
-  const deliveredAt=gkTrackingDate(order.deliveredAt);
+  const deliveredAt=gkTrackingDate(order.deliveredAt||order.statusHistory?.Delivered||order.updatedAt);
   const readyAt=deliveredAt?new Date(deliveredAt.getTime()+5*60000):null;
   if(!readyAt||Date.now()<readyAt.getTime())return false;
   const orderRef=db.collection('gumaniHubOrders').doc(order.id);
@@ -3347,7 +3381,7 @@ async function expireCustomerMegaCoins(){
 }
 
 function canReviewDeliveredOrder(order){
- const delivered=gkTrackingDate(order?.deliveredAt);return order?.status==='Delivered'&&delivered&&Date.now()>=delivered.getTime()+30*60000;
+ const delivered=gkTrackingDate(order?.deliveredAt||order?.statusHistory?.Delivered||order?.updatedAt);return canonicalOrderStatus(order?.status)==='Delivered'&&delivered&&Date.now()>=delivered.getTime()+30*60000;
 }
 function openOrderReview(orderId){
  const order=customerOrdersCache.find(x=>x.id===orderId);if(!order||!canReviewDeliveredOrder(order)){toast('Rating will be available 30 minutes after delivery.');return;}
@@ -3587,7 +3621,9 @@ async function openOrderDetails(orderId){
      if(o.status==='Delivered'&&!o.ghCoinsCredited)await creditEligibleOrderCoins(o);
    }
    let orderReturns=[];
+   const productReviewById={};
    if(db&&currentUser){
+     for(const it of (o.items||[])){const pid=it.productId||it.id;if(pid){try{const rv=await db.collection('gumaniHubProductReviews').doc(String(o.id)+'_'+String(pid)).get();if(rv.exists)productReviewById[pid]=rv.data();}catch(e){console.warn('Review lookup:',e);}}}
      try{
        const returnSnap=await db.collection('gumaniHubReturns').where('orderId','==',orderId).where('customerUid','==',currentUser.uid).get();
        orderReturns=returnSnap.docs.map(d=>({id:d.id,...d.data()}));
@@ -3604,7 +3640,7 @@ async function openOrderDetails(orderId){
        <div class="order-track-summary"><span class="track-live-dot"></span><b>Live Tracking</b><span>${d.createdText?`Ordered: ${d.createdText}`:safeText(canonicalOrderStatus(o.status||'Pending'))}</span></div>`}
        ${renderVerticalTimeline(o.status||'Pending', o)}`;})()}
        <h3>Items ordered</h3>
-       ${(o.items||[]).map(i=>`<div class="order-line"><span>${safeText(i.name)} × ${i.qty}</span><b>${money((i.price||0)*(i.qty||1))}</b></div>`).join('')}
+       ${(o.items||[]).map(i=>{const pid=i.productId||i.id||'';return `<div class="order-line"><span>${safeText(i.name)} × ${i.qty}</span><b>${money((i.price||0)*(i.qty||1))}</b></div>${canonicalOrderStatus(o.status)==='Delivered'&&pid?(productReviewById[pid]?`<div class="order-review-box" style="margin:8px 0"><b>Your product review · ${'★'.repeat(Number(productReviewById[pid].rating)||0)}</b><p>${safeText(productReviewById[pid].text||'')}</p><small style="color:#15803d">✓ Submitted · Reviews cannot be edited</small></div>`:`<div class="order-review-box" style="margin:8px 0"><b>Review ${safeText(i.name)}</b><div style="font-size:11px;color:#64748b;margin:5px 0">Share an honest review of this purchased product.</div><select id="productReviewRating-${o.id}-${pid}" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px"><option value="">Select rating</option><option value="1">1 ★ – Poor</option><option value="2">2 ★ – Fair</option><option value="3">3 ★ – Good</option><option value="4">4 ★ – Very good</option><option value="5">5 ★ – Excellent</option></select><textarea id="productReviewText-${o.id}-${pid}" placeholder="Write your product review..." style="width:100%;margin-top:7px;min-height:58px;padding:9px;border:1px solid #cbd5e1;border-radius:9px"></textarea><button class="btnprimary" style="margin-top:7px" onclick="submitProductReview('${safeText(pid)}','${safeText(o.id)}')">Submit product review</button></div>`):''}`}).join('')}
        ${o.ghCoinsRedeemed?`<div class="order-line"><span>Mega Coin Redeemed</span><b>-₹${Number(o.ghCoinsRedeemed)}</b></div>`:''}
        <div class="order-line"><span>Delivery Charge (${safeText(o.village||'')})</span><b>${money(o.deliveryFee ?? getDeliveryFeeInfo(o.village).fee)}</b></div>
        <div class="order-line order-total"><b>Order Total · COD</b><b>${money(o.subtotal||0)}</b></div>
