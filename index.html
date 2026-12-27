@@ -2079,22 +2079,28 @@ async function googleLogin(){
     toast(window.firebaseSdkLoadError || 'Firebase is still connecting. Please wait a moment and try again.');
     return;
   }
-  const provider=new firebase.auth.GoogleAuthProvider();
+
+  const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
+
   showLoader('Opening Google account chooser...');
+
   try{
     await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
-    // Android/iOS browsers work more reliably with a full-page redirect than a popup.
-    const isMobileBrowser=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
-    if(isMobileBrowser){
-      await auth.signInWithRedirect(provider);
-      return;
-    }
+    /*
+      IMPORTANT:
+      This site is hosted outside Firebase Hosting (GitHub Pages).
+      On modern Chrome, signInWithRedirect can fail because the Firebase
+      authDomain helper uses cross-site storage. Use popup sign-in instead.
+      Do not fall back to signInWithRedirect here, because that reintroduces
+      the "missing initial state" error.
+    */
+    const credential = await auth.signInWithPopup(provider);
 
-    const credential=await auth.signInWithPopup(provider);
     hideLoader();
     closeSheet();
+
     if(credential.additionalUserInfo?.isNewUser){
       showCelebration('account',{name:credential.user?.displayName||''});
     }else{
@@ -2103,21 +2109,19 @@ async function googleLogin(){
   }catch(e){
     console.error('Google sign-in failed:',e);
     hideLoader();
-    if(e.code==='auth/popup-blocked' || e.code==='auth/operation-not-supported-in-this-environment'){
-      try{
-        showLoader('Opening Google account chooser...');
-        await auth.signInWithRedirect(provider);
-        return;
-      }catch(redirectError){
-        hideLoader();
-        console.error('Google redirect failed:',redirectError);
-        toast(firebaseAuthErrorMessage(redirectError)+' Error: '+(redirectError.code||'unknown'));
-        return;
-      }
+
+    if(e.code === 'auth/popup-blocked' ||
+       e.code === 'auth/operation-not-supported-in-this-environment'){
+      toast('Google sign-in popup was blocked. Please allow popups for this website and try again. Redirect sign-in is disabled to avoid the Firebase storage error.');
+      return;
     }
-    if(e.code!=='auth/cancelled-popup-request' && e.code!=='auth/popup-closed-by-user'){
-      toast(firebaseAuthErrorMessage(e)+' Error: '+(e.code||'unknown'));
+
+    if(e.code === 'auth/popup-closed-by-user' ||
+       e.code === 'auth/cancelled-popup-request'){
+      return;
     }
+
+    toast(firebaseAuthErrorMessage(e)+' Error: '+(e.code||'unknown'));
   }
 }
 
