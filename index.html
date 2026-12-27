@@ -2734,7 +2734,7 @@ function renderCartView(){
   const couponDisc=appliedCoupon?computeCouponDiscount(appliedCoupon,rawSubtotal):0;
   const subtotal=Math.max(0,rawSubtotal-couponDisc);
   const totalSaved=Math.max(0,totalMrp-subtotal);
-  const totalCoins=cart.reduce((a,b)=>a+b.qty*2,0);
+  const totalCoins=cart.reduce((a,b)=>a+gkCoinsForItem(b)*Number(b.qty||1),0);
   const addrPreview=userProfile.address?`${safeText(selectedVillage)} · ${safeText(userProfile.address)}`:safeText(selectedVillage);
   box.innerHTML=`
     <div class="fk-cart-addr-bar" onclick="openCheckout(2)">
@@ -2744,7 +2744,7 @@ function renderCartView(){
     ${cart.map(x=>{
       const mrp=Math.max(Number(x.mrp||x.price),Number(x.price));
       const disc=mrp>x.price?Math.round((mrp-x.price)/mrp*100):0;
-      const coinsEarn=x.qty*2;
+      const coinsEarn=gkCoinsForItem(x)*Number(x.qty||1);
       return `<article class="fk-cart-item">
         <div class="fk-cart-top">
           <div class="fk-cart-left">
@@ -2975,7 +2975,7 @@ function renderPaymentStep(){
   const deliveryFee=feeInfo.fee;
   const rawSubtotal=cart.reduce((a,b)=>a+Number(b.price)*b.qty,0);
   const subtotal=rawSubtotal;
-  const earnCoins=cart.reduce((a,b)=>a+b.qty*2,0);
+  const earnCoins=cart.reduce((a,b)=>a+gkCoinsForItem(b)*Number(b.qty||1),0);
   const currentCoins=Math.max(0,Number(userProfile.ghCoins||0));
   if(currentCoins===0)useCoinsAtCheckout=false;
   const couponDisc=appliedCoupon?computeCouponDiscount(appliedCoupon,rawSubtotal):0;
@@ -2997,7 +2997,7 @@ function renderPaymentStep(){
       <input type="checkbox" ${useCoinsAtCheckout?'checked':''} ${currentCoins>0?'':'disabled'} onchange="toggleCheckoutCoins(this.checked)">
     </label>
     <div class="ck-coin-box">
-      <div><b>Pending Order Rewards: +${earnCoins} Mega Coin</b><small>Only credited after successful delivery (2 coins/item)</small></div>
+      <div><b>Pending Order Rewards: +${earnCoins} Mega Coin</b><small>Credited 5 minutes after delivery · 15-day validity</small></div>
       <span style="font-size:22px"><span class="mega-coin-bolt" style="display:inline-grid;width:18px;height:18px;font-size:10px;vertical-align:middle">⚡</span></span>
     </div>
     <div style="font-size:12px;font-weight:900;color:#0f172a;margin:13px 0 7px">Choose Payment Method</div>
@@ -3053,7 +3053,7 @@ async function placeOrderCOD(coinsUsed=0, deliveryFeeArg=null,paymentMethod='COD
   if(headerEl)headerEl.textContent=village+' ⌄';
   const deliverySchedule=gumaniDeliverySchedule(new Date());
   const total=cart.reduce((a,b)=>a+Number(b.price)*b.qty,0);
-  const pendingOrderCoins=cart.reduce((a,b)=>a+b.qty*2,0);
+  const pendingOrderCoins=cart.reduce((a,b)=>a+gkCoinsForItem(b)*Number(b.qty||1),0);
   const hasPendingRef=Boolean(userProfile.referredBy && !userProfile.referralRewarded);
   const order={
     customerUid:currentUser.uid,
@@ -3290,26 +3290,62 @@ function renderCustomerOrdersFromCache(){
     </button>`;
   }).join('');
 }
+function gkCoinsForItem(item){
+  const price=Number(item?.price||0);
+  if(price>200) return 5;
+  if(price>100) return 4;
+  return 2;
+}
+function gkRewardExpiryDate(creditedAt){
+  const d=new Date(creditedAt); d.setDate(d.getDate()+15); return d;
+}
 async function creditEligibleOrderCoins(order){
-  if(!currentUser||!db||!order||order.status!=='Delivered'||order.ghCoinsCredited||!order.ghCoinsPending)return false;
-  const deliveredAt=gkTrackingDate(order.deliveredAt), eligibleAt=gkTrackingDate(order.coinEligibleAt);
-  const readyAt=eligibleAt||(deliveredAt?new Date(deliveredAt.getTime()+30*60000):null);
+  if(!currentUser||!db||!order||canonicalOrderStatus(order.status)!=='Delivered'||order.ghCoinsCredited)return false;
+  const deliveredAt=gkTrackingDate(order.deliveredAt);
+  const readyAt=deliveredAt?new Date(deliveredAt.getTime()+5*60000):null;
   if(!readyAt||Date.now()<readyAt.getTime())return false;
-  const orderRef=db.collection('gumaniHubOrders').doc(order.id), userRef=db.collection('gumaniHubUsers').doc(currentUser.uid);
+  const orderRef=db.collection('gumaniHubOrders').doc(order.id);
+  const userRef=db.collection('gumaniHubUsers').doc(currentUser.uid);
+  const rewardRef=db.collection('gumaniHubMegaCoinTransactions').doc(order.id);
   try{
     await db.runTransaction(async tx=>{
-      const os=await tx.get(orderRef), us=await tx.get(userRef);
-      if(!os.exists)return;
-      const od=os.data()||{}; if(od.ghCoinsCredited||od.status!=='Delivered')return;
-      const coins=Math.max(0,Number(od.ghCoinsPending||0)); if(!coins)return;
+      const os=await tx.get(orderRef), us=await tx.get(userRef), rs=await tx.get(rewardRef);
+      if(!os.exists||rs.exists)return;
+      const od=os.data()||{};
+      if(canonicalOrderStatus(od.status)!=='Delivered'||od.ghCoinsCredited)return;
+      const items=Array.isArray(od.items)?od.items:[];
+      const coins=items.reduce((sum,item)=>sum+gkCoinsForItem(item)*Math.max(1,Number(item.qty||1)),0);
+      if(coins<=0)return;
       const ud=us.exists?(us.data()||{}):{};
+      const creditedAt=new Date(); const expiresAt=gkRewardExpiryDate(creditedAt);
       tx.set(userRef,{ghCoins:Number(ud.ghCoins||0)+coins,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-      tx.update(orderRef,{ghCoinsCredited:true,ghCoinsCreditedAt:firebase.firestore.FieldValue.serverTimestamp(),ghCoinsPending:0});
+      tx.set(rewardRef,{orderId:order.id,customerUid:currentUser.uid,type:'delivery_reward',coins,status:'credited',creditedAt:firebase.firestore.FieldValue.serverTimestamp(),expiresAt:firebase.firestore.Timestamp.fromDate(expiresAt),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      tx.update(orderRef,{ghCoinsCredited:true,ghCoinsCreditedAt:firebase.firestore.FieldValue.serverTimestamp(),ghCoinsCreditedAmount:coins,ghCoinsPending:0,ghCoinsExpiresAt:firebase.firestore.Timestamp.fromDate(expiresAt)});
     });
     const fresh=await userRef.get(); if(fresh.exists)userProfile={...userProfile,...fresh.data()};
-    return true;
+    const refreshed=await orderRef.get(); if(refreshed.exists){order.ghCoinsCredited=Boolean(refreshed.data().ghCoinsCredited);}
+    return Boolean(order.ghCoinsCredited);
   }catch(e){console.warn('Mega Coin credit pending:',e);return false;}
 }
+async function expireCustomerMegaCoins(){
+  if(!currentUser||!db)return;
+  try{
+    const now=firebase.firestore.Timestamp.now();
+    const snap=await db.collection('gumaniHubMegaCoinTransactions').where('customerUid','==',currentUser.uid).where('status','==','credited').where('expiresAt','<=',now).limit(50).get();
+    for(const doc of snap.docs){
+      const ref=doc.ref;
+      await db.runTransaction(async tx=>{
+        const ts=await tx.get(ref), us=await tx.get(db.collection('gumaniHubUsers').doc(currentUser.uid));
+        if(!ts.exists||ts.data().status!=='credited')return;
+        const data=ts.data()||{}, balance=Math.max(0,Number(us.data()?.ghCoins||0)), amount=Math.max(0,Number(data.coins||0));
+        tx.set(db.collection('gumaniHubUsers').doc(currentUser.uid),{ghCoins:Math.max(0,balance-amount),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+        tx.update(ref,{status:'expired',expiredAt:firebase.firestore.FieldValue.serverTimestamp()});
+      });
+    }
+    const fresh=await db.collection('gumaniHubUsers').doc(currentUser.uid).get(); if(fresh.exists)userProfile={...userProfile,...fresh.data()};
+  }catch(e){console.warn('Mega Coin expiry check:',e);}
+}
+
 function canReviewDeliveredOrder(order){
  const delivered=gkTrackingDate(order?.deliveredAt);return order?.status==='Delivered'&&delivered&&Date.now()>=delivered.getTime()+30*60000;
 }
@@ -3348,7 +3384,8 @@ async function loadCustomerOrders(){
     const snap=await db.collection('gumaniHubOrders').where('customerUid','==',currentUser.uid).get();
     let liveRows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     await autoCancelOverdueOrders(liveRows);
-    for(const order of liveRows){if(canReviewDeliveredOrder(order)&&!order.ghCoinsCredited)await creditEligibleOrderCoins(order);}
+    await expireCustomerMegaCoins();
+    for(const order of liveRows){if(order.status==='Delivered'&&!order.ghCoinsCredited)await creditEligibleOrderCoins(order);}
     const localCancelled=getLocalCancelledOrders();
     const liveIds=new Set(liveRows.filter(x=>!x.localOnly).map(x=>x.id));
     customerOrdersCache=[...liveRows.filter(x=>!x.localOnly),...localCancelled.filter(x=>!liveIds.has(x.id))];
@@ -3547,7 +3584,7 @@ async function openOrderDetails(orderId){
      if(!doc.exists){toast('Order not found');return;}
      o={id:doc.id,...doc.data()};
      await autoCancelOverdueOrders([o]);
-     if(canReviewDeliveredOrder(o)&&!o.ghCoinsCredited)await creditEligibleOrderCoins(o);
+     if(o.status==='Delivered'&&!o.ghCoinsCredited)await creditEligibleOrderCoins(o);
    }
    let orderReturns=[];
    if(db&&currentUser){
@@ -3917,14 +3954,14 @@ function openProfileSection(sec){
     return;
   }
   if(sec === 'coins'){
-    openSheet('Mega Coin', 'Coming Soon', `
-      <div style="text-align:center;padding:18px 8px">
-        <div class="mega-coin-badge" style="font-size:18px;padding:10px 18px;margin-bottom:12px"><span class="mega-coin-bolt" style="width:28px;height:28px;font-size:15px">⚡</span> ${coins}</div>
-        <p style="font-size:12px;color:#15803d;font-weight:800">Available value: ₹${coins}</p>
-        <div style="display:inline-block;background:#fff7db;color:#805b00;border-radius:9px;padding:7px 11px;font-size:11px;font-weight:900;margin-top:8px">1 Mega Coin = ₹1</div>
-        <p style="font-size:11px;color:#64748b;margin-top:12px">Mega Coins are added only when a reward is successfully credited to your account.</p>
-      </div>
+    openSheet('Mega Coin Wallet', 'Rewards, transactions and expiry', `
+      <div style="text-align:center;padding:14px 8px">
+        <div class="mega-coin-badge" style="font-size:18px;padding:10px 18px;margin-bottom:10px"><span class="mega-coin-bolt" style="width:28px;height:28px;font-size:15px">⚡</span> ${coins}</div>
+        <p style="font-size:12px;color:#15803d;font-weight:800">Available value: ₹${coins} · 1 Coin = ₹1</p>
+        <p style="font-size:11px;color:#64748b;margin-top:8px">Delivery rewards are credited 5 minutes after successful delivery and expire 15 days after credit.</p>
+      </div><div id="megaCoinTransactions" style="padding:8px 0;text-align:center;color:#64748b;font-size:12px">Loading Mega Coin transactions...</div>
     `);
+    loadMegaCoinTransactions();
     return;
   }
   if(sec === 'payments'){
@@ -3939,6 +3976,15 @@ function openProfileSection(sec){
       <p style="font-size:12px;color:#64748b">${safeText(titles[sec]||'Section')} controls will be available soon.</p>
     </div>
   `);
+}
+
+async function loadMegaCoinTransactions(){
+  const box=document.getElementById('megaCoinTransactions'); if(!box||!currentUser||!db)return;
+  try{
+    const snap=await db.collection('gumaniHubMegaCoinTransactions').where('customerUid','==',currentUser.uid).limit(100).get();
+    const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(gkTrackingDate(b.creditedAt)?.getTime()||0)-(gkTrackingDate(a.creditedAt)?.getTime()||0));
+    box.innerHTML=rows.length?rows.map(t=>{const exp=gkTrackingDate(t.expiresAt);return `<div style="display:flex;justify-content:space-between;gap:10px;padding:11px 9px;border-bottom:1px solid #edf0f3;text-align:left"><div><b>${t.status==='expired'?'Mega Coin Expired':'Delivery Reward'}</b><div style="font-size:10px;color:#64748b">Order #${safeText(String(t.orderId||'').slice(0,10))}</div><div style="font-size:10px;color:#64748b">${exp?'Valid until '+exp.toLocaleDateString('en-IN'):'Expiry date pending'}</div></div><b style="color:${t.status==='expired'?'#dc2626':'#15803d'}">${t.status==='expired'?'-':'+'}${Number(t.coins||0)} ⚡</b></div>`}).join(''):'No Mega Coin transactions yet.';
+  }catch(e){console.warn(e);box.innerHTML='Transactions are unavailable. Please try again later.';}
 }
 
 async function loadMegaCoinPaymentHistory(){
