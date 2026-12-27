@@ -320,7 +320,7 @@ body.fk-theme .product:hover .productphoto img{transform:scale(1.04)}
 .gk-cancel-dot{position:absolute;left:-26px;top:2px;width:14px;height:14px;border:3px solid #fff;border-radius:50%;background:#1769c2;box-shadow:0 0 0 1px #1769c2;z-index:1}
 .gk-cancel-step b{display:block;font-size:13px;color:#1769c2;line-height:1.25}
 .gk-cancel-step small{display:block;margin-top:3px;font-size:11px;color:#64748b}
-.gk-cancel-step.is-cancelled b{color:#1769c2}
+.gk-cancel-step.is-cancelled b{color:#dc2626}.gk-cancel-step.is-cancelled .gk-cancel-dot{background:#dc2626;box-shadow:0 0 0 1px #dc2626}.gk-cancel-step.is-cancelled small:first-of-type{color:#dc2626;font-weight:600}
 .gk-cancel-reason{margin:5px 0 14px 29px;padding:10px 12px;border:1px solid #dbeafe;border-radius:10px;background:#f8fbff}
 .gk-cancel-reason b{display:block;font-size:12px;color:#1769c2}
 .gk-cancel-reason p{margin:4px 0 0;font-size:12px;color:#334155}
@@ -3060,7 +3060,7 @@ async function placeOrderCOD(coinsUsed=0, deliveryFeeArg=null,paymentMethod='COD
     address,
     paymentMethod:paymentMethod==='COINS'?'Mega Coin':'COD',
     sellerId:'gumani-grocery',
-    items:cart.map(i=>({productId:i.id,name:i.name,brand:i.brand,unit:i.unit,price:i.price,qty:i.qty,img:i.img||i.image||i.imageUrl||''})),
+    items:cart.map(i=>({productId:i.id,name:i.name,brand:i.brand,unit:i.unit,category:i.category||'',price:i.price,qty:i.qty,img:i.img||i.image||i.imageUrl||'',gstRate:Number(i.gstRate??i.taxRate??0),hsnCode:i.hsnCode||i.hsn||'',returnable:i.returnable===true||Number(i.returnPolicyDays||0)>=7,returnPolicyDays:Number(i.returnPolicyDays|| (i.returnable===true?7:0))})),
     deliveryFee:deliveryFee,
     itemsSubtotal:total,
     couponCode:appliedCoupon?appliedCoupon.code:'',
@@ -3371,7 +3371,7 @@ function gkUpdateVerticalTimeline(){
   const idx=Number(track.dataset.stageIndex||0);
   const start=Number(track.dataset.stageStart||0);
   const duration=Math.max(1,Number(track.dataset.stageDuration||1));
-  let fraction=idx>=5?1:(start>0?Math.max(0,Math.min(.96,(Date.now()-start)/duration)):0);
+  let fraction=idx>=steps.length-1?1:(start>0?Math.max(0,Math.min(.96,(Date.now()-start)/duration)):0);
   const current=steps[Math.min(idx,steps.length-1)];
   const next=steps[Math.min(idx+1,steps.length-1)];
   const lineTop=16;
@@ -3392,12 +3392,18 @@ function renderVerticalTimeline(status, orderObj={}){
       const time=hist[step] || (step==='Pending' ? (orderObj.createdAt||orderObj.createdAtIso) : null);
       return `<div class="gk-cancel-step"><span class="gk-cancel-dot"></span><div><b>${safeText(step)}</b>${time?`<small>${formatDateTime(time)}</small>`:''}</div></div>`;
     }).join('');
+    const actor=String(orderObj.cancelledBy||orderObj.cancelledByRole||orderObj.cancelledByType||'').toLowerCase();
+    const customerCancelled=actor.includes('customer')||actor.includes('user')||actor.includes('buyer')||
+      String(orderObj.cancelReason||'').toLowerCase()==='cancelled by customer';
+    const cancellationLabel=customerCancelled?'Cancelled as per your request':'Cancelled by Turbo Shoot';
+    const reason=String(orderObj.cancelReason||'').trim();
+    const description=String(orderObj.cancelDescription||'').trim();
     return `<div class="gk-cancel-track">
       <div class="gk-cancel-line"></div>
       ${rows}
-      <div class="gk-cancel-step is-cancelled"><span class="gk-cancel-dot"></span><div><b>Cancelled</b><small>${formatDateTime(cancelledAt)||'Time unavailable'}</small></div></div>
+      <div class="gk-cancel-step is-cancelled"><span class="gk-cancel-dot"></span><div><b>CANCELLED</b><small>${safeText(cancellationLabel)}</small><small>${formatDateTime(cancelledAt)||'Time unavailable'}</small></div></div>
     </div>
-    <div class="gk-cancel-reason"><b>Cancellation Reason</b><p>${safeText(orderObj.cancelReason||orderObj.cancelDescription||'Reason not provided')}</p>${orderObj.cancelDescription&&orderObj.cancelReason?`<small>${safeText(orderObj.cancelDescription)}</small>`:''}</div>`;
+    ${(reason && reason.toLowerCase()!=='cancelled by customer')||description?`<div class="gk-cancel-reason"><b>Cancellation Reason</b>${reason && reason.toLowerCase()!=='cancelled by customer'?`<p>${safeText(reason)}</p>`:''}${description?`<small>${safeText(description)}</small>`:''}</div>`:''}`;
   }
   const idx=Math.max(0,ORDER_STEPS.indexOf(status));
   const hist=orderObj.statusHistory||{};
@@ -3455,6 +3461,71 @@ function renderVerticalTimeline(status, orderObj={}){
   return `${scene}${partner}${timeline}`;
 }
 
+
+function gkMoneyNumber(v){const n=Number(v||0);return Number.isFinite(n)?n:0;}
+function gkInvoiceDate(v){
+  const d=gkTrackingDate(v)||new Date();
+  return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+}
+function downloadGumaniInvoice(orderId){
+  const o=(customerOrdersCache||[]).find(x=>x.id===orderId);
+  if(!o){toast('Please reopen the order and try again.');return;}
+  const items=Array.isArray(o.items)?o.items:[];
+  const subtotal=gkMoneyNumber(o.itemsSubtotal||o.originalSubtotal||0);
+  const couponDiscount=gkMoneyNumber(o.couponDiscount);
+  const deliveryFee=gkMoneyNumber(o.deliveryFee);
+  const coins=gkMoneyNumber(o.ghCoinsRedeemed);
+  const grand=gkMoneyNumber(o.subtotal||Math.max(0,subtotal-couponDiscount+deliveryFee-coins));
+  const taxRows=items.map(it=>{
+    const rate=gkMoneyNumber(it.gstRate);
+    const line=gkMoneyNumber(it.price)*gkMoneyNumber(it.qty);
+    const taxable=rate>0?line/(1+rate/100):line;
+    const tax=line-taxable;
+    return {...it,line,taxable,tax,rate};
+  });
+  const gstTotal=taxRows.reduce((a,x)=>a+x.tax,0);
+  const rows=taxRows.map(it=>`<tr><td>${safeText(it.name)}${it.hsnCode?`<small>HSN: ${safeText(it.hsnCode)}</small>`:''}</td><td>${safeText(it.qty)}</td><td>₹${it.price}</td><td>${it.rate?it.rate+'%':'—'}</td><td>₹${it.line.toFixed(2)}</td></tr>`).join('');
+  const doc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ${safeText(o.id)}</title><style>
+  *{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#17212b;margin:0;background:#f4f6f8}.paper{max-width:760px;margin:24px auto;background:#fff;padding:30px;border:1px solid #e5e7eb;border-radius:14px}.head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #e6edf2;padding-bottom:18px}.brand{font-size:24px;font-weight:900;color:#173b5e}.muted{color:#667085;font-size:12px;line-height:1.6}.tag{font-size:11px;letter-spacing:1px;color:#1769c2;font-weight:800}.meta{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}.meta b{display:block;margin-bottom:6px}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{padding:10px 8px;border-bottom:1px solid #e8edf1;text-align:left;font-size:12px}th{background:#f6f8fa}td small{display:block;color:#667085;margin-top:3px}.totals{margin-left:auto;max-width:320px}.totals div{display:flex;justify-content:space-between;padding:6px 0}.grand{font-size:17px;font-weight:900;border-top:2px solid #1f2937;margin-top:6px;padding-top:12px!important}.note{background:#f8fafc;padding:12px;border-radius:8px;font-size:11px;color:#667085;margin-top:22px}.actions{text-align:center;margin:18px}.actions button{border:0;border-radius:9px;background:#1769c2;color:white;padding:12px 22px;font-weight:800}@media print{body{background:white}.paper{margin:0;border:0;border-radius:0;max-width:none}.actions{display:none}}@media(max-width:560px){.paper{margin:0;padding:18px;border-radius:0}.head{flex-direction:column}.meta{grid-template-columns:1fr}}
+  </style></head><body><main class="paper"><div class="head"><div><div class="brand">Gumani Kart</div><div class="muted">Local shopping · Grocery · Daily Essentials</div><div class="muted">Seller GSTIN: Not configured</div></div><div style="text-align:right"><div class="tag">TAX INVOICE / ORDER BILL</div><b>#${safeText(o.id.slice(0,8).toUpperCase())}</b><div class="muted">Date: ${gkInvoiceDate(o.createdAt||o.createdAtIso)}</div><div class="muted">Payment: ${safeText(o.paymentMethod||'COD')}</div></div></div>
+  <div class="meta"><div><b>Bill To</b>${safeText(o.customerName||'Customer')}<div class="muted">${safeText(o.customerPhone||'')}<br>${safeText(o.address||'')}<br>${safeText(o.village||'')}</div></div><div><b>Order Details</b><div class="muted">Order ID: ${safeText(o.id)}<br>Tracking ID: ${safeText(o.trackingId||'Not assigned')}<br>Coupon: ${safeText(o.couponCode||'Not used')}</div></div></div>
+  <table><thead><tr><th>Item / HSN</th><th>Qty</th><th>Unit Price</th><th>GST</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="totals"><div><span>Items Subtotal</span><b>₹${subtotal.toFixed(2)}</b></div>${couponDiscount?`<div><span>Coupon (${safeText(o.couponCode||'')})</span><b>−₹${couponDiscount.toFixed(2)}</b></div>`:''}<div><span>Delivery Charge</span><b>₹${deliveryFee.toFixed(2)}</b></div>${coins?`<div><span>Coins Redeemed</span><b>−₹${coins.toFixed(2)}</b></div>`:''}<div><span>GST included in item prices*</span><b>₹${gstTotal.toFixed(2)}</b></div><div class="grand"><span>Grand Total</span><span>₹${grand.toFixed(2)}</span></div><div><span>Amount Due (COD)</span><b>₹${o.paymentMethod==='COD'?grand.toFixed(2):'0.00'}</b></div></div>
+  <div class="note">*GST is calculated only where a GST rate is configured for the product. Seller GSTIN and tax classification must be verified and configured by Gumani Kart before this document is treated as a statutory GST tax invoice. This is an order invoice/receipt generated from the order details.</div></main><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div></body></html>`;
+  const blob=new Blob([doc],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`GumaniKart-Invoice-${o.id.slice(0,8).toUpperCase()}.html`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function requestGumaniReturn(orderId,productId){
+  if(!currentUser||!db){toast('Please sign in to request a return.');return;}
+  try{
+    const orderSnap=await db.collection('gumaniHubOrders').doc(orderId).get();
+    if(!orderSnap.exists){toast('Order not found.');return;}
+    const o=orderSnap.data()||{};
+    if(o.customerUid!==currentUser.uid||o.status!=='Delivered'){toast('Returns are available only for your delivered orders.');return;}
+    const delivered=gkTrackingDate(o.deliveredAt||o.statusHistory?.Delivered);
+    if(!delivered||Date.now()-delivered.getTime()>7*24*60*60*1000){toast('The 7-day return window has expired or delivery date is unavailable.');return;}
+    const item=(o.items||[]).find(x=>String(x.productId)===String(productId));
+    if(!item||item.returnable!==true){toast('This product is not marked eligible for return.');return;}
+    const existing=await db.collection('gumaniHubReturns').where('orderId','==',orderId).where('productId','==',productId).where('customerUid','==',currentUser.uid).get();
+    if(!existing.empty){toast('A return request already exists for this product.');return;}
+    const ref=db.collection('gumaniHubReturns').doc();
+    const returnId='RET-GK-'+ref.id.slice(0,10).toUpperCase();
+    const now=new Date().toISOString();
+    await ref.set({
+      returnId,orderId,productId:String(productId),productName:item.name||'Product',
+      customerUid:currentUser.uid,customerName:o.customerName||currentUser.displayName||'Customer',
+      customerPhone:o.customerPhone||'',village:o.village||'',address:o.address||'',
+      quantity:Number(item.qty||1),status:'Return Requested',pickupStatus:'Pending',
+      trackingId:returnId,reason:'',statusHistory:{'Return Requested':now},
+      createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+      returnWindowDays:7
+    });
+    toast('Return request created: '+returnId);
+    openSheet('Return Request Created',`Return ID: ${returnId}`,`<div class="card"><b>${safeText(item.name)}</b><p>Your return pickup request has been submitted. Pickup and tracking updates will appear here after the team updates the return status.</p><div class="order-line"><span>Return status</span><b>Return Requested</b></div><div class="order-line"><span>Pickup</span><b>Pending</b></div></div>`);
+  }catch(e){console.error('Return request failed',e);toast(e.code==='permission-denied'?'Return request blocked by Firestore Rules. The gumaniHubReturns permission must be added.':'Could not create return request. Please try again.');}
+}
+
 async function openOrderDetails(orderId){
  try{
    const localHit=getLocalCancelledOrders().find(x=>x.id===orderId);
@@ -3467,6 +3538,13 @@ async function openOrderDetails(orderId){
      o={id:doc.id,...doc.data()};
      await autoCancelOverdueOrders([o]);
      if(canReviewDeliveredOrder(o)&&!o.ghCoinsCredited)await creditEligibleOrderCoins(o);
+   }
+   let orderReturns=[];
+   if(db&&currentUser){
+     try{
+       const returnSnap=await db.collection('gumaniHubReturns').where('orderId','==',orderId).where('customerUid','==',currentUser.uid).get();
+       orderReturns=returnSnap.docs.map(d=>({id:d.id,...d.data()}));
+     }catch(returnReadError){console.warn('Return tracking unavailable:',returnReadError);}
    }
    openSheet('Order Details',`Order #${o.id.slice(0,8).toUpperCase()} · ${canonicalOrderStatus(o.status||'Pending')}`,`
      <div class="order-full">
@@ -3483,6 +3561,9 @@ async function openOrderDetails(orderId){
        ${o.ghCoinsRedeemed?`<div class="order-line"><span>Mega Coin Redeemed</span><b>-₹${Number(o.ghCoinsRedeemed)}</b></div>`:''}
        <div class="order-line"><span>Delivery Charge (${safeText(o.village||'')})</span><b>${money(o.deliveryFee ?? getDeliveryFeeInfo(o.village).fee)}</b></div>
        <div class="order-line order-total"><b>Order Total · COD</b><b>${money(o.subtotal||0)}</b></div>
+       <button class="btnprimary" style="width:100%;margin:12px 0" onclick="downloadGumaniInvoice('${safeText(o.id)}')">⬇ Download Invoice / Bill</button>
+       ${o.status==='Delivered'?(o.items||[]).filter(it=>it.returnable===true).map(it=>`<div class="order-line"><span>${safeText(it.name)} · 7-day return eligible</span><button class="btnsecondary" onclick="requestGumaniReturn('${safeText(o.id)}','${safeText(it.productId)}')">Request Return</button></div>`).join(''):''}
+       ${orderReturns.length?`<h3>Return Tracking</h3>${orderReturns.map(r=>`<div class="card" style="margin:10px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${safeText(r.productName||'Returned item')}</b><b>${safeText(r.status||'Return Requested')}</b></div><small>Return ID: ${safeText(r.returnId||r.trackingId||r.id)}</small><div class="gk-cancel-track" style="margin-top:12px"><div class="gk-cancel-line"></div>${['Return Requested','Approved','Pickup Scheduled','Picked Up','Received','Refunded','Rejected'].filter(st=>(r.statusHistory||{})[st]||st==='Return Requested').map(st=>`<div class="gk-cancel-step ${st==='Rejected'?'is-cancelled':''}"><span class="gk-cancel-dot"></span><div><b>${safeText(st)}</b>${(r.statusHistory||{})[st]?`<small>${formatDateTime((r.statusHistory||{})[st])}</small>`:''}</div></div>`).join('')}</div><small>Pickup: ${safeText(r.pickupStatus||'Pending')}</small></div>`).join('')}`:''}
        <h3>Delivery address</h3>
        <div class="order-info"><p><b>${safeText(o.customerName||'Customer')}</b> · ${safeText(o.customerPhone||'')}</p><p>${safeText(o.village||'')} · ${safeText(o.address||'')}</p></div>
        ${['Out for delivery','Dispatched'].includes(o.status)&&o.qrToken&&!o.qrUsed?`<button class="btnprimary" onclick="showDeliveryQR('${o.id}','${o.qrToken}')">Show delivery QR</button>`:''}
@@ -3568,8 +3649,8 @@ async function confirmCancelOrder(orderId){
     }
     const cancelledAt=new Date().toISOString();
     const history={...(data.statusHistory||{}),Cancelled:cancelledAt};
-    await docRef.update({status:'Cancelled',cancelReason:reason,cancelDescription:desc,cancelledAt:firebase.firestore.FieldValue.serverTimestamp(),statusHistory:history,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    saveLocalCancelledOrder({...data,id:orderId,status:'Cancelled',cancelReason:reason,cancelDescription:desc,statusHistory:history});
+    await docRef.update({status:'Cancelled',cancelReason:reason,cancelDescription:desc,cancelledBy:'customer',cancelledAt:firebase.firestore.FieldValue.serverTimestamp(),statusHistory:history,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    saveLocalCancelledOrder({...data,id:orderId,status:'Cancelled',cancelReason:reason,cancelDescription:desc,cancelledBy:'customer',statusHistory:history});
     hideLoader();closeSheet();toast('Order cancelled. Cancellation history saved.');loadCustomerOrders();
   }catch(e){
     hideLoader();
