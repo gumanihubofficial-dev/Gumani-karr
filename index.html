@@ -312,6 +312,20 @@ body.fk-theme .product:hover .productphoto img{transform:scale(1.04)}
 
 .fk-vstep small{display:block;font-size:11px;color:#64748b;margin-top:2px}
 .fk-vstep-time{display:inline-block;margin-top:4px;font-size:10px;font-weight:800;color:#1769c2;background:#eff6ff;border-radius:7px;padding:3px 7px}.fk-vstep.done .fk-vstep-time{color:#15803d;background:#ecfdf3}
+/* Minimal blue cancellation tracking */
+.gk-cancel-track{position:relative;margin:12px 0 10px;padding:5px 0 5px 29px}
+.gk-cancel-line{position:absolute;left:9px;top:14px;bottom:17px;width:3px;border-radius:4px;background:#1769c2}
+.gk-cancel-step{position:relative;display:flex;align-items:flex-start;min-height:42px;padding:0 0 13px 0}
+.gk-cancel-step:last-child{padding-bottom:0}
+.gk-cancel-dot{position:absolute;left:-26px;top:2px;width:14px;height:14px;border:3px solid #fff;border-radius:50%;background:#1769c2;box-shadow:0 0 0 1px #1769c2;z-index:1}
+.gk-cancel-step b{display:block;font-size:13px;color:#1769c2;line-height:1.25}
+.gk-cancel-step small{display:block;margin-top:3px;font-size:11px;color:#64748b}
+.gk-cancel-step.is-cancelled b{color:#1769c2}
+.gk-cancel-reason{margin:5px 0 14px 29px;padding:10px 12px;border:1px solid #dbeafe;border-radius:10px;background:#f8fbff}
+.gk-cancel-reason b{display:block;font-size:12px;color:#1769c2}
+.gk-cancel-reason p{margin:4px 0 0;font-size:12px;color:#334155}
+.gk-cancel-reason small{display:block;margin-top:4px;color:#64748b;font-size:11px}
+
 /* Illustrated parcel journey */
 .gk-track-scene{position:relative;overflow:hidden;border-radius:20px;padding:15px 15px 13px;margin:12px 0 17px;background:linear-gradient(135deg,#fff7d6 0%,#fff 52%,#eaf3ff 100%);border:1px solid #f0dfaa;box-shadow:0 12px 26px rgba(35,55,85,.09)}
 .gk-track-scene:after{content:"";position:absolute;right:-34px;top:-48px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffd95c55,transparent 68%);pointer-events:none}
@@ -1058,15 +1072,14 @@ body.header-dismissed .header {
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" onerror="window.firebaseSdkLoadError='Firebase Firestore SDK could not load'"></script>
 <script>
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-// Gumani Kart — updated Firebase project configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyCesy_sgrSEcV6sR-X-1ZjMiFnOlAB64e8",
-  authDomain: "gumani-cca66.firebaseapp.com",
-  projectId: "gumani-cca66",
-  storageBucket: "gumani-cca66.firebasestorage.app",
-  messagingSenderId: "76212887888",
-  appId: "1:76212887888:web:6b5a172ad18693e0b4cc55",
-  measurementId: "G-9TSXNNL1GR"
+  apiKey: "AIzaSyCkXO_H6GZpQl0w4F0HL-HD4Iqb4zJoLOM",
+  authDomain: "ghumani-kart.firebaseapp.com",
+  projectId: "ghumani-kart",
+  storageBucket: "ghumani-kart.firebasestorage.app",
+  messagingSenderId: "440937005484",
+  appId: "1:440937005484:web:2e4eb2f94b8667c56afa09",
+  measurementId: "G-BLFMNRY4YD"
 };
 let auth=null,db=null,currentUser=null,cart=[],selectedCategory='',visibleLimit=25,selectedVillage='Srikund, Gumani',userProfile={};
 let cartSaveQueue=Promise.resolve();
@@ -2846,15 +2859,20 @@ function renderVerticalTimeline(status, orderObj={}){
   status=canonicalOrderStatus(status);
   if(status==='Cancelled'){
     const hist=orderObj.statusHistory||{};
-    const before=Object.keys(hist).filter(k=>k!=='Cancelled'&&hist[k]).sort((a,b)=>new Date(hist[a])-new Date(hist[b]));
-    const last=before[before.length-1]||'Pending';
+    const orderSteps=['Pending','Confirmation Call','Confirmed','Packing','Dispatched','Out for delivery'];
+    const completed=orderSteps.filter(step => hist[step] || (step==='Pending' && (orderObj.createdAt||orderObj.createdAtIso)));
     const cancelledAt=hist.Cancelled||orderObj.cancelledAt||orderObj.cancelledAtIso;
-    return `<div class="cancelled-history"><b>✕ Order Cancelled</b><p>Order flow: <strong>${safeText(last)}</strong> → <strong>Cancelled</strong></p>
-      ${hist.Pending?`<p>✓ Pending · ${formatDateTime(hist.Pending)}</p>`:''}
-      ${hist['Confirmation Call']?`<p>✓ Confirmation Call · ${formatDateTime(hist['Confirmation Call'])}</p>`:''}
-      ${hist.Confirmed?`<p>✓ Confirmed · ${formatDateTime(hist.Confirmed)}</p>`:''}
-      <p style="color:#b42318;font-weight:800">Cancelled · ${formatDateTime(cancelledAt)||'Time unavailable'}</p>
-      ${orderObj.cancelReason?`<p>Reason: ${safeText(orderObj.cancelReason)}</p>`:''}</div>`;
+    const visibleSteps=completed.length ? completed : ['Pending'];
+    const rows=visibleSteps.map(step=>{
+      const time=hist[step] || (step==='Pending' ? (orderObj.createdAt||orderObj.createdAtIso) : null);
+      return `<div class="gk-cancel-step"><span class="gk-cancel-dot"></span><div><b>${safeText(step)}</b>${time?`<small>${formatDateTime(time)}</small>`:''}</div></div>`;
+    }).join('');
+    return `<div class="gk-cancel-track">
+      <div class="gk-cancel-line"></div>
+      ${rows}
+      <div class="gk-cancel-step is-cancelled"><span class="gk-cancel-dot"></span><div><b>Cancelled</b><small>${formatDateTime(cancelledAt)||'Time unavailable'}</small></div></div>
+    </div>
+    <div class="gk-cancel-reason"><b>Cancellation Reason</b><p>${safeText(orderObj.cancelReason||orderObj.cancelDescription||'Reason not provided')}</p>${orderObj.cancelDescription&&orderObj.cancelReason?`<small>${safeText(orderObj.cancelDescription)}</small>`:''}</div>`;
   }
   const idx=Math.max(0,ORDER_STEPS.indexOf(status));
   const hist=orderObj.statusHistory||{};
@@ -2944,7 +2962,7 @@ async function openOrderDetails(orderId){
        <div class="order-info"><p><b>${safeText(o.customerName||'Customer')}</b> · ${safeText(o.customerPhone||'')}</p><p>${safeText(o.village||'')} · ${safeText(o.address||'')}</p></div>
        ${['Out for delivery','Dispatched'].includes(o.status)&&o.qrToken&&!o.qrUsed?`<button class="btnprimary" onclick="showDeliveryQR('${o.id}','${o.qrToken}')">Show delivery QR</button>`:''}
        ${o.status==='Delivered'?(canReviewDeliveredOrder(o)?(o.customerRating?`<div class="order-review-box"><b>Your rating: ${'★'.repeat(Number(o.customerRating))}</b><p>Thanks for your feedback!</p></div>`:`<div class="order-review-box"><h4>⭐ Rate your order</h4><p style="font-size:11px;color:#64748b">Rating is available 30 minutes after delivery.</p><button class="btnprimary" onclick="openOrderReview('${o.id}')">Rate this order</button></div>`):`<div class="order-review-box"><b>Rating unlocks 30 minutes after delivery.</b></div>`):''}
-       ${['Pending','Confirmation Call','Confirmed'].includes(o.status||'Pending')?`<button type="button" class="fk-cancel-btn" onclick="openCancelOrderSheet('${o.id}')">Cancel Order</button>`:(o.status==='Cancelled'?`<div class="fk-cancel-note"><b>Order Cancelled</b>${o.cancelReason?` · Reason: ${safeText(o.cancelReason)}`:''}${o.cancelDescription?`<div style="margin-top:3px">${safeText(o.cancelDescription)}</div>`:''}</div>`:`<div class="fk-cancel-note">Order cancellation is not available after packing has started.</div>`)}
+       ${['Pending','Confirmation Call','Confirmed'].includes(o.status||'Pending')?`<button type="button" class="fk-cancel-btn" onclick="openCancelOrderSheet('${o.id}')">Cancel Order</button>`:(o.status==='Cancelled'?``:`<div class="fk-cancel-note">Order cancellation is not available after packing has started.</div>`)}
      </div>`);
    document.getElementById('overlay').classList.add('order-fullscreen');
  }catch(e){console.error(e);toast('Could not open order details');}
