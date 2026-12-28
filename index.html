@@ -2930,7 +2930,7 @@ function renderAddressStep(){
         return `<option value="${v}" ${v===ckState.village?'selected':''}>${v} (${info.label})</option>`;
       }).join('')}</select></label>
       <label class="field"><span>Full Address / Landmark *</span><textarea id="ckAddress" rows="2" placeholder="House no., road, near landmark">${safeText(ckState.address)}</textarea></label>
-      <button class="btnprimary" onclick="goToPaymentStep()">Save Address &amp; Continue to Payment →</button>
+      
     </div>
     <div id="gkGpsPanel" style="margin:12px 0;padding:12px;border:1px solid #bfdbfe;border-radius:15px;background:#f8fbff">
       <div style="font-weight:900;color:#102b55;margin-bottom:5px">📍 DELIVERY LOCATION</div>
@@ -4450,7 +4450,7 @@ async function calculateRoadRoute(){
     window.gkRoadDistanceKm=routeKm;window.gkGpsDeliveryFee=routeFee;
     if(window.ckState){ckState.lat=customerPoint.lat;ckState.lng=customerPoint.lng;ckState.locationAccuracy=customerPoint.accuracy||null;ckState.gpsVerified=true;ckState.deliveryDistanceKm=routeKm;ckState.deliveryFee=routeFee;ckState.deliveryOrigin='office'}
     showRouteInfo(`Road distance: ${routeKm.toFixed(2)} km · Delivery charge: ${moneySafe(routeFee)} (minimum ₹30)`);
-    showStatus('Road distance calculated successfully. You can continue.');
+    showStatus('Road distance calculated successfully. Tap CONTINUE to go to payment.');
     return routeFee;
   }catch(e){console.error('OpenRouteService route failed:',e);showStatus(e.message||'Road distance calculate नहीं हो पाया।');throw e}
   finally{routeBusy=false}
@@ -4467,10 +4467,61 @@ async function initMap(){
 function attachGpsPanel(){
   const panel=$('gkGpsPanel');if(!panel)return;
   if(panel.dataset.orsBound==='1'){if(map)setTimeout(()=>map.invalidateSize(),100);return}panel.dataset.orsBound='1';
-  const confirm=$('gkConfirmGps');if(confirm){confirm.innerHTML='<span class="gk-confirm-copy"><strong>CONFIRM LOCATION</strong><small>Calculate road distance and delivery charge</small></span><span class="gk-confirm-arrow">➜</span>';}
-  showRouteInfo('Tap USE MY CURRENT LOCATION. Then CONFIRM LOCATION will become available.');
-  $('gkUseGps')?.addEventListener('click',()=>{if(!navigator.geolocation){showStatus('GPS is not available in this browser.');return}const confirmButton=$('gkConfirmGps');if(confirmButton)confirmButton.disabled=true;showStatus('Getting your current GPS location…');navigator.geolocation.getCurrentPosition(pos=>{setCustomerPoint(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy);if(map){if(customerMarker)customerMarker.setLatLng([customerPoint.lat,customerPoint.lng]);else customerMarker=L.marker([customerPoint.lat,customerPoint.lng],{draggable:false}).addTo(map);customerMarker.dragging?.disable();map.setView([customerPoint.lat,customerPoint.lng],16);const c=$('gkConfirmGps');if(c)c.disabled=false;}},err=>showStatus(err.code===1?'Please allow location permission.':'Could not get GPS. Please try again.'),{enableHighAccuracy:true,timeout:20000,maximumAge:0})});
-  confirm?.addEventListener('click',async()=>{if(!customerPoint){showStatus('Please tap USE MY CURRENT LOCATION first.');return}try{const addressEl=$('ckAddress');if(addressEl&&!addressEl.value.trim()){showStatus('GPS address प्राप्त हो रहा है…');const address=await reverseAddress(customerPoint.lat,customerPoint.lng);if(address)addressEl.value=address}if(window.ckState&&addressEl?.value.trim())ckState.address=addressEl.value.trim();await calculateRoadRoute()}catch(e){}});
+  const confirm=$('gkConfirmGps');
+  const setConfirmMode=(mode)=>{
+    if(!confirm)return;
+    if(mode==='continue'){
+      confirm.innerHTML='<span class="gk-confirm-copy"><strong>CONTINUE</strong><small>Go to payment</small></span><span class="gk-confirm-arrow">➜</span>';
+      confirm.disabled=false;
+      confirm.dataset.gkMode='continue';
+    }else{
+      confirm.innerHTML='<span class="gk-confirm-copy"><strong>CONFIRM LOCATION</strong><small>Calculate road distance and delivery charge</small></span><span class="gk-confirm-arrow">➜</span>';
+      confirm.dataset.gkMode='calculate';
+    }
+  };
+  setConfirmMode('calculate');
+  if(confirm)confirm.disabled=true;
+  showRouteInfo('Tap USE MY CURRENT LOCATION. After the road distance is calculated, this same yellow button will change to CONTINUE.');
+  $('gkUseGps')?.addEventListener('click',()=>{
+    if(!navigator.geolocation){showStatus('GPS is not available in this browser.');return}
+    if(confirm){confirm.disabled=true;setConfirmMode('calculate')}
+    clearRoute();
+    showStatus('Getting your current GPS location…');
+    navigator.geolocation.getCurrentPosition(pos=>{
+      setCustomerPoint(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy);
+      if(map){
+        if(customerMarker)customerMarker.setLatLng([customerPoint.lat,customerPoint.lng]);
+        else customerMarker=L.marker([customerPoint.lat,customerPoint.lng],{draggable:false}).addTo(map);
+        customerMarker.dragging?.disable();
+        map.setView([customerPoint.lat,customerPoint.lng],16);
+      }
+      if(confirm)confirm.disabled=false;
+      showStatus('Current location received. Tap CONFIRM LOCATION to calculate the road distance.');
+    },err=>showStatus(err.code===1?'Please allow location permission.':'Could not get GPS. Please try again.'),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  });
+  confirm?.addEventListener('click',async()=>{
+    if(confirm.dataset.gkMode==='continue'){
+      if(typeof window.goToPaymentStep==='function')window.goToPaymentStep();
+      else if(typeof goToPaymentStep==='function')goToPaymentStep();
+      return;
+    }
+    if(!customerPoint){showStatus('Please tap USE MY CURRENT LOCATION first.');return}
+    confirm.disabled=true;
+    try{
+      const addressEl=$('ckAddress');
+      if(addressEl&&!addressEl.value.trim()){
+        showStatus('Getting the address for your GPS location…');
+        const address=await reverseAddress(customerPoint.lat,customerPoint.lng);
+        if(address)addressEl.value=address;
+      }
+      if(window.ckState&&addressEl?.value.trim())ckState.address=addressEl.value.trim();
+      await calculateRoadRoute();
+      setConfirmMode('continue');
+      showStatus('Road distance calculated successfully. Tap CONTINUE to go to payment.');
+    }catch(e){
+      confirm.disabled=false;
+    }
+  });
   initMap();
 }
 window.gkAttachGpsPanel=attachGpsPanel;
