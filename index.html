@@ -3653,6 +3653,31 @@ async function requestGumaniReturn(orderId,productId){
   }catch(e){console.error('Return request failed',e);toast(e.code==='permission-denied'?'Return request blocked by Firestore Rules. The gumaniHubReturns permission must be added.':'Could not create return request. Please try again.');}
 }
 
+function gkDistanceKm(a,b){const R=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(v));}
+async function requestCustomerRedelivery(orderId){
+ if(!currentUser||!db)return;const ref=db.collection('gumaniHubOrders').doc(orderId);try{const snap=await ref.get();if(!snap.exists||snap.data().customerUid!==currentUser.uid){toast('Order not found.');return;}const o=snap.data()||{};if(Number(o.deliveryFailureCount||0)!==1||o.redeliveryRequested===true){toast('Re-delivery is not available.');return;}const failed=o.failedAt?.toDate?o.failedAt.toDate():new Date(o.failedAt||0);if(!failed||Date.now()<failed.getTime()+15*60000){toast('Please wait until the 15-minute retry time is complete.');return;}await ref.update({redeliveryRequested:true,redeliveryRequestedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Re-delivery requested. Rider will be notified.');await loadCustomerOrders();openOrderDetails(orderId);}catch(e){console.error(e);toast('Re-delivery request failed: '+(e.code||e.message));}}
+function startCustomerLiveTracking(order){
+ const id='gkCustomerLiveMap';const el=document.getElementById(id);if(!el||!db)return;
+ if(window._gkCustomerTrackUnsub){window._gkCustomerTrackUnsub();window._gkCustomerTrackUnsub=null;}
+ loadLeaflet().then(()=>{
+   const map=L.map(el).setView([25.0,87.0],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+   let riderMarker=null,customerMarker=null,route=null,last=null,lastRoutePoint=null;const info=document.getElementById('gkCustomerLiveInfo');
+   const customer=order.customerLocation&&Number.isFinite(Number(order.customerLocation.lat))&&Number.isFinite(Number(order.customerLocation.lng))?{lat:Number(order.customerLocation.lat),lng:Number(order.customerLocation.lng)}:null;
+   if(customer)customerMarker=L.marker([customer.lat,customer.lng]).addTo(map).bindPopup('Your delivery location');
+   window._gkCustomerTrackUnsub=db.collection('gumaniHubOrders').doc(order.id).onSnapshot(async snap=>{
+     if(!snap.exists)return;const o=snap.data()||{};const status=canonicalOrderStatus(o.status);
+     if(['Delivered','Cancelled'].includes(status)){if(info)info.textContent='Delivery finished. Live tracking stopped.';if(window._gkCustomerTrackUnsub){window._gkCustomerTrackUnsub();window._gkCustomerTrackUnsub=null;}return;}
+     const p=o.riderLocation;if(!p||!Number.isFinite(Number(p.lat))||!Number.isFinite(Number(p.lng))){if(info)info.textContent='Waiting for rider GPS. Please keep this order screen open and refresh if needed.';return;}
+     const rider={lat:Number(p.lat),lng:Number(p.lng)};if(riderMarker)riderMarker.setLatLng([rider.lat,rider.lng]);else riderMarker=L.marker([rider.lat,rider.lng]).addTo(map).bindPopup('Live Rider Location');
+     if(customer){const km=gkDistanceKm(rider,customer);if(info)info.textContent=`Rider live location updated · Approx. ${km.toFixed(2)} km direct distance · GPS accuracy ±${Math.round(Number(p.accuracy||0))} m`;
+       if(!lastRoutePoint||gkDistanceKm(lastRoutePoint,rider)>0.12){lastRoutePoint=rider;try{const url=`https://router.project-osrm.org/route/v1/driving/${rider.lng},${rider.lat};${customer.lng},${customer.lat}?overview=full&geometries=geojson`;const rr=await fetch(url);const rd=await rr.json();if(rd.routes&&rd.routes[0]){const coords=rd.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);if(route)map.removeLayer(route);route=L.polyline(coords,{color:'#2563eb',weight:5}).addTo(map);if(info)info.textContent=`Rider live · Route distance ${(rd.routes[0].distance/1000).toFixed(2)} km · GPS accuracy ±${Math.round(Number(p.accuracy||0))} m`;map.fitBounds(route.getBounds().pad(.25));}}catch(routeErr){if(route)map.removeLayer(route);route=L.polyline([[rider.lat,rider.lng],[customer.lat,customer.lng]],{color:'#2563eb',weight:5,dashArray:'8 8'}).addTo(map);map.fitBounds(route.getBounds().pad(.25));}}
+     }else{if(info)info.textContent='Rider location is live. Customer address GPS was not saved at checkout.';map.setView([rider.lat,rider.lng],15);}
+     last=rider;
+   },err=>{if(info)info.textContent='Tracking read error: '+(err.code||err.message)+' — check Firestore Rules.';});
+   setTimeout(()=>map.invalidateSize(),250);
+ }).catch(e=>{if(el)el.innerHTML='Map could not load. Check internet connection.';console.warn(e)});
+}
+
 async function openOrderDetails(orderId){
  try{
    const localHit=getLocalCancelledOrders().find(x=>x.id===orderId);
@@ -3684,7 +3709,7 @@ async function openOrderDetails(orderId){
          <p>${d.isDelayed?`<span class="fk-time-strike" style="color:#fef9c3">Est. ${d.baseEtaText}</span> <b>Delayed by ${d.delayedByMinutes} min · New Est. ${d.extEtaText}</b>`:`${o.deliveryDate?`Delivery date: ${safeText(o.deliveryDate)} · `:''}${o.deliveryWindow==='Next day delivery'?'Next day delivery':`Estimated by ${d.baseEtaText}`} · ${safeText(canonicalOrderStatus(o.status||'Pending'))}`}</p>
        </div>
        <div class="order-track-summary"><span class="track-live-dot"></span><b>Live Tracking</b><span>${d.createdText?`Ordered: ${d.createdText}`:safeText(canonicalOrderStatus(o.status||'Pending'))}</span></div>`}
-       ${renderVerticalTimeline(o.status||'Pending', o)}`;})()}
+       ${renderVerticalTimeline(o.status||'Pending', o)}${canonicalOrderStatus(o.status)==="Out for delivery"?`<section class="card" style="margin:12px 0;padding:12px"><h3>🛵 Live Rider Tracking</h3><div id="gkCustomerLiveInfo" style="font-size:12px;color:#475569;margin:6px 0">Connecting to rider GPS…</div><div id="gkCustomerLiveMap" style="height:280px;border-radius:14px;background:#eaf1f8"></div></section>`:''}${o.status==='Delivery Failed'?`<section class="card" style="margin:12px 0;padding:14px;background:#fff7ed"><b style="color:#9a3412">Delivery attempt failed</b><p style="font-size:12px">Reason: ${safeText(o.failureReason||'Not provided')}${o.failureNote?' · '+safeText(o.failureNote):''}</p>${Number(o.deliveryFailureCount||0)>=2?'<b>Second attempt failed. Order cancelled.</b>':(()=>{const f=gkTrackingDate(o.failedAt);const ready=f?f.getTime()+15*60000:0;const left=Math.max(0,ready-Date.now());return o.redeliveryRequested?'<b>Re-delivery requested. Waiting for rider.</b>':left>0?`<b>Re-delivery available in ${Math.ceil(left/60000)} minute(s).</b>`:`<button class="btnprimary" onclick="requestCustomerRedelivery('${safeText(o.id)}')">Request Re-delivery</button>`})()}</section>`:''}`;})()}
        <h3>Items ordered</h3>
        ${(o.items||[]).map(i=>{const pid=i.productId||i.id||'';return `<div class="order-line"><span>${safeText(i.name)} × ${i.qty}</span><b>${money((i.price||0)*(i.qty||1))}</b></div>${canonicalOrderStatus(o.status)==='Delivered'&&pid?(productReviewById[pid]?`<div class="order-review-box" style="margin:8px 0"><b>Your product review · ${'★'.repeat(Number(productReviewById[pid].rating)||0)}</b><p>${safeText(productReviewById[pid].text||'')}</p><small style="color:#15803d">✓ Submitted · Reviews cannot be edited</small></div>`:`<div class="order-review-box" style="margin:8px 0"><b>Review ${safeText(i.name)}</b><div style="font-size:11px;color:#64748b;margin:5px 0">Share an honest review of this purchased product.</div><select id="productReviewRating-${o.id}-${pid}" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px"><option value="">Select rating</option><option value="1">1 ★ – Poor</option><option value="2">2 ★ – Fair</option><option value="3">3 ★ – Good</option><option value="4">4 ★ – Very good</option><option value="5">5 ★ – Excellent</option></select><textarea id="productReviewText-${o.id}-${pid}" placeholder="Write your product review..." style="width:100%;margin-top:7px;min-height:58px;padding:9px;border:1px solid #cbd5e1;border-radius:9px"></textarea><button class="btnprimary" style="margin-top:7px" onclick="submitProductReview('${safeText(pid)}','${safeText(o.id)}')">Submit product review</button></div>`):''}`}).join('')}
        ${o.ghCoinsRedeemed?`<div class="order-line"><span>Mega Coin Redeemed</span><b>-₹${Number(o.ghCoinsRedeemed)}</b></div>`:''}
@@ -3700,6 +3725,7 @@ async function openOrderDetails(orderId){
        ${['Pending','Confirmation Call','Confirmed'].includes(o.status||'Pending')?`<button type="button" class="fk-cancel-btn" onclick="openCancelOrderSheet('${o.id}')">Cancel Order</button>`:(o.status==='Cancelled'?``:`<div class="fk-cancel-note">Order cancellation is not available after packing has started.</div>`)}
      </div>`);
    document.getElementById('overlay').classList.add('order-fullscreen');
+   if(canonicalOrderStatus(o.status)==='Out for delivery')setTimeout(()=>startCustomerLiveTracking(o),250);
  }catch(e){console.error(e);toast('Could not open order details');}
 }
 
