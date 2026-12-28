@@ -1876,10 +1876,11 @@ async function initializeFirebaseAuth(){
     }
     auth.onAuthStateChanged(async u=>{
       currentUser=u;
+      loadSellerProducts();
       renderLogin();
       hideLoader();
       if(u){
-        try{await loadUserProfile();await loadUserCart();await loadUserWishlist();await loadSellerProducts();}
+        try{await loadUserProfile();await loadUserCart();await loadUserWishlist();}
         catch(stateError){console.error('Post-login loading:',stateError);toast('Signed in, but some account data could not load. Please try again in a moment.');}
       }else{
         cart=[];
@@ -3100,6 +3101,7 @@ async function placeOrderCOD(coinsUsed=0, deliveryFeeArg=null,paymentMethod='COD
     sellerId:'gumani-grocery',
     items:cart.map(i=>({productId:i.id,name:i.name,brand:i.brand,unit:i.unit,category:i.category||'',price:i.price,qty:i.qty,img:i.img||i.image||i.imageUrl||'',gstRate:Number(i.gstRate??i.taxRate??0),hsnCode:i.hsnCode||i.hsn||'',returnable:i.returnable===true||Number(i.returnPolicyDays||0)>=7,returnPolicyDays:Number(i.returnPolicyDays|| (i.returnable===true?7:0))})),
     deliveryFee:deliveryFee,
+    ...(window.gkPendingGeo||{}),
     itemsSubtotal:total,
     couponCode:appliedCoupon?appliedCoupon.code:'',
     couponDiscount:appliedCoupon?computeCouponDiscount(appliedCoupon,total):0,
@@ -4286,24 +4288,70 @@ async function verifyAndDeliver(orderId){
   }catch(e){res.style.color='#c93b3b';res.textContent='Verification failed. Check permissions.'}
 }
 
-async function loadSellerProducts(){
-  if(!currentUser||!db)return;
-  try{
-    const snap=await db.collection('gumaniHubProducts').where('active','==',true).get();
-    snap.forEach(d=>{if(!products.some(p=>p.id===d.id))products.unshift({id:d.id,...d.data()})});
+let gumaniLiveCatalogUnsubscribe=null;
+function loadSellerProducts(){
+  if(!db)return;
+  if(gumaniLiveCatalogUnsubscribe){gumaniLiveCatalogUnsubscribe();gumaniLiveCatalogUnsubscribe=null;}
+  // Real-time listener: newly published Admin/Seller products appear in the customer catalogue automatically.
+  gumaniLiveCatalogUnsubscribe=db.collection('gumaniHubProducts').where('active','==',true).onSnapshot(snap=>{
+    const liveIds=new Set(snap.docs.map(d=>d.id));
+    // Remove old live documents that were deleted/disabled, without touching built-in sample products.
+    for(let i=products.length-1;i>=0;i--){
+      if(products[i]._gumaniLive===true&&!liveIds.has(products[i].id))products.splice(i,1);
+    }
+    snap.forEach(d=>{
+      const data=d.data(),idx=products.findIndex(p=>p.id===d.id);
+      const item={id:d.id,...data,_gumaniLive:true,img:data.img||data.imageUrl||data.image||data.photo||''};
+      if(idx>=0)products[idx]=item;else products.unshift(item);
+    });
     renderHomeProducts();
-  }catch(e){}
+    renderBrands();
+    renderQuickCategories();
+  },err=>console.error('Live catalogue listener error:',err));
 }
 
 
 // Marketplace CSV import/export system removed as requested.
 
+loadSellerProducts();
 renderHomeProducts();
 renderBrands();
 renderFood();
 renderQuickCategories();
 renderWorkers();
 updateCartCount();
+</script>
+<style>
+#gkGeoBox{position:fixed;z-index:99990;right:12px;bottom:86px;width:min(360px,calc(100vw - 24px));background:#fff;border:1px solid #dbe4ef;border-radius:18px;box-shadow:0 12px 40px #0f172a24;padding:13px;font:13px system-ui;color:#172033}
+#gkGeoBox .gkgeo-title{font-weight:900;font-size:14px;margin-bottom:5px}#gkGeoBox button{border:0;border-radius:10px;padding:10px 12px;background:#1769c2;color:white;font-weight:800;margin:4px 4px 0 0}#gkGeoBox .muted{color:#64748b;font-size:11px}#gkGeoMap{height:180px;border-radius:12px;margin-top:8px;display:none}
+</style>
+<div id="gkGeoBox"><div class="gkgeo-title">📍 Delivery GPS & Tracking</div><div id="gkGeoText" class="muted">Order ke liye apni delivery location set karein.</div><button type="button" id="gkGetCustomerGPS">Use My GPS Location</button><div id="gkGeoMap"></div></div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(()=>{
+ const ORS_KEY='PASTE_NEW_OPENROUTESERVICE_API_KEY_HERE';
+ let customerPoint=null, officePoint=null, routeLayer=null, map=null, trackingUnsub=null;
+ const $=id=>document.getElementById(id); const say=t=>{if($('gkGeoText'))$('gkGeoText').textContent=t};
+ const getGPS=()=>new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(Error('GPS not supported'));navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy}),reject,{enableHighAccuracy:true,timeout:20000,maximumAge:0})});
+ async function getOffice(){if(!db)return null;try{const d=await db.collection('gumaniHubSettings').doc('officeLocation').get();if(d.exists){const x=d.data();if(Number.isFinite(x.lat)&&Number.isFinite(x.lng))return {lat:x.lat,lng:x.lng};}}catch(e){console.warn('Office location read:',e)}return null;}
+ async function routeAndFee(){officePoint=await getOffice();if(!officePoint||!customerPoint)throw Error('Office ya customer GPS location set nahi hai.');if(!ORS_KEY||ORS_KEY.includes('PASTE_'))throw Error('Admin panel me ORS API key add karna baaki hai.');const res=await fetch('https://api.openrouteservice.org/v2/directions/driving-car/geojson',{method:'POST',headers:{'Authorization':ORS_KEY,'Content-Type':'application/json'},body:JSON.stringify({coordinates:[[officePoint.lng,officePoint.lat],[customerPoint.lng,customerPoint.lat]]})});if(!res.ok)throw Error('ORS route error '+res.status);const data=await res.json();const summary=data.features?.[0]?.properties?.summary;if(!summary)throw Error('Road route nahi mila.');const km=summary.distance/1000,fee=Math.round(km*20);window.gkPendingGeo={officeLocation:officePoint,customerLocation:customerPoint,roadDistanceKm:Number(km.toFixed(2)),deliveryFeeCalculated:fee,deliveryRatePerKm:20,deliveryRouteGeometry:data.features[0].geometry};say(`Road distance ${km.toFixed(2)} km · Delivery charge ₹${fee} (₹20/km)`);return {km,fee,data};}
+ function drawMap(data){if(!window.L)return;const box=$('gkGeoMap');box.style.display='block';if(!map){map=L.map(box).setView([customerPoint.lat,customerPoint.lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);}if(routeLayer)map.removeLayer(routeLayer);const coords=data.features[0].geometry.coordinates.map(c=>[c[1],c[0]]);routeLayer=L.polyline(coords,{color:'#1769c2',weight:5}).addTo(map);L.marker([officePoint.lat,officePoint.lng]).addTo(map).bindPopup('Gumani Kart Office');L.marker([customerPoint.lat,customerPoint.lng]).addTo(map).bindPopup('Your Delivery Location');map.fitBounds(routeLayer.getBounds(),{padding:[20,20]});setTimeout(()=>map.invalidateSize(),200);}
+ async function capture(){try{say('GPS location li ja rahi hai…');customerPoint=await getGPS();say(`GPS captured (accuracy ±${Math.round(customerPoint.accuracy)}m). Road distance calculate ho rahi hai…`);const r=await routeAndFee();drawMap(r.data);return r;}catch(e){say(e.message||'GPS/route error');throw e;}}
+ $('gkGetCustomerGPS')?.addEventListener('click',async()=>{try{await capture();}catch(e){alert(e.message||e)}});
+ // Require customer GPS + route-based charge before the existing checkout writes the order.
+ const original=window.placeOrderCOD;
+ if(typeof original==='function')window.placeOrderCOD=async function(coinsUsed=0,deliveryFeeArg=null,paymentMethod='COD'){
+   try{if(!customerPoint)await capture();const r=await routeAndFee();drawMap(r.data);return await original.call(this,coinsUsed,r.fee,paymentMethod);}catch(e){alert('Delivery GPS / distance: '+(e.message||e));return;}
+ };
+ const originalUpi=window.startGkUpiSession;
+ if(typeof originalUpi==='function')window.startGkUpiSession=async function(coinsUsed,oldFee,amount,discount=0){
+   try{if(!customerPoint)await capture();const r=await routeAndFee();drawMap(r.data);const adjusted=Number(amount||0)-Number(oldFee||0)+r.fee;return originalUpi.call(this,coinsUsed,r.fee,adjusted,discount);}catch(e){alert('UPI payment se pehle GPS/distance calculate nahi hua: '+(e.message||e));return;}
+ };
+ // Show live rider location for the signed-in customer's active orders.
+ async function watchOrders(){if(!db||!currentUser)return;try{if(trackingUnsub)trackingUnsub();trackingUnsub=db.collection('gumaniHubOrders').where('customerUid','==',currentUser.uid).onSnapshot(s=>{const active=s.docs.map(d=>({id:d.id,...d.data()})).filter(o=>['Dispatched','Picked Up','Out for delivery','Out for Delivery'].includes(String(o.status||'')));if(!active.length)return;const o=active.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))[0];if(o.riderLocation?.lat&&o.riderLocation?.lng){say(`🛵 Rider live location available · Order #${o.id.slice(0,7)}. Map open karne ke liye location widget use karein.`);if(window.L){$('gkGeoMap').style.display='block';if(!map){map=L.map('gkGeoMap').setView([o.riderLocation.lat,o.riderLocation.lng],14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);}L.circleMarker([o.riderLocation.lat,o.riderLocation.lng],{radius:9,color:'#16a34a'}).addTo(map).bindPopup('Rider live location');}}});}catch(e){console.warn('Rider tracking listener:',e)}}
+ setInterval(()=>{if(currentUser&&db&&!trackingUnsub)watchOrders()},2500);
+})();
 </script>
 </body>
 </html>
