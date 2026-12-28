@@ -1353,6 +1353,11 @@ body.header-dismissed .header {
 .order-review-box{margin:14px 0;padding:14px;border:1px solid #dbeafe;background:#f8fbff;border-radius:14px}
 .order-review-box h4{margin:0 0 7px;font-size:14px}.order-review-stars{display:flex;gap:7px;margin:10px 0}.order-review-stars button{border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:7px 10px;font-size:20px;color:#d1d5db}.order-review-stars button.selected{color:#f59e0b;border-color:#f59e0b;background:#fffbeb}.order-review-box textarea{width:100%;border:1px solid #dbe2ea;border-radius:10px;padding:10px;min-height:64px}.order-review-box .btnprimary{margin-top:9px}
 .gk-confirm-location:disabled{opacity:.42;filter:grayscale(.55);cursor:not-allowed;animation:none;box-shadow:none}.gk-confirm-location:disabled:before{display:none}</style>
+
+<style id="gk-customer-posters-css">
+#gkPosterCarousel{position:relative;margin:10px 0 16px;border-radius:18px;overflow:hidden;background:#fff7df;box-shadow:0 8px 22px #173b6618;min-height:150px}#gkPosterCarousel .gk-poster-slide{display:none;position:relative;width:100%;height:clamp(150px,42vw,300px);background:#f3f4f6}#gkPosterCarousel .gk-poster-slide.active{display:block}#gkPosterCarousel img{width:100%;height:100%;display:block;object-fit:cover}#gkPosterCarousel .gk-poster-fallback{display:grid;place-items:center;height:100%;color:#64748b;font-weight:700}#gkPosterCarousel .gk-poster-dots{position:absolute;bottom:9px;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:2}#gkPosterCarousel .gk-poster-dot{width:7px;height:7px;border:0;border-radius:20px;background:#ffffff99;padding:0}#gkPosterCarousel .gk-poster-dot.active{width:22px;background:#fff}#gkPosterCarousel .gk-poster-skip{position:absolute;right:9px;top:9px;z-index:3;border:0;border-radius:20px;padding:6px 10px;background:#10233fcc;color:#fff;font-size:11px;font-weight:800}#gkPosterCarousel .gk-poster-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:0;border-radius:50%;width:32px;height:32px;background:#10233f99;color:#fff;font-size:20px}#gkPosterCarousel .gk-poster-prev{left:8px}#gkPosterCarousel .gk-poster-next{right:8px}
+</style>
+
 </head>
 <body class="fk-theme">
 
@@ -1430,6 +1435,7 @@ body.header-dismissed .header {
   <main>
     <!-- HOME VIEW (Category Grid removed as requested) -->
     <section class="view active" id="view-home">
+      <section id="gkPosterCarousel" aria-label="Gumani Kart offers" hidden><div id="gkPosterSlides"></div><button class="gk-poster-skip" type="button" onclick="gkSkipPoster()">Skip ✕</button><button class="gk-poster-nav gk-poster-prev" type="button" aria-label="Previous poster" onclick="gkPosterMove(-1)">‹</button><button class="gk-poster-nav gk-poster-next" type="button" aria-label="Next poster" onclick="gkPosterMove(1)">›</button><div class="gk-poster-dots" id="gkPosterDots"></div></section>
       <div class="hero">
         <div class="hero-content">
           <div class="hero-kicker">YOUR NEIGHBOURHOOD STORE</div>
@@ -1860,6 +1866,15 @@ function dismissCelebration(){stopPatakhaFireworks();const root=document.getElem
 function celebrationPrimaryAction(){const next=celebrationNextAction;dismissCelebration();if(next==='orders')switchView('orders');else switchView('categories');}
 function celebrationSecondaryAction(){const next=celebrationNextAction;dismissCelebration();if(next==='orders')switchView('home');else switchView('orders');}
 
+
+// CUSTOMER POSTER CAROUSEL: reads the same active records created by Admin Poster Manager.
+let gkCustomerPosters=[],gkPosterIndex=0,gkPosterTimer=null,gkPosterUnsub=null,gkPosterSkipped=false;
+function gkRenderCustomerPosters(){const root=document.getElementById('gkPosterCarousel'),slides=document.getElementById('gkPosterSlides'),dots=document.getElementById('gkPosterDots');if(!root||!slides||!dots)return;if(!gkCustomerPosters.length){root.hidden=true;return;}root.hidden=false;gkPosterIndex=Math.min(gkPosterIndex,gkCustomerPosters.length-1);slides.innerHTML=gkCustomerPosters.map((p,i)=>`<a class="gk-poster-slide ${i===gkPosterIndex?'active':''}" href="${p.linkUrl&&/^https:\/\//i.test(p.linkUrl)?safeText(p.linkUrl):'javascript:void(0)'}" ${p.linkUrl&&/^https:\/\//i.test(p.linkUrl)?'target="_blank" rel="noopener"':''} aria-label="${safeText(p.title||'Gumani Kart poster')}"><img src="${safeText(p.imageUrl||p.image||'')}" alt="${safeText(p.title||'Gumani Kart poster')}" loading="${i===0?'eager':'lazy'}" onerror="this.parentElement.innerHTML='<div class=&quot;gk-poster-fallback&quot;>Poster image could not load</div>'"></a>`).join('');dots.innerHTML=gkCustomerPosters.map((p,i)=>`<button class="gk-poster-dot ${i===gkPosterIndex?'active':''}" onclick="gkShowPoster(${i})" aria-label="Show poster ${i+1}"></button>`).join('');if(gkPosterTimer)clearInterval(gkPosterTimer);if(!gkPosterSkipped&&gkCustomerPosters.length>1)gkPosterTimer=setInterval(()=>gkPosterMove(1),5000);}
+function gkShowPoster(i){if(!gkCustomerPosters.length)return;gkPosterIndex=(i+gkCustomerPosters.length)%gkCustomerPosters.length;gkRenderCustomerPosters();}
+function gkPosterMove(step){gkShowPoster(gkPosterIndex+step);}
+function gkSkipPoster(){gkPosterSkipped=true;if(gkPosterTimer)clearInterval(gkPosterTimer);const root=document.getElementById('gkPosterCarousel');if(root)root.hidden=true;}
+function startCustomerPosterFeed(){if(!db||gkPosterUnsub)return;gkPosterUnsub=db.collection('gumaniHubPosters').where('active','==',true).onSnapshot(snap=>{gkCustomerPosters=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>String(p.imageUrl||p.image||'').startsWith('https://')).sort((a,b)=>{const at=a.createdAt?.toMillis?a.createdAt.toMillis():0,bt=b.createdAt?.toMillis?b.createdAt.toMillis():0;return bt-at;});gkPosterSkipped=false;gkPosterIndex=0;gkRenderCustomerPosters();},err=>{console.warn('Customer poster feed:',err);const root=document.getElementById('gkPosterCarousel');if(root)root.hidden=true;});}
+
 async function initializeFirebaseAuth(){
   try{
     if(!window.firebase || !firebase.auth || !firebase.firestore){
@@ -1868,6 +1883,7 @@ async function initializeFirebaseAuth(){
     if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     auth=firebase.auth();
     db=firebase.firestore();
+    startCustomerPosterFeed();
     await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
     try{
       const redirectResult=await auth.getRedirectResult();
@@ -3360,7 +3376,7 @@ function renderCustomerOrdersFromCache(){
       <img class="fk-order-thumb" src="${thumb}" alt="${safeText(firstItem.name||'Order')}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'">
       <div class="fk-order-body">
         ${st==='Out for delivery'
-          ? `<div class="fk-order-status out-for-delivery">OUT FOR DELIVERY</div>`
+          ? `<div class="fk-order-status out-for-delivery">${o.deliveryOutcome==='Cancelled'?'DELIVERY CANCELLED':o.deliveryOutcome==='Delivery Failed'?'OUT FOR DELIVERY · FAILED':'OUT FOR DELIVERY'}</div>`
           : (()=>{const d=getOrderDelayInfo(o);return `<div class="fk-order-status ${stCls}">${safeText(st)} · ${money(o.subtotal||0)}</div>
              <div class="fk-order-sub"><b>${(o.items||[]).map(i=>`${safeText(i.name)} × ${i.qty}`).join(', ')}</b></div>
              <div class="fk-order-sub">Order #${o.id.slice(0,8).toUpperCase()} · ${safeText(o.village||'')}</div>
@@ -3655,7 +3671,7 @@ async function requestGumaniReturn(orderId,productId){
 
 function gkDistanceKm(a,b){const R=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(v));}
 async function requestCustomerRedelivery(orderId){
- if(!currentUser||!db)return;const ref=db.collection('gumaniHubOrders').doc(orderId);try{const snap=await ref.get();if(!snap.exists||snap.data().customerUid!==currentUser.uid){toast('Order not found.');return;}const o=snap.data()||{};if(Number(o.deliveryFailureCount||0)!==1||o.redeliveryRequested===true){toast('Re-delivery is not available.');return;}const failed=o.failedAt?.toDate?o.failedAt.toDate():new Date(o.failedAt||0);if(!failed||Date.now()<failed.getTime()+15*60000){toast('Please wait until the 15-minute retry time is complete.');return;}await ref.update({redeliveryRequested:true,redeliveryRequestedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Re-delivery requested. Rider will be notified.');await loadCustomerOrders();openOrderDetails(orderId);}catch(e){console.error(e);toast('Re-delivery request failed: '+(e.code||e.message));}}
+ if(!currentUser||!db)return;const ref=db.collection('gumaniHubOrders').doc(orderId);try{const snap=await ref.get();if(!snap.exists||snap.data().customerUid!==currentUser.uid){toast('Order not found.');return;}const o=snap.data()||{};if(Number(o.deliveryFailureCount||0)!==1||o.redeliveryRequested===true||o.deliveryOutcome==='Cancelled'){toast('Re-delivery is not available.');return;}const failed=o.failedAt?.toDate?o.failedAt.toDate():new Date(o.failedAt||0);if(!failed||Date.now()<failed.getTime()+15*60000){toast('Please wait until the 15-minute retry time is complete.');return;}await ref.update({redeliveryRequested:true,redeliveryRequestedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Re-delivery requested. Rider will be notified.');await loadCustomerOrders();openOrderDetails(orderId);}catch(e){console.error(e);toast('Re-delivery request failed: '+(e.code||e.message));}}
 function startCustomerLiveTracking(order){
  const id='gkCustomerLiveMap';const el=document.getElementById(id);if(!el||!db)return;
  if(window._gkCustomerTrackUnsub){window._gkCustomerTrackUnsub();window._gkCustomerTrackUnsub=null;}
@@ -3666,7 +3682,7 @@ function startCustomerLiveTracking(order){
    if(customer)customerMarker=L.marker([customer.lat,customer.lng]).addTo(map).bindPopup('Your delivery location');
    window._gkCustomerTrackUnsub=db.collection('gumaniHubOrders').doc(order.id).onSnapshot(async snap=>{
      if(!snap.exists)return;const o=snap.data()||{};const status=canonicalOrderStatus(o.status);
-     if(['Delivered','Cancelled'].includes(status)){if(info)info.textContent='Delivery finished. Live tracking stopped.';if(window._gkCustomerTrackUnsub){window._gkCustomerTrackUnsub();window._gkCustomerTrackUnsub=null;}return;}
+     if(['Delivered','Cancelled'].includes(status)||o.deliveryOutcome==='Cancelled'||o.deliveryOutcome==='Delivery Failed'){if(info)info.textContent='Delivery finished. Live tracking stopped.';if(window._gkCustomerTrackUnsub){window._gkCustomerTrackUnsub();window._gkCustomerTrackUnsub=null;}return;}
      const p=o.riderLocation;if(!p||!Number.isFinite(Number(p.lat))||!Number.isFinite(Number(p.lng))){if(info)info.textContent='Waiting for rider GPS. Please keep this order screen open and refresh if needed.';return;}
      const rider={lat:Number(p.lat),lng:Number(p.lng)};if(riderMarker)riderMarker.setLatLng([rider.lat,rider.lng]);else riderMarker=L.marker([rider.lat,rider.lng]).addTo(map).bindPopup('Live Rider Location');
      if(customer){const km=gkDistanceKm(rider,customer);if(info)info.textContent=`Rider live location updated · Approx. ${km.toFixed(2)} km direct distance · GPS accuracy ±${Math.round(Number(p.accuracy||0))} m`;
@@ -3703,13 +3719,13 @@ async function openOrderDetails(orderId){
    openSheet('Order Details',`Order #${o.id.slice(0,8).toUpperCase()} · ${canonicalOrderStatus(o.status||'Pending')}`,`
      <div class="order-full">
        ${(()=>{const d=getOrderDelayInfo(o);return `
-       ${o.status==='Cancelled'?`<div class="order-hero" style="background:linear-gradient(135deg,#991b1b,#dc2626)"><span>ORDER UPDATE</span><h2>Order Cancelled</h2><p>This order was not successful. Delivery tracking is closed.</p></div>`:`
+       ${(o.status==='Cancelled'||o.deliveryOutcome==='Cancelled')?`<div class="order-hero" style="background:linear-gradient(135deg,#991b1b,#dc2626)"><span>DELIVERY UPDATE</span><h2>Delivery Cancelled</h2><p>${safeText(o.failureReason||'Second delivery attempt failed.')}</p></div>`:`
        <div class="order-hero ${d.isDelayed?'fk-hero-delayed':'order-hero-arriving'}">
          <span>${d.isDelayed?'DELAYED UPDATE':'DELIVERY UPDATE'}</span><h2>${o.status==='Delivered'?'Delivered':canonicalOrderStatus(o.status)==='Out for delivery'?'Out for Delivery':d.isDelayed?'Delayed':safeText(o.deliveryLabel||'Arriving today')}</h2>
          <p>${d.isDelayed?`<span class="fk-time-strike" style="color:#fef9c3">Est. ${d.baseEtaText}</span> <b>Delayed by ${d.delayedByMinutes} min · New Est. ${d.extEtaText}</b>`:`${o.deliveryDate?`Delivery date: ${safeText(o.deliveryDate)} · `:''}${o.deliveryWindow==='Next day delivery'?'Next day delivery':`Estimated by ${d.baseEtaText}`} · ${safeText(canonicalOrderStatus(o.status||'Pending'))}`}</p>
        </div>
        <div class="order-track-summary"><span class="track-live-dot"></span><b>Live Tracking</b><span>${d.createdText?`Ordered: ${d.createdText}`:safeText(canonicalOrderStatus(o.status||'Pending'))}</span></div>`}
-       ${renderVerticalTimeline(o.status||'Pending', o)}${canonicalOrderStatus(o.status)==="Out for delivery"?`<section class="card" style="margin:12px 0;padding:12px"><h3>🛵 Live Rider Tracking</h3><div id="gkCustomerLiveInfo" style="font-size:12px;color:#475569;margin:6px 0">Connecting to rider GPS…</div><div id="gkCustomerLiveMap" style="height:280px;border-radius:14px;background:#eaf1f8"></div></section>`:''}${o.status==='Delivery Failed'?`<section class="card" style="margin:12px 0;padding:14px;background:#fff7ed"><b style="color:#9a3412">Delivery attempt failed</b><p style="font-size:12px">Reason: ${safeText(o.failureReason||'Not provided')}${o.failureNote?' · '+safeText(o.failureNote):''}</p>${Number(o.deliveryFailureCount||0)>=2?'<b>Second attempt failed. Order cancelled.</b>':(()=>{const f=gkTrackingDate(o.failedAt);const ready=f?f.getTime()+15*60000:0;const left=Math.max(0,ready-Date.now());return o.redeliveryRequested?'<b>Re-delivery requested. Waiting for rider.</b>':left>0?`<b>Re-delivery available in ${Math.ceil(left/60000)} minute(s).</b>`:`<button class="btnprimary" onclick="requestCustomerRedelivery('${safeText(o.id)}')">Request Re-delivery</button>`})()}</section>`:''}`;})()}
+       ${renderVerticalTimeline(o.status||'Pending', o)}${(o.deliveryOutcome==='Delivery Failed'||o.deliveryOutcome==='Cancelled'||o.status==='Delivery Failed')?`<section class="card" style="margin:12px 0;padding:14px;background:${o.deliveryOutcome==='Cancelled'?'#fef2f2':'#fff7ed'}"><b style="color:${o.deliveryOutcome==='Cancelled'?'#991b1b':'#9a3412'}">${o.deliveryOutcome==='Cancelled'?'DELIVERY CANCELLED':'DELIVERY FAILED'}</b><p style="font-size:12px">Reason: ${safeText(o.failureReason||'Not provided')}${o.failureNote?' · '+safeText(o.failureNote):''}</p>${Number(o.deliveryFailureCount||0)>=2||o.deliveryOutcome==='Cancelled'?'<b>Second attempt failed. Delivery is cancelled.</b>':(()=>{const f=gkTrackingDate(o.failedAt);const ready=f?f.getTime()+15*60000:0;const left=Math.max(0,ready-Date.now());return o.redeliveryRequested?'<b>Re-delivery requested. Waiting for rider.</b>':left>0?`<b>Re-delivery available in ${Math.ceil(left/60000)} minute(s).</b>`:`<button class="btnprimary" onclick="requestCustomerRedelivery('${safeText(o.id)}')">Request Re-delivery</button>`})()}</section>`:''}${canonicalOrderStatus(o.status)==="Out for delivery"&&!['Delivery Failed','Cancelled'].includes(o.deliveryOutcome||'')?`<section class="card" style="margin:12px 0;padding:12px"><h3>🛵 Live Rider Tracking</h3><div id="gkCustomerLiveInfo" style="font-size:12px;color:#475569;margin:6px 0">Connecting to rider GPS…</div><div id="gkCustomerLiveMap" style="height:280px;border-radius:14px;background:#eaf1f8"></div></section>`:''}`;})()}
        <h3>Items ordered</h3>
        ${(o.items||[]).map(i=>{const pid=i.productId||i.id||'';return `<div class="order-line"><span>${safeText(i.name)} × ${i.qty}</span><b>${money((i.price||0)*(i.qty||1))}</b></div>${canonicalOrderStatus(o.status)==='Delivered'&&pid?(productReviewById[pid]?`<div class="order-review-box" style="margin:8px 0"><b>Your product review · ${'★'.repeat(Number(productReviewById[pid].rating)||0)}</b><p>${safeText(productReviewById[pid].text||'')}</p><small style="color:#15803d">✓ Submitted · Reviews cannot be edited</small></div>`:`<div class="order-review-box" style="margin:8px 0"><b>Review ${safeText(i.name)}</b><div style="font-size:11px;color:#64748b;margin:5px 0">Share an honest review of this purchased product.</div><select id="productReviewRating-${o.id}-${pid}" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px"><option value="">Select rating</option><option value="1">1 ★ – Poor</option><option value="2">2 ★ – Fair</option><option value="3">3 ★ – Good</option><option value="4">4 ★ – Very good</option><option value="5">5 ★ – Excellent</option></select><textarea id="productReviewText-${o.id}-${pid}" placeholder="Write your product review..." style="width:100%;margin-top:7px;min-height:58px;padding:9px;border:1px solid #cbd5e1;border-radius:9px"></textarea><button class="btnprimary" style="margin-top:7px" onclick="submitProductReview('${safeText(pid)}','${safeText(o.id)}')">Submit product review</button></div>`):''}`}).join('')}
        ${o.ghCoinsRedeemed?`<div class="order-line"><span>Mega Coin Redeemed</span><b>-₹${Number(o.ghCoinsRedeemed)}</b></div>`:''}
@@ -3725,7 +3741,7 @@ async function openOrderDetails(orderId){
        ${['Pending','Confirmation Call','Confirmed'].includes(o.status||'Pending')?`<button type="button" class="fk-cancel-btn" onclick="openCancelOrderSheet('${o.id}')">Cancel Order</button>`:(o.status==='Cancelled'?``:`<div class="fk-cancel-note">Order cancellation is not available after packing has started.</div>`)}
      </div>`);
    document.getElementById('overlay').classList.add('order-fullscreen');
-   if(canonicalOrderStatus(o.status)==='Out for delivery')setTimeout(()=>startCustomerLiveTracking(o),250);
+   if(canonicalOrderStatus(o.status)==='Out for delivery'&&!['Cancelled','Delivery Failed'].includes(o.deliveryOutcome||''))setTimeout(()=>startCustomerLiveTracking(o),250);
  }catch(e){console.error(e);toast('Could not open order details');}
 }
 
