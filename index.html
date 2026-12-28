@@ -1356,7 +1356,7 @@ body.header-dismissed .header {
 </head>
 <body class="fk-theme">
 
-<div id="founderIntro" role="dialog" aria-label="Gumani Kart co-founders introduction" aria-modal="true">
+<div id="founderIntro" role="dialog" aria-label="Gumani Kart co-founders introduction" aria-modal="true"><button type="button" id="founderIntroClose" aria-label="Close introduction" style="position:absolute;top:16px;right:16px;z-index:2;border:0;border-radius:999px;background:#173b66;color:#fff;font-size:14px;font-weight:800;padding:10px 15px;box-shadow:0 5px 18px #173b6630">✕ Skip</button>
   <div class="founder-wrap">
     <div class="founder-kicker">Meet the people behind</div>
     <h1>Gumani Kart</h1>
@@ -1379,6 +1379,8 @@ body.header-dismissed .header {
   var intro=document.getElementById('founderIntro');
   if(!intro)return;
   document.body.style.overflow='hidden';
+  function closeIntro(){intro.classList.add('is-hidden');document.body.style.overflow='';window.setTimeout(function(){if(intro.parentNode)intro.parentNode.removeChild(intro);},650);}
+  document.getElementById('founderIntroClose')?.addEventListener('click',closeIntro);
   window.setTimeout(function(){
     intro.classList.add('is-hidden');
     document.body.style.overflow='';
@@ -3594,7 +3596,117 @@ function downloadGumaniInvoice(orderId){
   <div class="meta"><div><b>Bill To</b>${safeText(o.customerName||'Customer')}<div class="muted">${safeText(o.customerPhone||'')}<br>${safeText(o.address||'')}<br>${safeText(o.village||'')}</div></div><div><b>Order Details</b><div class="muted">Order ID: ${safeText(o.id)}<br>Tracking ID: ${safeText(o.trackingId||'Not assigned')}<br>Coupon: ${safeText(o.couponCode||'Not used')}</div></div></div>
   <table><thead><tr><th>Item / HSN</th><th>Qty</th><th>Unit Price</th><th>GST</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="totals"><div><span>Items Subtotal</span><b>₹${subtotal.toFixed(2)}</b></div>${couponDiscount?`<div><span>Coupon (${safeText(o.couponCode||'')})</span><b>−₹${couponDiscount.toFixed(2)}</b></div>`:''}<div><span>Delivery Charge</span><b>₹${deliveryFee.toFixed(2)}</b></div>${coins?`<div><span>Coins Redeemed</span><b>−₹${coins.toFixed(2)}</b></div>`:''}<div><span>GST included in item prices*</span><b>₹${gstTotal.toFixed(2)}</b></div><div class="grand"><span>Grand Total</span><span>₹${grand.toFixed(2)}</span></div><div><span>Amount Due (COD)</span><b>₹${o.paymentMethod==='COD'?grand.toFixed(2):'0.00'}</b></div></div>
-  <div class="note">*GST is calculated only where a GST rate is configured for the product. Seller GSTIN and tax classification must be verified and configured by Gumani Kart before this document is treated as a statutory GST tax invoice. This is an order invoice/receipt generated from the order details.</div></main><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div></body></html>`;
+  <div class="note">*GST is calculated only where a GST rate is configured for the product. Seller GSTIN and tax classification must be verified and configured by Gumani Kart before this document is treated as a statutory GST tax invoice. This is an order invoice/receipt generated from the order details.</div></main><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div>
+<style>
+/* GPS-only checkout and restaurant storefront polish */
+.gk-gps-checkout{background:#f8fbff;border:1px solid #bfdbfe;border-radius:16px;padding:13px;margin:12px 0}
+.gk-gps-checkout .gk-gps-title{font-weight:900;color:#173b66;margin-bottom:5px}
+.gk-gps-checkout .gk-gps-note{font-size:11px;color:#52657b;line-height:1.5;margin-bottom:10px}
+.gk-route-fee{margin-top:9px;padding:10px;border-radius:12px;background:#ecfdf5;color:#166534;font-size:12px;font-weight:800}
+.restaurant .foodphoto{height:190px!important;overflow:hidden;border-radius:17px 17px 0 0}
+.restaurant .foodphoto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.restaurant:hover .foodphoto img{transform:scale(1.045)}
+.restaurant{overflow:hidden;border-radius:18px!important;box-shadow:0 8px 24px #14253b12!important}
+</style>
+<script>
+(function(){
+'use strict';
+let gkRoadKm=null,gkRouteFee=null,gkGpsCustomer=null,gkOffice=null;
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+Number(n||0).toFixed(2).replace(/\.00$/,'');
+async function gkGetOffice(){
+  if(gkOffice)return gkOffice;
+  try{if(window.db){const d=await db.collection('gumaniHubSettings').doc('officeLocation').get();if(d.exists){const x=d.data()||{};if(Number.isFinite(+x.lat)&&Number.isFinite(+x.lng))gkOffice={lat:+x.lat,lng:+x.lng};}}}catch(e){console.warn('Office GPS unavailable',e)}
+  return gkOffice;
+}
+async function gkCalcRoadDistance(){
+  const office=await gkGetOffice();
+  if(!office||!gkGpsCustomer)throw new Error('Office GPS या Customer GPS उपलब्ध नहीं है।');
+  const url=`https://router.project-osrm.org/route/v1/driving/${office.lng},${office.lat};${gkGpsCustomer.lng},${gkGpsCustomer.lat}?overview=false`;
+  const r=await fetch(url);if(!r.ok)throw new Error('Road distance service unavailable');
+  const j=await r.json();if(j.code!=='Ok'||!j.routes?.length)throw new Error('Road route नहीं मिला');
+  gkRoadKm=j.routes[0].distance/1000;gkRouteFee=Math.ceil(gkRoadKm*20);
+  window.gkRoadDistanceKm=gkRoadKm;window.gkGpsDeliveryFee=gkRouteFee;
+  if(window.ckState){ckState.lat=gkGpsCustomer.lat;ckState.lng=gkGpsCustomer.lng;ckState.locationAccuracy=gkGpsCustomer.accuracy||null;ckState.gpsVerified=true;ckState.address=gkGpsCustomer.address||ckState.address||'GPS verified delivery location';}
+  const info=$('gkRouteFeeInfo');if(info)info.textContent=`Road distance: ${gkRoadKm.toFixed(2)} km · Delivery fee: ${money(gkRouteFee)} (₹20/km)`;
+  return gkRouteFee;
+}
+window.gkGetGpsDeliveryFee=()=>gkRouteFee;
+const previousFee=window.getDeliveryFeeInfo;
+window.getDeliveryFeeInfo=function(village){
+  if(gkRouteFee!==null)return {available:true,fee:gkRouteFee,label:`${money(gkRouteFee)} · ${gkRoadKm.toFixed(2)} km road distance`};
+  return {available:false,fee:0,label:'GPS location required'};
+};
+try{getDeliveryFeeInfo=window.getDeliveryFeeInfo}catch(e){}
+
+const oldRenderAddress=window.renderAddressStep;
+window.renderAddressStep=function(){
+  if(typeof ckState==='undefined'||typeof openSheet!=='function'){return oldRenderAddress?.()}
+  ckState.step=2;
+  openSheet('Checkout · GPS Delivery Location','अपना नाम और मोबाइल नंबर भरें। Delivery address GPS से अपने-आप लिया जाएगा।',`
+    ${typeof renderCkStepper==='function'?renderCkStepper(2):''}
+    <label class="field"><span>Full Name *</span><input id="ckName" value="${String(ckState.name||'').replace(/["&<>]/g,'')}" placeholder="Enter full name"></label>
+    <label class="field"><span>Mobile Number *</span><input id="ckPhone" type="tel" value="${String(ckState.phone||'').replace(/["&<>]/g,'')}" placeholder="10-digit mobile number"></label>
+    <div class="gk-gps-checkout">
+      <div class="gk-gps-title">📍 Select delivery location</div>
+      <div class="gk-gps-note">Map पर अपनी जगह चुनें या Current Location दबाएँ। Address manually लिखने की जरूरत नहीं है। Office से road distance के हिसाब से ₹20/km delivery fee लगेगी।</div>
+      <button type="button" id="gkUseGps" class="btnprimary" style="width:100%;margin-bottom:8px">◎ Use My Current Location</button>
+      <div id="gkCustomerMap" style="height:250px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;background:#e2e8f0"></div>
+      <div id="gkGpsStatus" style="font-size:11px;color:#475569;margin-top:8px">GPS permission दें या map पर pin चुनें।</div>
+      <button type="button" id="gkConfirmGps" class="btnsecondary" style="width:100%;margin-top:8px">Confirm GPS Location & Calculate Fee</button>
+      <div id="gkRouteFeeInfo" class="gk-route-fee">GPS confirm करने के बाद road distance और delivery fee दिखेगी।</div>
+    </div>
+    <button type="button" class="btnprimary" id="gkGpsContinue" style="width:100%;margin-top:8px" disabled>Continue to Payment →</button>
+  `);
+  const status=$('gkGpsStatus'),continueBtn=$('gkGpsContinue');
+  let mapObj=null,marker=null,officeMarker=null;
+  function statusText(t){if(status)status.textContent=t}
+  function reverseAddress(lat,lng){return fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`).then(r=>r.ok?r.json():null).then(j=>j?.display_name||'GPS verified delivery location').catch(()=> 'GPS verified delivery location')}
+  function init(){
+    if(!window.L){const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);const sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.onload=init;document.head.appendChild(sc);return}
+    const office=gkOffice||{lat:24.73,lng:87.83},start=gkGpsCustomer||office;
+    mapObj=L.map('gkCustomerMap').setView([start.lat,start.lng],13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapObj);
+    if(gkOffice)officeMarker=L.marker([gkOffice.lat,gkOffice.lng]).addTo(mapObj).bindPopup('Gumani Kart Office');
+    if(gkGpsCustomer)marker=L.marker([gkGpsCustomer.lat,gkGpsCustomer.lng],{draggable:true}).addTo(mapObj);
+    mapObj.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng));
+    function setPoint(lat,lng){gkGpsCustomer={lat,lng};gkRouteFee=null;gkRoadKm=null;if(marker)marker.setLatLng([lat,lng]);else marker=L.marker([lat,lng],{draggable:true}).addTo(mapObj);marker.off('dragend').on('dragend',()=>{const p=marker.getLatLng();setPoint(p.lat,p.lng)});statusText('Map pin selected. अब Confirm GPS Location दबाएँ।');if(continueBtn)continueBtn.disabled=true}
+    window.gkCheckoutSetPoint=setPoint;
+    if(marker)marker.on('dragend',()=>{const p=marker.getLatLng();setPoint(p.lat,p.lng)});
+    setTimeout(()=>mapObj.invalidateSize(),200);
+  }
+  Promise.resolve().then(gkGetOffice).then(init).catch(init);
+  $('gkUseGps')?.addEventListener('click',()=>{
+    if(!navigator.geolocation){statusText('इस browser में GPS उपलब्ध नहीं है।');return}
+    statusText('GPS location प्राप्त हो रही है…');
+    navigator.geolocation.getCurrentPosition(async p=>{
+      gkGpsCustomer={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy};
+      if(mapObj){if(marker)marker.setLatLng([gkGpsCustomer.lat,gkGpsCustomer.lng]);else marker=L.marker([gkGpsCustomer.lat,gkGpsCustomer.lng],{draggable:true}).addTo(mapObj);mapObj.setView([gkGpsCustomer.lat,gkGpsCustomer.lng],16)}
+      statusText('GPS मिला। Confirm GPS Location दबाएँ।');
+    },e=>statusText(e.code===1?'Location permission allow करें।':'GPS नहीं मिला; दोबारा कोशिश करें।'),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  });
+  $('gkConfirmGps')?.addEventListener('click',async()=>{
+    if(!gkGpsCustomer){statusText('पहले GPS लें या map पर pin चुनें।');return}
+    statusText('Address और road distance calculate हो रहा है…');
+    try{
+      gkGpsCustomer.address=await reverseAddress(gkGpsCustomer.lat,gkGpsCustomer.lng);
+      if(window.ckState){ckState.address=gkGpsCustomer.address;ckState.lat=gkGpsCustomer.lat;ckState.lng=gkGpsCustomer.lng;ckState.gpsVerified=true}
+      await gkCalcRoadDistance();statusText('GPS location confirm हो गया।');
+      if(continueBtn)continueBtn.disabled=false;
+    }catch(e){statusText(e.message||'Distance calculate नहीं हो पाया। Office GPS सेटिंग जाँचें।');}
+  });
+  continueBtn?.addEventListener('click',()=>{
+    const name=$('ckName')?.value.trim()||'',phone=$('ckPhone')?.value.trim()||'';
+    if(!name||!/^[6-9]\d{9}$/.test(phone)){statusText('सही नाम और 10-digit mobile number भरें।');return}
+    if(gkRouteFee===null){statusText('पहले GPS location confirm करें।');return}
+    ckState.name=name;ckState.phone=phone;ckState.address=gkGpsCustomer.address;ckState.village='GPS Location';ckState.deliveryFee=gkRouteFee;
+    if(typeof goToPaymentStep==='function')goToPaymentStep();
+  });
+};
+})();
+</script>
+
+</body></html>`;
   const blob=new Blob([doc],{type:'text/html;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=`GumaniKart-Invoice-${o.id.slice(0,8).toUpperCase()}.html`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
@@ -4346,7 +4458,7 @@ const PRESET=[
 ];
 let restaurantData=PRESET.map(x=>({...x,imageUrl:''})),selectedRestaurant='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function restaurantPhoto(r){return r.imageUrl||'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360"><rect width="100%" height="100%" fill="#f0eee9"/><text x="50%" y="48%" text-anchor="middle" font-size="54">🍽️</text><text x="50%" y="70%" text-anchor="middle" font-family="Arial" font-size="24" fill="#555">${r.name}</text></svg>`)}
+function restaurantPhoto(r){return r.imageUrl||'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85'}
 function drawRestaurants(){const grid=document.getElementById('foodGrid');if(!grid)return;const q=(document.getElementById('searchInput')?.value||'').trim().toLowerCase();if(!selectedRestaurant){const rows=restaurantData.filter(r=>!q||`${r.name} ${r.place}`.toLowerCase().includes(q));grid.innerHTML=rows.map(r=>`<article class="restaurant"><div class="foodphoto"><span class="foodbadge">${esc(r.place.toUpperCase())}</span><img loading="lazy" src="${restaurantPhoto(r)}" alt="${esc(r.name)}" onerror="this.onerror=null;this.src='${restaurantPhoto({...r,imageUrl:''})}'"></div><div class="foodinfo"><div class="foodname">${esc(r.name)}</div><div class="fooddesc">${esc(r.place)}</div><div class="foodmeta"><span>Restaurant Menu</span><span>Local Partner</span></div><button class="foodbuy" onclick="window.gkOpenRestaurant('${r.id}')">VIEW FOOD MENU</button></div></article>`).join('')||'<p>No restaurant found.</p>';return}
 const r=restaurantData.find(x=>x.id===selectedRestaurant);const items=(typeof products!=='undefined'?products:[]).filter(p=>p.restaurantId===selectedRestaurant&&p.active!==false);grid.innerHTML=`<div style="grid-column:1/-1;margin-bottom:10px"><button class="btnsecondary" onclick="window.gkBackRestaurants()">← All Restaurants</button><h3 style="margin:12px 0 2px">${esc(r?.name||'Restaurant')}</h3><small>${esc(r?.place||'')}</small><p style="color:#777;font-size:12px">Available food items from this restaurant</p></div>`+(items.length?items.map(p=>`<article class="restaurant"><div class="foodphoto"><img loading="lazy" src="${esc(p.img||p.imageUrl||p.image||'')}" alt="${esc(p.name)}" onerror="this.src='${restaurantPhoto(r||PRESET[0])}'"></div><div class="foodinfo"><div class="foodname">${esc(p.name)}</div><div class="fooddesc">${esc(p.unit||'1 plate')}</div><div class="foodmeta"><b>${money(p.price||0)}</b><span>COD</span></div><button class="foodbuy" onclick="addToCart('${String(p.id).replace(/'/g,"\\'")}')">ADD TO CART</button></div></article>`).join(''):'<p style="grid-column:1/-1;padding:16px">इस Restaurant का Food Menu अभी अपलोड नहीं हुआ है। जल्द उपलब्ध होगा।</p>');}
 window.gkOpenRestaurant=id=>{selectedRestaurant=id;drawRestaurants();document.getElementById('foodGrid')?.scrollIntoView({behavior:'smooth',block:'start'})};window.gkBackRestaurants=()=>{selectedRestaurant='';drawRestaurants()};window.renderFood=drawRestaurants;
@@ -4435,5 +4547,115 @@ const originalPayment=window.renderPaymentStep;
 if(typeof originalPayment==='function'){window.renderPaymentStep=function(){originalPayment();setTimeout(()=>{const sheet=document.querySelector('.sheet-body')||document.querySelector('.modal-body')||document.querySelector('[class*="sheet"]');if(!sheet)return;const text=sheet.innerHTML;if(!text.includes('Platform Fee')){const marker='Total Payable';const idx=sheet.innerHTML.indexOf(marker);if(idx>0){const start=sheet.innerHTML.lastIndexOf('<div',idx);if(start>0)sheet.innerHTML=sheet.innerHTML.slice(0,start)+`<div style="display:flex;justify-content:space-between;padding:3px 0;color:#15803d"><span>Platform Fee</span><b>FREE</b></div>`+sheet.innerHTML.slice(start)}}if(routeKm!=null&&!sheet.innerHTML.includes('Road Distance')){const pos=sheet.innerHTML.indexOf('Delivery Charge');if(pos>=0){const st=sheet.innerHTML.lastIndexOf('<div',pos);if(st>=0)sheet.innerHTML=sheet.innerHTML.slice(0,st)+`<div style="font-size:11px;color:#475569;margin:3px 0">Road Distance: ${routeKm.toFixed(2)} km · ₹20/km</div>`+sheet.innerHTML.slice(st)}}},50)}}
 })();
 </script>
+
+<style>
+/* GPS-only checkout and restaurant storefront polish */
+.gk-gps-checkout{background:#f8fbff;border:1px solid #bfdbfe;border-radius:16px;padding:13px;margin:12px 0}
+.gk-gps-checkout .gk-gps-title{font-weight:900;color:#173b66;margin-bottom:5px}
+.gk-gps-checkout .gk-gps-note{font-size:11px;color:#52657b;line-height:1.5;margin-bottom:10px}
+.gk-route-fee{margin-top:9px;padding:10px;border-radius:12px;background:#ecfdf5;color:#166534;font-size:12px;font-weight:800}
+.restaurant .foodphoto{height:190px!important;overflow:hidden;border-radius:17px 17px 0 0}
+.restaurant .foodphoto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.restaurant:hover .foodphoto img{transform:scale(1.045)}
+.restaurant{overflow:hidden;border-radius:18px!important;box-shadow:0 8px 24px #14253b12!important}
+</style>
+<script>
+(function(){
+'use strict';
+let gkRoadKm=null,gkRouteFee=null,gkGpsCustomer=null,gkOffice=null;
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+Number(n||0).toFixed(2).replace(/\.00$/,'');
+async function gkGetOffice(){
+  if(gkOffice)return gkOffice;
+  try{if(window.db){const d=await db.collection('gumaniHubSettings').doc('officeLocation').get();if(d.exists){const x=d.data()||{};if(Number.isFinite(+x.lat)&&Number.isFinite(+x.lng))gkOffice={lat:+x.lat,lng:+x.lng};}}}catch(e){console.warn('Office GPS unavailable',e)}
+  return gkOffice;
+}
+async function gkCalcRoadDistance(){
+  const office=await gkGetOffice();
+  if(!office||!gkGpsCustomer)throw new Error('Office GPS या Customer GPS उपलब्ध नहीं है।');
+  const url=`https://router.project-osrm.org/route/v1/driving/${office.lng},${office.lat};${gkGpsCustomer.lng},${gkGpsCustomer.lat}?overview=false`;
+  const r=await fetch(url);if(!r.ok)throw new Error('Road distance service unavailable');
+  const j=await r.json();if(j.code!=='Ok'||!j.routes?.length)throw new Error('Road route नहीं मिला');
+  gkRoadKm=j.routes[0].distance/1000;gkRouteFee=Math.ceil(gkRoadKm*20);
+  window.gkRoadDistanceKm=gkRoadKm;window.gkGpsDeliveryFee=gkRouteFee;
+  if(window.ckState){ckState.lat=gkGpsCustomer.lat;ckState.lng=gkGpsCustomer.lng;ckState.locationAccuracy=gkGpsCustomer.accuracy||null;ckState.gpsVerified=true;ckState.address=gkGpsCustomer.address||ckState.address||'GPS verified delivery location';}
+  const info=$('gkRouteFeeInfo');if(info)info.textContent=`Road distance: ${gkRoadKm.toFixed(2)} km · Delivery fee: ${money(gkRouteFee)} (₹20/km)`;
+  return gkRouteFee;
+}
+window.gkGetGpsDeliveryFee=()=>gkRouteFee;
+const previousFee=window.getDeliveryFeeInfo;
+window.getDeliveryFeeInfo=function(village){
+  if(gkRouteFee!==null)return {available:true,fee:gkRouteFee,label:`${money(gkRouteFee)} · ${gkRoadKm.toFixed(2)} km road distance`};
+  return {available:false,fee:0,label:'GPS location required'};
+};
+try{getDeliveryFeeInfo=window.getDeliveryFeeInfo}catch(e){}
+
+const oldRenderAddress=window.renderAddressStep;
+window.renderAddressStep=function(){
+  if(!window.ckState||!window.openSheet){return oldRenderAddress?.()}
+  ckState.step=2;
+  openSheet('Checkout · GPS Delivery Location','अपना नाम और मोबाइल नंबर भरें। Delivery address GPS से अपने-आप लिया जाएगा।',`
+    ${typeof renderCkStepper==='function'?renderCkStepper(2):''}
+    <label class="field"><span>Full Name *</span><input id="ckName" value="${String(ckState.name||'').replace(/["&<>]/g,'')}" placeholder="Enter full name"></label>
+    <label class="field"><span>Mobile Number *</span><input id="ckPhone" type="tel" value="${String(ckState.phone||'').replace(/["&<>]/g,'')}" placeholder="10-digit mobile number"></label>
+    <div class="gk-gps-checkout">
+      <div class="gk-gps-title">📍 Select delivery location</div>
+      <div class="gk-gps-note">Map पर अपनी जगह चुनें या Current Location दबाएँ। Address manually लिखने की जरूरत नहीं है। Office से road distance के हिसाब से ₹20/km delivery fee लगेगी।</div>
+      <button type="button" id="gkUseGps" class="btnprimary" style="width:100%;margin-bottom:8px">◎ Use My Current Location</button>
+      <div id="gkCustomerMap" style="height:250px;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;background:#e2e8f0"></div>
+      <div id="gkGpsStatus" style="font-size:11px;color:#475569;margin-top:8px">GPS permission दें या map पर pin चुनें।</div>
+      <button type="button" id="gkConfirmGps" class="btnsecondary" style="width:100%;margin-top:8px">Confirm GPS Location & Calculate Fee</button>
+      <div id="gkRouteFeeInfo" class="gk-route-fee">GPS confirm करने के बाद road distance और delivery fee दिखेगी।</div>
+    </div>
+    <button type="button" class="btnprimary" id="gkGpsContinue" style="width:100%;margin-top:8px" disabled>Continue to Payment →</button>
+  `);
+  const status=$('gkGpsStatus'),continueBtn=$('gkGpsContinue');
+  let mapObj=null,marker=null,officeMarker=null;
+  function statusText(t){if(status)status.textContent=t}
+  function reverseAddress(lat,lng){return fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`).then(r=>r.ok?r.json():null).then(j=>j?.display_name||'GPS verified delivery location').catch(()=> 'GPS verified delivery location')}
+  function init(){
+    if(!window.L){const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);const sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.onload=init;document.head.appendChild(sc);return}
+    const office=gkOffice||{lat:24.73,lng:87.83},start=gkGpsCustomer||office;
+    mapObj=L.map('gkCustomerMap').setView([start.lat,start.lng],13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapObj);
+    if(gkOffice)officeMarker=L.marker([gkOffice.lat,gkOffice.lng]).addTo(mapObj).bindPopup('Gumani Kart Office');
+    if(gkGpsCustomer)marker=L.marker([gkGpsCustomer.lat,gkGpsCustomer.lng],{draggable:true}).addTo(mapObj);
+    mapObj.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng));
+    function setPoint(lat,lng){gkGpsCustomer={lat,lng};gkRouteFee=null;gkRoadKm=null;if(marker)marker.setLatLng([lat,lng]);else marker=L.marker([lat,lng],{draggable:true}).addTo(mapObj);marker.off('dragend').on('dragend',()=>{const p=marker.getLatLng();setPoint(p.lat,p.lng)});statusText('Map pin selected. अब Confirm GPS Location दबाएँ।');if(continueBtn)continueBtn.disabled=true}
+    window.gkCheckoutSetPoint=setPoint;
+    if(marker)marker.on('dragend',()=>{const p=marker.getLatLng();setPoint(p.lat,p.lng)});
+    setTimeout(()=>mapObj.invalidateSize(),200);
+  }
+  Promise.resolve().then(gkGetOffice).then(init).catch(init);
+  $('gkUseGps')?.addEventListener('click',()=>{
+    if(!navigator.geolocation){statusText('इस browser में GPS उपलब्ध नहीं है।');return}
+    statusText('GPS location प्राप्त हो रही है…');
+    navigator.geolocation.getCurrentPosition(async p=>{
+      gkGpsCustomer={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy};
+      if(mapObj){if(marker)marker.setLatLng([gkGpsCustomer.lat,gkGpsCustomer.lng]);else marker=L.marker([gkGpsCustomer.lat,gkGpsCustomer.lng],{draggable:true}).addTo(mapObj);mapObj.setView([gkGpsCustomer.lat,gkGpsCustomer.lng],16)}
+      statusText('GPS मिला। Confirm GPS Location दबाएँ।');
+    },e=>statusText(e.code===1?'Location permission allow करें।':'GPS नहीं मिला; दोबारा कोशिश करें।'),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  });
+  $('gkConfirmGps')?.addEventListener('click',async()=>{
+    if(!gkGpsCustomer){statusText('पहले GPS लें या map पर pin चुनें।');return}
+    statusText('Address और road distance calculate हो रहा है…');
+    try{
+      gkGpsCustomer.address=await reverseAddress(gkGpsCustomer.lat,gkGpsCustomer.lng);
+      if(window.ckState){ckState.address=gkGpsCustomer.address;ckState.lat=gkGpsCustomer.lat;ckState.lng=gkGpsCustomer.lng;ckState.gpsVerified=true}
+      await gkCalcRoadDistance();statusText('GPS location confirm हो गया।');
+      if(continueBtn)continueBtn.disabled=false;
+    }catch(e){statusText(e.message||'Distance calculate नहीं हो पाया। Office GPS सेटिंग जाँचें।');}
+  });
+  continueBtn?.addEventListener('click',()=>{
+    const name=$('ckName')?.value.trim()||'',phone=$('ckPhone')?.value.trim()||'';
+    if(!name||!/^[6-9]\d{9}$/.test(phone)){statusText('सही नाम और 10-digit mobile number भरें।');return}
+    if(gkRouteFee===null){statusText('पहले GPS location confirm करें।');return}
+    ckState.name=name;ckState.phone=phone;ckState.address=gkGpsCustomer.address;ckState.village='GPS Location';ckState.deliveryFee=gkRouteFee;
+    if(typeof goToPaymentStep==='function')goToPaymentStep();
+  });
+};
+})();
+</script>
+
 </body>
 </html>
