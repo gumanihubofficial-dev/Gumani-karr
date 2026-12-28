@@ -1354,9 +1354,7 @@ body.header-dismissed .header {
 .order-review-box h4{margin:0 0 7px;font-size:14px}.order-review-stars{display:flex;gap:7px;margin:10px 0}.order-review-stars button{border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:7px 10px;font-size:20px;color:#d1d5db}.order-review-stars button.selected{color:#f59e0b;border-color:#f59e0b;background:#fffbeb}.order-review-box textarea{width:100%;border:1px solid #dbe2ea;border-radius:10px;padding:10px;min-height:64px}.order-review-box .btnprimary{margin-top:9px}
 .gk-confirm-location:disabled{opacity:.42;filter:grayscale(.55);cursor:not-allowed;animation:none;box-shadow:none}.gk-confirm-location:disabled:before{display:none}</style>
 
-<style id="gk-customer-posters-css">
-#gkPosterCarousel{position:relative;margin:10px 0 16px;border-radius:18px;overflow:hidden;background:#fff7df;box-shadow:0 8px 22px #173b6618;min-height:150px}#gkPosterCarousel .gk-poster-slide{display:none;position:relative;width:100%;height:clamp(150px,42vw,300px);background:#f3f4f6}#gkPosterCarousel .gk-poster-slide.active{display:block}#gkPosterCarousel img{width:100%;height:100%;display:block;object-fit:cover}#gkPosterCarousel .gk-poster-fallback{display:grid;place-items:center;height:100%;color:#64748b;font-weight:700}#gkPosterCarousel .gk-poster-dots{position:absolute;bottom:9px;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:2}#gkPosterCarousel .gk-poster-dot{width:7px;height:7px;border:0;border-radius:20px;background:#ffffff99;padding:0}#gkPosterCarousel .gk-poster-dot.active{width:22px;background:#fff}#gkPosterCarousel .gk-poster-skip{position:absolute;right:9px;top:9px;z-index:3;border:0;border-radius:20px;padding:6px 10px;background:#10233fcc;color:#fff;font-size:11px;font-weight:800}#gkPosterCarousel .gk-poster-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:0;border-radius:50%;width:32px;height:32px;background:#10233f99;color:#fff;font-size:20px}#gkPosterCarousel .gk-poster-prev{left:8px}#gkPosterCarousel .gk-poster-next{right:8px}
-</style>
+
 
 </head>
 <body class="fk-theme">
@@ -1379,22 +1377,15 @@ body.header-dismissed .header {
     <div class="founder-line"></div>
   </div>
 </div>
-<style id="gk-fullscreen-launch-css">
-#founderIntro{position:fixed!important;inset:0!important;z-index:1000002!important;width:100vw;height:100vh;height:100dvh;padding:18px!important;border-radius:0!important;overflow:auto;background:linear-gradient(145deg,#fff4bd 0%,#fff 48%,#eaf3ff 100%)!important}
-#founderIntro .founder-wrap{width:min(100%,760px)!important;margin:auto}
-#founderIntro .founder-grid{width:100%;max-width:760px;gap:10px}
-#founderIntro .founder-card{padding:7px;border-radius:18px}
-#founderIntro .founder-card img{height:min(58vh,560px);min-height:240px;object-fit:cover}
-#gkLaunchPosterStage{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:1000001;background:#080b12;display:none;align-items:center;justify-content:center;overflow:hidden}
+<style id="gk-launch-posters-only-css">
+#gkLaunchPosterStage{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:1000000;background:radial-gradient(circle at 50% 12%,#fff3c4 0%,#fffdf6 48%,#eaf1f8 100%);display:none;align-items:center;justify-content:center;overflow:hidden;padding:0}
 #gkLaunchPosterStage.show{display:flex}
-#gkLaunchPosterStage img{width:100%;height:100%;object-fit:contain;display:block;background:#080b12}
-#gkLaunchPosterStage .gk-launch-controls{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;display:flex;gap:8px;z-index:3}
-#gkLaunchPosterStage button{border:0;border-radius:999px;padding:10px 15px;background:#101827d9;color:#fff;font-size:13px;font-weight:800;box-shadow:0 4px 18px #0005}
-#gkLaunchPosterStage .gk-launch-count{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#101827b8;color:#fff;border-radius:30px;padding:7px 12px;font-size:11px}
-body.gk-launch-locked{overflow:hidden!important}
-@media(max-width:480px){#founderIntro .founder-grid{gap:7px}#founderIntro .founder-card{padding:5px}#founderIntro .founder-card img{height:55vh;min-height:220px}}
+#gkLaunchPosterStage img{display:block;width:100%;height:100%;max-width:100vw;max-height:100dvh;object-fit:contain;object-position:center;background:transparent;padding:clamp(8px,2.2vw,20px);box-sizing:border-box;filter:drop-shadow(0 12px 28px #173b6628)}
+#gkLaunchPosterStage .gk-launch-controls{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2}
+#gkLaunchPosterStage button{border:1px solid #ffffffb8;border-radius:999px;padding:10px 15px;background:#173b66e8;color:#fff;font-size:13px;font-weight:800;box-shadow:0 5px 18px #173b6630}
+#gkLaunchPosterStage .gk-launch-count{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#173b66df;color:#fff;border-radius:30px;padding:8px 13px;font-size:11px;font-weight:800;box-shadow:0 5px 18px #173b6625}
 </style>
-<div id="gkLaunchPosterStage" aria-label="Gumani Kart full screen posters" aria-modal="true" role="dialog">
+<div id="gkLaunchPosterStage" aria-label="Gumani Kart promotional posters" aria-modal="true" role="dialog">
   <img id="gkLaunchPosterImage" alt="Gumani Kart promotional poster">
   <div class="gk-launch-controls"><button type="button" id="gkLaunchPosterSkip">Skip ✕</button></div>
   <div class="gk-launch-count" id="gkLaunchPosterCount"></div>
@@ -1406,39 +1397,36 @@ body.gk-launch-locked{overflow:hidden!important}
   var image=document.getElementById('gkLaunchPosterImage');
   var count=document.getElementById('gkLaunchPosterCount');
   if(!intro||!stage||!image)return;
-  document.body.classList.add('gk-launch-locked');
-  var introDone=false,posterStarted=false,finished=false,index=0,timer=null,waitTimer=null;
+  document.body.style.overflow='hidden';
+  var introDone=false,started=false,finished=false,index=0,timer=null,waitTimer=null;
   function finish(){
     if(finished)return;finished=true;
     if(timer)clearTimeout(timer);if(waitTimer)clearTimeout(waitTimer);
     stage.classList.remove('show');stage.style.display='none';
-    intro.classList.add('is-hidden');
-    document.body.classList.remove('gk-launch-locked');
-    window.setTimeout(function(){if(intro.parentNode)intro.parentNode.removeChild(intro);if(stage.parentNode)stage.parentNode.removeChild(stage);},600);
+    intro.classList.add('is-hidden');document.body.style.overflow='';
+    window.setTimeout(function(){if(intro.parentNode)intro.parentNode.removeChild(intro);if(stage.parentNode)stage.parentNode.removeChild(stage);},650);
   }
-  function showPoster(){
+  function showNext(){
     if(finished)return;
     var list=Array.isArray(window.gkCustomerPosters)?window.gkCustomerPosters:[];
     list=list.filter(function(p){return p&&/^https:\/\//i.test(String(p.imageUrl||p.image||''));});
     if(index>=list.length){finish();return;}
-    var poster=list[index],url=String(poster.imageUrl||poster.image||'');
-    image.onerror=function(){index++;showPoster();};
-    image.onload=function(){count.textContent=(index+1)+' / '+list.length+' · 5 seconds';};
-    image.src=url;
-    count.textContent=(index+1)+' / '+list.length;
+    var thisIndex=index,poster=list[index],url=String(poster.imageUrl||poster.image||'');
+    image.onload=function(){if(finished||thisIndex!==index)return;count.textContent=(index+1)+' / '+list.length;};
+    image.onerror=function(){if(finished||thisIndex!==index)return;index++;showNext();};
+    image.src=url;count.textContent=(index+1)+' / '+list.length+' · 5 sec';
     stage.classList.add('show');stage.style.display='flex';
-    timer=setTimeout(function(){index++;showPoster();},5000);
+    if(timer)clearTimeout(timer);timer=setTimeout(function(){index++;showNext();},5000);
   }
   function startPosters(){
-    if(finished||posterStarted||!introDone)return;
+    if(finished||started||!introDone)return;
     var list=Array.isArray(window.gkCustomerPosters)?window.gkCustomerPosters:[];
-    if(list.length){posterStarted=true;if(waitTimer)clearTimeout(waitTimer);showPoster();}
+    if(list.length){started=true;if(waitTimer)clearTimeout(waitTimer);showNext();}
   }
   function endIntro(){
     if(introDone||finished)return;introDone=true;
-    intro.classList.add('is-hidden');
-    startPosters();
-    waitTimer=setTimeout(function(){if(!posterStarted)finish();},7000);
+    intro.classList.add('is-hidden');startPosters();
+    waitTimer=setTimeout(function(){if(!started)finish();},10000);
   }
   document.getElementById('founderIntroClose')?.addEventListener('click',endIntro);
   document.getElementById('gkLaunchPosterSkip')?.addEventListener('click',finish);
@@ -1488,7 +1476,6 @@ body.gk-launch-locked{overflow:hidden!important}
   <main>
     <!-- HOME VIEW (Category Grid removed as requested) -->
     <section class="view active" id="view-home">
-      <section id="gkPosterCarousel" aria-label="Gumani Kart offers" hidden><div id="gkPosterSlides"></div><button class="gk-poster-skip" type="button" onclick="gkSkipPoster()">Skip ✕</button><button class="gk-poster-nav gk-poster-prev" type="button" aria-label="Previous poster" onclick="gkPosterMove(-1)">‹</button><button class="gk-poster-nav gk-poster-next" type="button" aria-label="Next poster" onclick="gkPosterMove(1)">›</button><div class="gk-poster-dots" id="gkPosterDots"></div></section>
       <div class="hero">
         <div class="hero-content">
           <div class="hero-kicker">YOUR NEIGHBOURHOOD STORE</div>
@@ -1921,12 +1908,8 @@ function celebrationSecondaryAction(){const next=celebrationNextAction;dismissCe
 
 
 // CUSTOMER POSTER CAROUSEL: reads the same active records created by Admin Poster Manager.
-let gkCustomerPosters=[],gkPosterIndex=0,gkPosterTimer=null,gkPosterUnsub=null,gkPosterSkipped=false;window.gkCustomerPosters=gkCustomerPosters;
-function gkRenderCustomerPosters(){const root=document.getElementById('gkPosterCarousel'),slides=document.getElementById('gkPosterSlides'),dots=document.getElementById('gkPosterDots');if(!root||!slides||!dots)return;if(!gkCustomerPosters.length){root.hidden=true;return;}root.hidden=false;gkPosterIndex=Math.min(gkPosterIndex,gkCustomerPosters.length-1);slides.innerHTML=gkCustomerPosters.map((p,i)=>`<a class="gk-poster-slide ${i===gkPosterIndex?'active':''}" href="${p.linkUrl&&/^https:\/\//i.test(p.linkUrl)?safeText(p.linkUrl):'javascript:void(0)'}" ${p.linkUrl&&/^https:\/\//i.test(p.linkUrl)?'target="_blank" rel="noopener"':''} aria-label="${safeText(p.title||'Gumani Kart poster')}"><img src="${safeText(p.imageUrl||p.image||'')}" alt="${safeText(p.title||'Gumani Kart poster')}" loading="${i===0?'eager':'lazy'}" onerror="this.parentElement.innerHTML='<div class=&quot;gk-poster-fallback&quot;>Poster image could not load</div>'"></a>`).join('');dots.innerHTML=gkCustomerPosters.map((p,i)=>`<button class="gk-poster-dot ${i===gkPosterIndex?'active':''}" onclick="gkShowPoster(${i})" aria-label="Show poster ${i+1}"></button>`).join('');if(gkPosterTimer)clearInterval(gkPosterTimer);if(!gkPosterSkipped&&gkCustomerPosters.length>1)gkPosterTimer=setInterval(()=>gkPosterMove(1),5000);}
-function gkShowPoster(i){if(!gkCustomerPosters.length)return;gkPosterIndex=(i+gkCustomerPosters.length)%gkCustomerPosters.length;gkRenderCustomerPosters();}
-function gkPosterMove(step){gkShowPoster(gkPosterIndex+step);}
-function gkSkipPoster(){gkPosterSkipped=true;if(gkPosterTimer)clearInterval(gkPosterTimer);const root=document.getElementById('gkPosterCarousel');if(root)root.hidden=true;}
-function startCustomerPosterFeed(){if(!db||gkPosterUnsub)return;gkPosterUnsub=db.collection('gumaniHubPosters').where('active','==',true).onSnapshot(snap=>{gkCustomerPosters=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>String(p.imageUrl||p.image||'').startsWith('https://')).sort((a,b)=>{const at=a.createdAt?.toMillis?a.createdAt.toMillis():0,bt=b.createdAt?.toMillis?b.createdAt.toMillis():0;return bt-at;});gkPosterSkipped=false;gkPosterIndex=0;window.gkCustomerPosters=gkCustomerPosters;gkRenderCustomerPosters();if(window.gkLaunchPostersReady)window.gkLaunchPostersReady();},err=>{console.warn('Customer poster feed:',err);const root=document.getElementById('gkPosterCarousel');if(root)root.hidden=true;});}
+let gkCustomerPosters=[],gkPosterUnsub=null;window.gkCustomerPosters=gkCustomerPosters;
+function startCustomerPosterFeed(){if(!db||gkPosterUnsub)return;gkPosterUnsub=db.collection('gumaniHubPosters').where('active','==',true).onSnapshot(snap=>{gkCustomerPosters=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>String(p.imageUrl||p.image||'').startsWith('https://')).sort((a,b)=>{const at=a.createdAt?.toMillis?a.createdAt.toMillis():0,bt=b.createdAt?.toMillis?b.createdAt.toMillis():0;return bt-at;});window.gkCustomerPosters=gkCustomerPosters;if(window.gkLaunchPostersReady)window.gkLaunchPostersReady();},err=>{console.warn('Customer poster feed:',err);window.gkCustomerPosters=[];});}
 
 async function initializeFirebaseAuth(){
   try{
