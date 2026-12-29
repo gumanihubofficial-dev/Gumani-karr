@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#25364b">
+<meta name="theme-color" content="#e8a64b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Gumani kart — Grocery, daily essentials and restaurant food delivered locally in 25–30 minutes.">
 <title>Gumani Kart | Grocery, Medicines &amp; Daily Essentials</title>
 <link rel="preconnect" href="https://images.unsplash.com">
@@ -1352,7 +1355,21 @@ body.header-dismissed .header {
 
 .order-review-box{margin:14px 0;padding:14px;border:1px solid #dbeafe;background:#f8fbff;border-radius:14px}
 .order-review-box h4{margin:0 0 7px;font-size:14px}.order-review-stars{display:flex;gap:7px;margin:10px 0}.order-review-stars button{border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:7px 10px;font-size:20px;color:#d1d5db}.order-review-stars button.selected{color:#f59e0b;border-color:#f59e0b;background:#fffbeb}.order-review-box textarea{width:100%;border:1px solid #dbe2ea;border-radius:10px;padding:10px;min-height:64px}.order-review-box .btnprimary{margin-top:9px}
-.gk-confirm-location:disabled{opacity:.42;filter:grayscale(.55);cursor:not-allowed;animation:none;box-shadow:none}.gk-confirm-location:disabled:before{display:none}</style>
+.gk-confirm-location:disabled{opacity:.42;filter:grayscale(.55);cursor:not-allowed;animation:none;box-shadow:none}.gk-confirm-location:disabled:before{display:none}
+/* Gumani Kart Android top safe-area: mustard status-bar background, no clipped content */
+html{background:#e8a64b;overscroll-behavior-y:none}
+body{padding-top:env(safe-area-inset-top,0px)}
+.gk-safe-top{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#e8a64b;z-index:99999;pointer-events:none}
+/* Short, dismissible website install prompt */
+.gk-install-toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:99998;display:none;align-items:center;gap:11px;padding:13px 14px;border-radius:17px;background:#fffdf6;color:#25364b;border:1px solid #e8a64b;box-shadow:0 12px 32px #17283b30;max-width:520px;margin:0 auto;animation:gkInstallIn .22s ease-out}
+.gk-install-toast.show{display:flex}
+.gk-install-mark{width:39px;height:39px;flex:0 0 39px;border-radius:12px;background:#e8a64b;color:#25364b;display:grid;place-items:center;font-weight:1000;font-size:18px}
+.gk-install-copy{min-width:0;flex:1}.gk-install-copy b{display:block;font-size:12px}.gk-install-copy small{display:block;font-size:10px;color:#657181;line-height:1.35;margin-top:3px}
+.gk-install-action{border:0;border-radius:10px;background:#25364b;color:#fff;font-weight:800;font-size:10px;padding:9px 11px;white-space:nowrap}
+.gk-install-close{border:0;background:transparent;color:#687482;font-size:18px;padding:2px 4px}
+@keyframes gkInstallIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gk-install-toast{animation:none}}
+</style>
 
 
 
@@ -1383,6 +1400,13 @@ body.header-dismissed .header {
 </script>
 </head>
 <body class="fk-theme">
+<div class="gk-safe-top" aria-hidden="true"></div>
+<div class="gk-install-toast" id="gkInstallToast" role="dialog" aria-label="Install Gumani Kart">
+  <div class="gk-install-mark">GK</div>
+  <div class="gk-install-copy"><b>Install Gumani Kart</b><small id="gkInstallHint">Add the app to your phone for quicker access.</small></div>
+  <button class="gk-install-action" id="gkInstallAction" type="button">INSTALL</button>
+  <button class="gk-install-close" id="gkInstallClose" type="button" aria-label="Close">×</button>
+</div>
 
 <div id="founderIntro" role="dialog" aria-label="Gumani Kart co-founders introduction" aria-modal="true"><button type="button" id="founderIntroClose" aria-label="Close introduction" style="position:absolute;top:16px;right:16px;z-index:2;border:0;border-radius:999px;background:#173b66;color:#fff;font-size:14px;font-weight:800;padding:10px 15px;box-shadow:0 5px 18px #173b6630">✕ Skip</button>
   <div class="founder-wrap">
@@ -2154,62 +2178,46 @@ async function sendPasswordReset(){
   try{await auth.sendPasswordResetEmail(email);hideLoader();toast('Password reset link has been sent to your email.');}
   catch(e){hideLoader();console.error('Password reset:',e);toast(firebaseAuthErrorMessage(e));}
 }
-async function loadGumaniNativeAuth(){
-  if(!window.Capacitor || typeof window.Capacitor.isNativePlatform!=='function' || !window.Capacitor.isNativePlatform()) return null;
-  if(window.GumaniNativeAuth) return window.GumaniNativeAuth;
-  await new Promise((resolve,reject)=>{
-    const script=document.createElement('script');
-    script.src='auth-bridge.js';
-    script.onload=resolve;
-    script.onerror=()=>reject(new Error('Native Google Authentication module could not load.'));
-    document.head.appendChild(script);
-  });
-  if(!window.GumaniNativeAuth) throw new Error('Native Google Authentication module is unavailable.');
-  return window.GumaniNativeAuth;
-}
-
 async function googleLogin(){
-  if(!auth){
-    toast(window.firebaseSdkLoadError || 'Firebase is still connecting. Please wait a moment and try again.');
-    return;
-  }
-
+  if(!auth){toast(window.firebaseSdkLoadError || 'Firebase is still connecting. Please wait a moment and try again.');return;}
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
   showLoader('Opening Google account chooser...');
-
   try{
+    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    const cap=window.Capacitor;
+    const native=!!(cap && ((typeof cap.isNativePlatform==='function' && cap.isNativePlatform()) || cap.getPlatform?.()==='android'));
+    const nativeAuth=window.GumaniNativeGoogleAuth || window.FirebaseAuthentication || cap?.Plugins?.FirebaseAuthentication;
     let credential;
-    const nativeAuth=await loadGumaniNativeAuth();
-
-    if(nativeAuth){
-      const nativeResult=await nativeAuth.signInWithGoogle();
-      const nativeCredential=nativeResult?.credential;
-      if(!nativeCredential?.idToken){
-        throw new Error('Google did not return an ID token. Check the Android SHA-1 setup in Firebase.');
+    if(native){
+      if(!nativeAuth || typeof nativeAuth.signInWithGoogle!=='function'){
+        throw Object.assign(new Error('Native Google sign-in bridge is not included in this APK. Rebuild the Android app with @capacitor-firebase/authentication enabled.'),{code:'gk/native-auth-bridge-missing'});
       }
-      const firebaseCredential=firebase.auth.GoogleAuthProvider.credential(
-        nativeCredential.idToken,
-        nativeCredential.accessToken||null
-      );
-      credential=await auth.signInWithCredential(firebaseCredential);
+      const result=await nativeAuth.signInWithGoogle({skipNativeAuth:true});
+      const token=result?.credential?.idToken || result?.idToken || result?.authentication?.idToken;
+      const accessToken=result?.credential?.accessToken || result?.accessToken || result?.authentication?.accessToken;
+      if(!token)throw Object.assign(new Error('Google did not return an ID token.'),{code:'gk/native-token-missing'});
+      const googleCredential=firebase.auth.GoogleAuthProvider.credential(token,accessToken||null);
+      credential=await auth.signInWithCredential(googleCredential);
     }else{
-      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       credential=await auth.signInWithPopup(provider);
     }
-
-    hideLoader();
-    closeSheet();
-    if(credential.additionalUserInfo?.isNewUser){
-      showCelebration('account',{name:credential.user?.displayName||''});
-    }else{
-      toast('Signed in successfully');
-    }
+    hideLoader();closeSheet();
+    if(credential.additionalUserInfo?.isNewUser)showCelebration('account',{name:credential.user?.displayName||''});
+    else toast('Signed in successfully');
   }catch(e){
-    console.error('Google sign-in failed:',e);
-    hideLoader();
-    if(e.code==='SIGN_IN_CANCELED' || e.code==='auth/popup-closed-by-user' || e.code==='auth/cancelled-popup-request') return;
-    toast(firebaseAuthErrorMessage(e)+' Error: '+(e.code||e.message||'unknown'));
+    console.error('Google sign-in failed:',e);hideLoader();
+    if(e.code==='gk/native-auth-bridge-missing'){
+      toast('Android Google Login bridge APK में उपलब्ध नहीं है। Android build में native Firebase Authentication plugin जोड़कर नया APK बनाना होगा.');return;
+    }
+    if(e.code==='gk/native-token-missing'){
+      toast('Google account से token नहीं मिला। Firebase और Android OAuth configuration जाँचें।');return;
+    }
+    if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;
+    if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){
+      toast('Google sign-in popup was blocked. Please open this website in Chrome and allow popups.');return;
+    }
+    toast(firebaseAuthErrorMessage(e)+' Error: '+(e.code||'unknown'));
   }
 }
 
@@ -4653,5 +4661,36 @@ if(typeof oldPlace==='function'){window.placeOrderCOD=async function(coins,fee,m
 .restaurant{overflow:hidden;border-radius:18px!important;box-shadow:0 8px 24px #14253b12!important}
 </style>
 
+
+<script>
+/* Install prompt: show once per browser tab session, then auto-hide after 8 seconds. */
+(()=>{
+  let deferredInstallPrompt=null,hideTimer=null;
+  const box=document.getElementById('gkInstallToast');
+  const action=document.getElementById('gkInstallAction');
+  const hint=document.getElementById('gkInstallHint');
+  const close=document.getElementById('gkInstallClose');
+  if(!box||!action)return;
+  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  const hide=()=>{box.classList.remove('show');if(hideTimer)clearTimeout(hideTimer);};
+  const show=()=>{
+    if(standalone())return;
+    try{if(sessionStorage.getItem('gkInstallPromptShown')==='1')return;sessionStorage.setItem('gkInstallPromptShown','1');}catch(e){}
+    box.classList.add('show');hideTimer=setTimeout(hide,8000);
+  };
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;hint.textContent='Install the Gumani Kart app on your phone.';action.textContent='INSTALL';});
+  window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;hide();});
+  action.addEventListener('click',async()=>{
+    if(deferredInstallPrompt){const p=deferredInstallPrompt;deferredInstallPrompt=null;hide();try{await p.prompt();await p.userChoice;}catch(e){console.warn('Install prompt:',e);}return;}
+    hint.textContent='Chrome menu ⋮ खोलें और “Install app” या “Add to Home screen” चुनें।';
+    action.textContent='OK';action.onclick=hide;
+  });
+  close.addEventListener('click',hide);
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Service worker registration failed:',e)));
+  }
+  window.addEventListener('load',()=>setTimeout(show,1200));
+})();
+</script>
 </body>
 </html>
