@@ -1,7 +1,7 @@
 {
   "appId": "com.gumanikart.app",
   "appName": "Gumani Kart",
-  "webDir": "www",
+  "webDir": ".",
   "server": {
     "androidScheme": "https"
   },
