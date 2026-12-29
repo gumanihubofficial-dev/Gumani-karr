@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "76212887888-12gu0ur6k9kpm0l9i7is8s7lterts345.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gumanikart.app",
+            "certificate_hash": "e47b52b0c2f1afff0fbfc46edcb715e4797a435f"
+          }
+        },
+        {
           "client_id": "76212887888-4iai7s6dsi2mmvam5ej3kusreip0hc4n.apps.googleusercontent.com",
           "client_type": 3
         }
