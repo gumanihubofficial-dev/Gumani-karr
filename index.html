@@ -2154,6 +2154,20 @@ async function sendPasswordReset(){
   try{await auth.sendPasswordResetEmail(email);hideLoader();toast('Password reset link has been sent to your email.');}
   catch(e){hideLoader();console.error('Password reset:',e);toast(firebaseAuthErrorMessage(e));}
 }
+async function loadGumaniNativeAuth(){
+  if(!window.Capacitor || typeof window.Capacitor.isNativePlatform!=='function' || !window.Capacitor.isNativePlatform()) return null;
+  if(window.GumaniNativeAuth) return window.GumaniNativeAuth;
+  await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='auth-bridge.js';
+    script.onload=resolve;
+    script.onerror=()=>reject(new Error('Native Google Authentication module could not load.'));
+    document.head.appendChild(script);
+  });
+  if(!window.GumaniNativeAuth) throw new Error('Native Google Authentication module is unavailable.');
+  return window.GumaniNativeAuth;
+}
+
 async function googleLogin(){
   if(!auth){
     toast(window.firebaseSdkLoadError || 'Firebase is still connecting. Please wait a moment and try again.');
@@ -2162,25 +2176,30 @@ async function googleLogin(){
 
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
-
   showLoader('Opening Google account chooser...');
 
   try{
-    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    let credential;
+    const nativeAuth=await loadGumaniNativeAuth();
 
-    /*
-      IMPORTANT:
-      This site is hosted outside Firebase Hosting (GitHub Pages).
-      On modern Chrome, signInWithRedirect can fail because the Firebase
-      authDomain helper uses cross-site storage. Use popup sign-in instead.
-      Do not fall back to signInWithRedirect here, because that reintroduces
-      the "missing initial state" error.
-    */
-    const credential = await auth.signInWithPopup(provider);
+    if(nativeAuth){
+      const nativeResult=await nativeAuth.signInWithGoogle();
+      const nativeCredential=nativeResult?.credential;
+      if(!nativeCredential?.idToken){
+        throw new Error('Google did not return an ID token. Check the Android SHA-1 setup in Firebase.');
+      }
+      const firebaseCredential=firebase.auth.GoogleAuthProvider.credential(
+        nativeCredential.idToken,
+        nativeCredential.accessToken||null
+      );
+      credential=await auth.signInWithCredential(firebaseCredential);
+    }else{
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      credential=await auth.signInWithPopup(provider);
+    }
 
     hideLoader();
     closeSheet();
-
     if(credential.additionalUserInfo?.isNewUser){
       showCelebration('account',{name:credential.user?.displayName||''});
     }else{
@@ -2189,19 +2208,8 @@ async function googleLogin(){
   }catch(e){
     console.error('Google sign-in failed:',e);
     hideLoader();
-
-    if(e.code === 'auth/popup-blocked' ||
-       e.code === 'auth/operation-not-supported-in-this-environment'){
-      toast('Google sign-in popup was blocked. Please allow popups for this website and try again. Redirect sign-in is disabled to avoid the Firebase storage error.');
-      return;
-    }
-
-    if(e.code === 'auth/popup-closed-by-user' ||
-       e.code === 'auth/cancelled-popup-request'){
-      return;
-    }
-
-    toast(firebaseAuthErrorMessage(e)+' Error: '+(e.code||'unknown'));
+    if(e.code==='SIGN_IN_CANCELED' || e.code==='auth/popup-closed-by-user' || e.code==='auth/cancelled-popup-request') return;
+    toast(firebaseAuthErrorMessage(e)+' Error: '+(e.code||e.message||'unknown'));
   }
 }
 
