@@ -3950,50 +3950,7 @@ function downloadGumaniInvoice(orderId){
   <div class="note">*GST is calculated only where a GST rate is configured for the product. Seller GSTIN and tax classification must be verified and configured by Gumani Kart before this document is treated as a statutory GST tax invoice. This is an order invoice/receipt generated from the order details.</div></main><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div>
 
 
-<script id="gk-telegram-and-bestseller-patch">
-function shareOnTelegram(id) {
-  const p = (typeof products !== 'undefined' && Array.isArray(products)) ? products.find(x => String(x.id) === String(id)) : null;
-  const baseUrl = window.location.origin + window.location.pathname;
-  const shareUrl = baseUrl + '?product=' + encodeURIComponent(id);
-  const text = p ? (p.name + ' (' + (typeof money === 'function' ? money(p.price) : '₹' + p.price) + ') — Gumani Kart') : 'Gumani Kart';
-  window.open('https://t.me/share/url?url=' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
-}
 
-function renderBestSellerRow() {
-  const box = document.getElementById('bestSellerRow');
-  if (!box || typeof products === 'undefined' || !Array.isArray(products)) return;
-  const discounted = products
-    .filter(p => p && !p.pricePending && Number(p.mrp) > Number(p.price))
-    .sort((a, b) => ((b.mrp - b.price) / b.mrp) - ((a.mrp - a.price) / a.mrp))
-    .slice(0, 10);
-  const list = discounted.length ? discounted : products.filter(p => p && !p.pricePending).slice(0, 10);
-  box.innerHTML = list.map(p => {
-    const disc = p.mrp > p.price ? Math.round((p.mrp - p.price) / p.mrp * 100) : 0;
-    const priceTxt = typeof money === 'function' ? money(p.price) : ('₹' + p.price);
-    const img = p.img || '';
-    return `<button type="button" class="sl-item" onclick="openProductDetail('${p.id}')">
-      <div class="sl-img-wrap">
-        ${disc > 0 ? `<span class="sl-disc-badge">↓${disc}%</span>` : ''}
-        <img loading="lazy" src="${img}" alt="${(p.name||'').replace(/"/g,'&quot;')}">
-      </div>
-      <div class="sl-name">${p.name||''}</div>
-      <div class="sl-price">${priceTxt}</div>
-    </button>`;
-  }).join('');
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-  renderBestSellerRow();
-  setTimeout(renderBestSellerRow, 800);
-  // Open shared product automatically if ?product=ID or #product=ID is in URL
-  const params = new URLSearchParams(window.location.search);
-  const hashMatch = window.location.hash.match(/product=([^&]+)/);
-  const pid = params.get('product') || (hashMatch && decodeURIComponent(hashMatch[1]));
-  if (pid && typeof openProductDetail === 'function') {
-    setTimeout(() => openProductDetail(pid), 400);
-  }
-});
-</script>
 
 </body></html>`;
   const blob=new Blob([doc],{type:'text/html;charset=utf-8'});
@@ -5061,5 +5018,58 @@ async function gkSubmitProductHelp(orderId,productId,productName,issue){
  }catch(e){console.error(e);toast('Could not submit help request. Please check Firestore permissions.');}
 }
 </script>
+<script id="gk-telegram-and-bestseller-patch">
+function shareOnTelegram(id) {
+  const p = (typeof products !== 'undefined' && Array.isArray(products)) ? products.find(x => String(x.id) === String(id)) : null;
+  const baseUrl = window.location.origin + window.location.pathname;
+  const shareUrl = baseUrl + '?product=' + encodeURIComponent(id);
+  const text = p ? (p.name + ' (' + (typeof money === 'function' ? money(p.price) : '₹' + p.price) + ') — Gumani Kart') : 'Gumani Kart';
+  window.open('https://t.me/share/url?url=' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+}
+
+function renderBestSellerRow() {
+  const box = document.getElementById('bestSellerRow');
+  if (!box || typeof products === 'undefined' || !Array.isArray(products)) return;
+  const discounted = products
+    .filter(p => p && !p.pricePending && Number(p.mrp) > Number(p.price))
+    .sort((a, b) => ((b.mrp - b.price) / b.mrp) - ((a.mrp - a.price) / a.mrp))
+    .slice(0, 10);
+  const list = discounted.length ? discounted : products.filter(p => p && !p.pricePending).slice(0, 10);
+  box.innerHTML = list.map(p => {
+    const disc = p.mrp > p.price ? Math.round((p.mrp - p.price) / p.mrp * 100) : 0;
+    const priceTxt = typeof money === 'function' ? money(p.price) : ('₹' + p.price);
+    const img = p.img || '';
+    return `<button type="button" class="sl-item" onclick="openProductDetail('${p.id}')">
+      <div class="sl-img-wrap">
+        ${disc > 0 ? `<span class="sl-disc-badge">↓${disc}%</span>` : ''}
+        <img loading="lazy" src="${img}" alt="${(p.name||'').replace(/"/g,'&quot;')}">
+      </div>
+      <div class="sl-name">${p.name||''}</div>
+      <div class="sl-price">${priceTxt}</div>
+    </button>`;
+  }).join('');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderBestSellerRow();
+  setTimeout(renderBestSellerRow, 800);
+  // Open shared product automatically if ?product=ID or #product=ID is in URL
+  const params = new URLSearchParams(window.location.search);
+  const hashMatch = window.location.hash.match(/product=([^&]+)/);
+  const pid = params.get('product') || (hashMatch && decodeURIComponent(hashMatch[1]));
+  if (pid && typeof openProductDetail === 'function') {
+    setTimeout(() => openProductDetail(pid), 400);
+  }
+});
+</script>
+<style id="gk-profile-white">
+/* सिर्फ़ प्रोफ़ाइल के अंदर सफ़ेद; हेडर को नहीं छेड़ा गया */
+body:has(#view-profile.active){background:#fff!important}
+body:has(#view-profile.active) :is(#view-profile,.fk-coin-banner,.ref-card,.ck-coin-box,.mega-coin-badge,.mega-soon-tag,#view-profile [style*="#fef9c3"],.sheet,.sheethead){background:#fff!important}
+body:has(#view-profile.active) :is(.fk-coin-banner,.ck-coin-box,.sheethead,.mega-coin-badge){border-color:#e5e7eb!important;box-shadow:none!important}
+/* नीचे की पीली जगह: html का बैकग्राउंड */
+html:has(#view-profile.active){background:#fff!important}
+body:has(#view-profile.active){min-height:100dvh}
+</style>
 </body>
 </html>
