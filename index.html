@@ -1583,8 +1583,19 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
 }
 </style>
 
+<style id="gk-loader-style">
+:root{--gk-loader:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxzdHlsZT4ucnt0cmFuc2Zvcm0tb3JpZ2luOjYwcHggNjBweDthbmltYXRpb246cyAxcyBsaW5lYXIgaW5maW5pdGV9Lnd7c3Ryb2tlLWRhc2hhcnJheToxMDA7c3Ryb2tlLWRhc2hvZmZzZXQ6MTAwO2FuaW1hdGlvbjpkIDEuOHMgZWFzZS1pbi1vdXQgaW5maW5pdGV9Lmt7YW5pbWF0aW9uLWRlbGF5Oi4zc31Aa2V5ZnJhbWVzIHN7dG97dHJhbnNmb3JtOnJvdGF0ZSgzNjBkZWcpfX1Aa2V5ZnJhbWVzIGR7MCV7c3Ryb2tlLWRhc2hvZmZzZXQ6MTAwfTQ1JSw4NSV7c3Ryb2tlLWRhc2hvZmZzZXQ6MH0xMDAle3N0cm9rZS1kYXNob2Zmc2V0Oi0xMDB9fTwvc3R5bGU+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNTQiIHN0cm9rZT0iI2U1ZTdlYiIgc3Ryb2tlLXdpZHRoPSI3Ii8+PGNpcmNsZSBjbGFzcz0iciIgY3g9IjYwIiBjeT0iNjAiIHI9IjU0IiBzdHJva2U9IiMxNzY5YzIiIHN0cm9rZS13aWR0aD0iNyIgcGF0aExlbmd0aD0iMTAwIiBzdHJva2UtZGFzaGFycmF5PSIzMCA3MCIvPjxwYXRoIGNsYXNzPSJ3IiBwYXRoTGVuZ3RoPSIxMDAiIHN0cm9rZT0iIzE5M2I2NiIgc3Ryb2tlLXdpZHRoPSI3IiBkPSJNNTUgNDdDNDcgMzggMjkgNDIgMjkgNjBTNDcgODIgNTcgNzNWNjJINDYiLz48cGF0aCBjbGFzcz0idyBrIiBwYXRoTGVuZ3RoPSIxMDAiIHN0cm9rZT0iI2U4YTAwMCIgc3Ryb2tlLXdpZHRoPSI3IiBkPSJNNzAgNDJWNzhNOTEgNDJMNzAgNjJMOTIgNzgiLz48L3N2Zz4=")}
+.loader.show,#gkBoot{display:flex!important;position:fixed;inset:0;z-index:100000;background:#fff!important;align-items:center;justify-content:center;flex-direction:column}
+.loader>*{display:none!important}
+.loader.show::after,#gkBoot::after{content:"";width:132px;height:132px;background:var(--gk-loader) center/contain no-repeat}
+#ordersContainer .gk-orders-loading{flex-direction:column;min-height:50vh;border:0!important;box-shadow:none!important}
+.gk-orders-loading .gk-mini-spinner{width:110px!important;height:110px!important;border:0!important;animation:none!important;background:var(--gk-loader) center/contain no-repeat}
+</style>
 </head>
 <body class="fk-theme">
+<div id="gkBoot" aria-label="Loading"></div>
+<script>(function(){var done=function(){var b=document.getElementById('gkBoot');if(b)b.remove()};window.addEventListener('load',function(){setTimeout(done,600)});setTimeout(done,5000)})();</script>
+
 <div class="gk-safe-top" aria-hidden="true"></div>
 <div class="gk-install-toast" id="gkInstallToast" role="dialog" aria-label="Install Gumani Kart">
   <div class="gk-install-mark">GK</div>
@@ -3824,11 +3835,21 @@ function gkUpdateVerticalTimeline(){
   const current=steps[Math.min(idx,steps.length-1)];
   const next=steps[Math.min(idx+1,steps.length-1)];
   const lineTop=16;
-  const currentCenter=current.offsetTop+9;
+  const currentCenter=current.offsetTop+15;
   if(idx>=5) track.style.setProperty('--gk-delivered-dot', currentCenter+'px');
-  const nextCenter=next.offsetTop+9;
+  const nextCenter=next.offsetTop+15;
   const target=idx>=5?currentCenter:currentCenter+(nextCenter-currentCenter)*fraction;
   fill.style.height=Math.max(0,target-lineTop)+'px';
+}
+// हर step का अपना आइकन: order, call, confirm, packing, delivery, delivered
+function gkStepIcon(i){
+  const d=['M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+    'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
+    'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM8.5 12l2.5 2.5 4.5-5',
+    'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
+    'M2 6h11v10H2zM13 10h4l4 3v3h-8M6 16a2 2 0 1 0 .1 0M17 16a2 2 0 1 0 .1 0',
+    'M3 11l9-8 9 8v10H3zM8 14l3 3 5-6'][i]||'';
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 }
 function renderVerticalTimeline(status, orderObj={}){
   status=canonicalOrderStatus(status);
@@ -3904,7 +3925,7 @@ function renderVerticalTimeline(status, orderObj={}){
       : (i===idx
           ? `In progress · Est. completion ${gkTrackingClock(estimated)}`
           : `Estimated · ${gkTrackingClock(estimated)}`);
-    return `<div class="fk-vstep ${cls}"><span class="fk-vdot"></span><b>${step}</b><small>${details[i]||''}</small><span class="fk-vstep-time">${label||'Time estimate unavailable'}</span></div>`;
+    return `<div class="fk-vstep ${cls}"><span class="fk-vdot">${gkStepIcon(i)}</span><b>${step}</b><small>${details[i]||''}</small><span class="fk-vstep-time">${label||'Time estimate unavailable'}</span></div>`;
   }).join('');
   const timeline=`<div class="fk-vtimeline" data-stage-index="${idx}" data-stage-start="${currentStart?currentStart.getTime():0}" data-stage-duration="${stageDuration}"><div class="fk-vtimeline-fill"></div>${timelineSteps}</div>`;
   setTimeout(gkUpdateVerticalTimeline,0);
@@ -3990,28 +4011,6 @@ async function requestGumaniReturn(orderId,productId){
 function gkDistanceKm(a,b){const R=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(v));}
 async function requestCustomerRedelivery(orderId){
  if(!currentUser||!db)return;const ref=db.collection('gumaniHubOrders').doc(orderId);try{const snap=await ref.get();if(!snap.exists||snap.data().customerUid!==currentUser.uid){toast('Order not found.');return;}const o=snap.data()||{};if(Number(o.deliveryFailureCount||0)!==1||o.redeliveryRequested===true||o.deliveryOutcome==='Cancelled'){toast('Re-delivery is not available.');return;}const failed=o.failedAt?.toDate?o.failedAt.toDate():new Date(o.failedAt||0);if(!failed||Date.now()<failed.getTime()+15*60000){toast('Please wait until the 15-minute retry time is complete.');return;}await ref.update({redeliveryRequested:true,redeliveryRequestedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Re-delivery requested. Rider will be notified.');await loadCustomerOrders();openOrderDetails(orderId);}catch(e){console.error(e);toast('Re-delivery request failed: '+(e.code||e.message));}}
-function startCustomerLiveTracking(order){
- const id='gkCustomerLiveMap';const el=document.getElementById(id);if(!el||!db)return;
- if(window._gkCustomerTrackUnsub){window._gkCustomerTrackUnsub();window._gkCustomerTrackUnsub=null;}
- loadLeaflet().then(()=>{
-   const map=L.map(el).setView([25.0,87.0],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
-   let riderMarker=null,customerMarker=null,route=null,last=null,lastRoutePoint=null;const info=document.getElementById('gkCustomerLiveInfo');
-   const customer=order.customerLocation&&Number.isFinite(Number(order.customerLocation.lat))&&Number.isFinite(Number(order.customerLocation.lng))?{lat:Number(order.customerLocation.lat),lng:Number(order.customerLocation.lng)}:null;
-   if(customer)customerMarker=L.marker([customer.lat,customer.lng]).addTo(map).bindPopup('Your delivery location');
-   window._gkCustomerTrackUnsub=db.collection('gumaniHubOrders').doc(order.id).onSnapshot(async snap=>{
-     if(!snap.exists)return;const o=snap.data()||{};const status=canonicalOrderStatus(o.status);
-     if(['Delivered','Cancelled'].includes(status)||o.deliveryOutcome==='Cancelled'||o.deliveryOutcome==='Delivery Failed'){if(info)info.textContent='Delivery finished. Live tracking stopped.';if(window._gkCustomerTrackUnsub){window._gkCustomerTrackUnsub();window._gkCustomerTrackUnsub=null;}return;}
-     const p=o.riderLocation;if(!p||!Number.isFinite(Number(p.lat))||!Number.isFinite(Number(p.lng))){if(info)info.textContent='Waiting for rider GPS. Please keep this order screen open and refresh if needed.';return;}
-     const rider={lat:Number(p.lat),lng:Number(p.lng)};if(riderMarker)riderMarker.setLatLng([rider.lat,rider.lng]);else riderMarker=L.marker([rider.lat,rider.lng]).addTo(map).bindPopup('Live Rider Location');
-     if(customer){const km=gkDistanceKm(rider,customer);if(info)info.textContent=`Rider live location updated · Approx. ${km.toFixed(2)} km direct distance · GPS accuracy ±${Math.round(Number(p.accuracy||0))} m`;
-       if(!lastRoutePoint||gkDistanceKm(lastRoutePoint,rider)>0.12){lastRoutePoint=rider;try{const url=`https://router.project-osrm.org/route/v1/driving/${rider.lng},${rider.lat};${customer.lng},${customer.lat}?overview=full&geometries=geojson`;const rr=await fetch(url);const rd=await rr.json();if(rd.routes&&rd.routes[0]){const coords=rd.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);if(route)map.removeLayer(route);route=L.polyline(coords,{color:'#2563eb',weight:5}).addTo(map);if(info)info.textContent=`Rider live · Route distance ${(rd.routes[0].distance/1000).toFixed(2)} km · GPS accuracy ±${Math.round(Number(p.accuracy||0))} m`;map.fitBounds(route.getBounds().pad(.25));}}catch(routeErr){if(route)map.removeLayer(route);route=L.polyline([[rider.lat,rider.lng],[customer.lat,customer.lng]],{color:'#2563eb',weight:5,dashArray:'8 8'}).addTo(map);map.fitBounds(route.getBounds().pad(.25));}}
-     }else{if(info)info.textContent='Rider location is live. Customer address GPS was not saved at checkout.';map.setView([rider.lat,rider.lng],15);}
-     last=rider;
-   },err=>{if(info)info.textContent='Tracking read error: '+(err.code||err.message)+' — check Firestore Rules.';});
-   setTimeout(()=>map.invalidateSize(),250);
- }).catch(e=>{if(el)el.innerHTML='Map could not load. Check internet connection.';console.warn(e)});
-}
-
 async function openOrderDetails(orderId){
  try{
    const localHit=getLocalCancelledOrders().find(x=>x.id===orderId);
@@ -4035,6 +4034,8 @@ async function openOrderDetails(orderId){
    openSheet('My Orders','',`
      <div class="gk-order-detail-clean">
        <div class="gk-order-detail-date"><span>${dateLabel}</span><b>${dateText}</b></div>
+       <div class="gk-order-detail-date"><span>Tracking ID</span><b>${safeText(o.trackingId||String(o.id).slice(0,8).toUpperCase())}</b></div>
+       ${renderVerticalTimeline(status,o)}
        ${(o.items||[]).map(it=>{
          const pid=it.productId||it.id||'';const prod=products.find(p=>p.id===pid)||{};
          const img=getOrderCatalogImage(it,prod);
@@ -4046,6 +4047,7 @@ async function openOrderDetails(orderId){
        ${orderReturns.length?`<div class="gk-order-return-list">${orderReturns.map(r=>`<p><b>${safeText(r.productName||'Return / Exchange')}</b> · ${safeText(r.status||'Requested')}<br><small>RT ID: ${safeText(r.returnId||r.trackingId||r.id)}</small></p>`).join('')}</div>`:''}
      </div>`);
    document.getElementById('overlay').classList.add('order-fullscreen');
+   setTimeout(gkUpdateVerticalTimeline,50);
  }catch(e){console.error(e);toast('Could not open order details');}
 }
 
@@ -4716,7 +4718,19 @@ const PRESET=[
 ];
 let restaurantData=PRESET.map(x=>({...x,imageUrl:''})),selectedRestaurant='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function restaurantPhoto(r){return r.imageUrl||'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85'}
+// फ़ोटो न होने पर रेस्टोरेंट के नाम वाला बिल्डिंग पोस्टर
+function restaurantPoster(r){
+  const name=String(r.name||'Restaurant').trim();
+  const colors=[['#b91c1c','#fde8d0'],['#166534','#fef3c7'],['#1e3a8a','#e0f2fe'],['#7c2d12','#ffedd5'],['#6b21a8','#f3e8ff'],['#0f766e','#ecfdf5']];
+  const [main,wall]=colors[[...name].reduce((a,c)=>a+c.codePointAt(0),0)%colors.length];
+  const size=name.length>16?30:40;
+  const fit=name.length>20?' textLength="370" lengthAdjust="spacingAndGlyphs"':'';
+  const win=x=>`<rect x="${x}" y="178" width="92" height="66" rx="6" fill="#bfe3f5" stroke="${main}" stroke-width="6"/><path d="M${x+46} 178v66M${x} 211h92" stroke="${main}" stroke-width="3"/>`;
+  const awning=Array.from({length:10},(_,i)=>`<path d="M${90+i*42} 136h42v18a21 16 0 0 1-42 0z" fill="${i%2?'#fff':main}"/>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300"><rect width="600" height="300" fill="#cdeafe"/><rect y="266" width="600" height="34" fill="#64748b"/><rect x="90" y="52" width="420" height="214" fill="${wall}"/><rect x="76" y="40" width="448" height="18" rx="4" fill="${main}"/><rect x="104" y="68" width="392" height="62" rx="10" fill="${main}" stroke="#fbbf24" stroke-width="5"/><text x="300" y="${99+size/3}" text-anchor="middle" font-family="Arial,sans-serif" font-size="${size}" font-weight="900" fill="#fff"${fit}>${esc(name)}</text>${awning}${win(116)}${win(392)}<rect x="260" y="180" width="80" height="86" rx="6" fill="${main}"/><circle cx="324" cy="225" r="5" fill="#fbbf24"/></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg).replace(/'/g,'%27');
+}
+function restaurantPhoto(r){return r.imageUrl||restaurantPoster(r)}
 function drawRestaurants(){const grid=document.getElementById('foodGrid');if(!grid)return;const q=(document.getElementById('searchInput')?.value||'').trim().toLowerCase();if(!selectedRestaurant){const rows=restaurantData.filter(r=>!q||`${r.name} ${r.place}`.toLowerCase().includes(q));grid.innerHTML=rows.map(r=>`<article class="restaurant"><div class="foodphoto"><span class="foodbadge">${esc(r.place.toUpperCase())}</span><img loading="lazy" src="${restaurantPhoto(r)}" alt="${esc(r.name)}" onerror="this.onerror=null;this.src='${restaurantPhoto({...r,imageUrl:''})}'"></div><div class="foodinfo"><div class="foodname">${esc(r.name)}</div><div class="fooddesc">${esc(r.place)}</div><div class="foodmeta"><span>Restaurant Menu</span><span>Local Partner</span></div><button class="foodbuy" onclick="window.gkOpenRestaurant('${r.id}')">VIEW FOOD MENU</button></div></article>`).join('')||'<p>No restaurant found.</p>';return}
 const r=restaurantData.find(x=>x.id===selectedRestaurant);const items=(typeof products!=='undefined'?products:[]).filter(p=>p.restaurantId===selectedRestaurant&&p.active!==false);grid.innerHTML=`<div style="grid-column:1/-1;margin-bottom:10px"><button class="btnsecondary" onclick="window.gkBackRestaurants()">← All Restaurants</button><h3 style="margin:12px 0 2px">${esc(r?.name||'Restaurant')}</h3><small>${esc(r?.place||'')}</small><p style="color:#777;font-size:12px">Available food items from this restaurant</p></div>`+(items.length?items.map(p=>`<article class="restaurant"><div class="foodphoto"><img loading="lazy" src="${esc(p.img||p.imageUrl||p.image||'')}" alt="${esc(p.name)}" onerror="this.src='${restaurantPhoto(r||PRESET[0])}'"></div><div class="foodinfo"><div class="foodname">${esc(p.name)}</div><div class="fooddesc">${esc(p.unit||'1 plate')}</div><div class="foodmeta"><b>${money(p.price||0)}</b><span>COD</span></div><button class="foodbuy" onclick="addToCart('${String(p.id).replace(/'/g,"\\'")}')">ADD TO CART</button></div></article>`).join(''):'<p style="grid-column:1/-1;padding:16px">इस Restaurant का Food Menu अभी अपलोड नहीं हुआ है। जल्द उपलब्ध होगा।</p>');}
 window.gkOpenRestaurant=id=>{selectedRestaurant=id;drawRestaurants();document.getElementById('foodGrid')?.scrollIntoView({behavior:'smooth',block:'start'})};window.gkBackRestaurants=()=>{selectedRestaurant='';drawRestaurants()};window.renderFood=drawRestaurants;
@@ -5160,5 +5174,41 @@ html,body{max-width:100%;overflow-x:clip!important}
   };
 })();
 </script>
+<style id="gk-step-icons">
+.fk-vtimeline{padding-left:34px!important}
+.fk-vtimeline:before,.fk-vtimeline-fill{left:14.5px!important;top:15px!important}
+.fk-vstep{padding:0 0 18px 12px!important;min-height:52px}
+.fk-vstep .fk-vdot{left:-33px!important;top:0!important;width:30px!important;height:30px!important;display:grid;place-items:center;background:#fff!important;color:#94a3b8;border:2px solid #cbd5e1!important;box-shadow:none!important;box-sizing:border-box;z-index:2}
+.fk-vdot svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fk-vstep.done .fk-vdot{background:#16a34a!important;border-color:#16a34a!important;color:#fff}
+.fk-vstep.current .fk-vdot{background:#1769c2!important;border-color:#1769c2!important;color:#fff;box-shadow:0 0 0 5px rgba(23,105,194,.18)!important}
+.fk-vtimeline[data-stage-index="5"]:before,.fk-vtimeline[data-stage-index="5"] .fk-vtimeline-fill{bottom:auto!important;height:calc(var(--gk-delivered-dot,15px) - 15px)!important}
+</style>
+<style id="gk-myorders-title">
+#view-orders .gk-myorders-head{justify-content:flex-start!important;align-items:center;gap:10px!important}
+#view-orders .gk-myorders-head h2{font-size:24px!important;font-weight:800!important;margin:0;color:#0f172a}
+#view-orders .gk-orders-back{border:0;background:none;padding:4px 6px;font-size:28px;font-weight:800;line-height:1;color:#0f172a}
+</style>
+<style id="gk-congrats">
+#celebration{background:rgba(15,23,42,.45)!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;align-items:flex-end!important;padding:0!important}
+#celebration .fireworks-canvas{display:none!important}
+#celebration .celebration-card{width:100%!important;max-width:520px!important;margin:0!important;padding:64px 22px calc(24px + env(safe-area-inset-bottom))!important;background:#fff!important;border:0!important;border-radius:28px 28px 0 0!important;box-shadow:0 -12px 40px rgba(0,0,0,.25)!important;position:relative;overflow:visible!important;text-align:center;animation:gkUp .5s cubic-bezier(.2,.9,.3,1.2) both!important}
+#celebration .celebration-card *{text-shadow:none!important}
+#celebrationIcon{position:absolute!important;top:-44px;left:50%;margin:0 0 0 -44px!important;width:88px!important;height:88px!important;border-radius:50%!important;border:6px solid #fff!important;background:#16a34a!important;font-size:0!important;box-shadow:0 8px 22px rgba(22,163,74,.4)!important;animation:gkPop .5s .25s cubic-bezier(.2,.9,.3,1.6) both!important}
+#celebrationIcon::before{display:none!important}
+#celebrationIcon::after{content:""!important;position:absolute!important;inset:auto!important;left:26px!important;top:15px!important;width:18px!important;height:36px!important;border:solid #fff!important;border-width:0 7px 7px 0!important;background:none!important;border-radius:0!important;transform:rotate(45deg)!important;animation:none!important}
+#celebrationKicker{color:#1769c2!important}
+#celebrationTitle{font-size:32px!important;color:#0f172a!important;background:none!important;-webkit-text-fill-color:#0f172a;margin:6px 0 8px!important;animation:gkRise .7s .35s both}
+#celebrationMessage{color:#475569!important;font-size:14px!important}
+#celebrationRef{color:#166534!important;background:#f0fdf4!important;border:1px dashed #16a34a!important}
+#celebrationPrimary{background:#193b66!important;color:#fff!important;border:0!important}
+#celebrationSecondary{background:#fff!important;color:#193b66!important;border:1.5px solid #cbd5e1!important}
+#celebration .confetti{position:absolute;top:-20px!important;width:9px!important;height:16px!important;border-radius:2px;animation:gkFall 2.4s linear infinite!important;z-index:3;pointer-events:none}
+@keyframes gkUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes gkPop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes gkRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes gkFall{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+<script id="gk-congrats-js">window.startPatakhaFireworks=function(){};</script>
 </body>
 </html>
