@@ -3679,24 +3679,24 @@ function renderCustomerOrdersFromCache(){
     box.innerHTML=controls+`<div class="card" style="text-align:center;padding:28px"><h3>No matching orders</h3><p style="font-size:12px;color:#788">Place your first COD order from our catalog.</p><button class="btnprimary" style="max-width:200px;margin:8px auto 0" onclick="switchView('categories')">Shop Now</button></div>`;
     return;
   }
-  box.innerHTML=controls+rows.map(o=>{
-    const firstItem=(o.items&&o.items[0])||{};
-    const prod=products.find(p=>p.id===(firstItem.productId||firstItem.id));
-    const thumb=getOrderCatalogImage(firstItem,prod);
+  box.innerHTML=controls+'<div class="gk-fk-list">'+rows.map(o=>{
     const st=canonicalOrderStatus(o.status||'Pending');
-    const stCls=(st==='Delivered'?'delivered':st==='Cancelled'?'cancelled':'')+gkOrderStatusAgeClass(o,st);
-    const itemCount=(o.items||[]).reduce((a,b)=>a+Number(b.qty||1),0);
-    const paymentLabel=o.paymentMethod==='Mega Coin'?'Mega Coin':'COD';
-    return `<button type="button" class="fk-order-card" onclick="openOrderDetails('${o.id}')">
-      <img class="fk-order-thumb" src="${thumb}" alt="${safeText(firstItem.name||'Order')}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'">
-      <div class="fk-order-body">
-        ${(()=>{const d=getOrderDelayInfo(o);const label=st==='Out for delivery'?(o.deliveryOutcome==='Cancelled'?'DELIVERY CANCELLED':o.deliveryOutcome==='Delivery Failed'?'OUT FOR DELIVERY · FAILED':'OUT FOR DELIVERY'):st;return `<div class="fk-order-status ${st==='Out for delivery'?'out-for-delivery':stCls}">${safeText(label)} · ${money(o.subtotal||0)}</div>
-             <div class="fk-order-sub"><b>${(o.items||[]).map(i=>`${safeText(i.name)} × ${i.qty}`).join(', ')}</b></div>
-             ${(()=>{const dt=st==='Delivered'?gkTrackingDate(o.deliveredAt||o.statusHistory?.Delivered):st==='Cancelled'?gkTrackingDate(o.cancelledAt||o.cancelledAtIso||o.statusHistory?.Cancelled):gkTrackingDate(o.createdAt||o.createdAtIso);const label=st==='Delivered'?'Delivered Date':st==='Cancelled'?'Cancelled Date':'Order Date';return `<div class="fk-order-meta-foot"><span>${label}: ${dt?dt.toLocaleString([],{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'—'}</span></div>`})()}`;})()}
-      </div>
-      <span class="fk-order-open-arrow" aria-hidden="true">›</span>
-    </button>`;
-  }).join('');
+    const done=st==='Delivered'||st==='Cancelled';
+    const dt=st==='Delivered'?gkTrackingDate(o.deliveredAt||o.statusHistory?.Delivered):st==='Cancelled'?gkTrackingDate(o.cancelledAt||o.cancelledAtIso||o.statusHistory?.Cancelled):null;
+    let title=st==='Out for delivery'?(o.deliveryOutcome==='Cancelled'?'Delivery cancelled':o.deliveryOutcome==='Delivery Failed'?'Delivery failed':'Out for delivery'):st;
+    if(done&&dt) title+=' on '+dt.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'});
+    const cls=st==='Cancelled'?'cancelled':(st==='Delivered'||st==='Out for delivery')?'delivered':'';
+    const old=done?gkOrderStatusAgeClass(o,st):'';
+    return (o.items&&o.items.length?o.items:[{}]).map(it=>{
+      const prod=products.find(p=>p.id===(it.productId||it.id));
+      const qty=Number(it.qty||1);
+      return `<button type="button" class="gk-fk-row" onclick="openOrderDetails('${o.id}')">
+        <span class="gk-fk-pic">${qty>1?`<em>x${qty}</em>`:''}<img src="${getOrderCatalogImage(it,prod)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"></span>
+        <span class="gk-fk-text"><span class="fk-order-status ${cls}${old}">${safeText(title)}</span><span class="gk-fk-name">${safeText(it.name||'Product')}</span></span>
+        <span class="gk-fk-arrow" aria-hidden="true">›</span>
+      </button>`;
+    }).join('');
+  }).join('')+'</div>';
 }
 function gkCoinsForItem(item){
   const price=Number(item?.price||0);
@@ -5071,5 +5071,94 @@ body:has(#view-profile.active) :is(.fk-coin-banner,.ck-coin-box,.sheethead,.mega
 html:has(#view-profile.active){background:#fff!important}
 body:has(#view-profile.active){min-height:100dvh}
 </style>
+<style id="gk-orders-fix">
+html:has(#view-orders.active),body:has(#view-orders.active){background:#fff!important}
+body:has(#view-orders.active){min-height:100dvh}
+/* ऑर्डर डिटेल: छोटा, Flipkart जैसा कार्ड */
+.gk-order-product-clean{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eef0f2;text-align:left}
+.gk-order-product-clean img{width:72px!important;height:72px!important;flex:0 0 72px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid #e5e7eb}
+.gk-order-product-clean>div{flex:1;min-width:0}
+.gk-order-product-clean b{display:block;font-size:13px;line-height:1.35}
+.gk-order-product-clean p{margin:3px 0;font-size:11px;color:#64748b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gk-order-product-clean small{font-size:11px;color:#475569}
+.gk-order-detail-date,.gk-order-detail-total{display:flex;justify-content:space-between;gap:10px;padding:10px 0;font-size:13px}
+
+/* Flipkart जैसी ऑर्डर लिस्ट */
+.gk-fk-list{margin:8px -14px 0;border-top:1px solid #e5e7eb}
+.gk-fk-row{display:flex;align-items:center;gap:16px;width:100%;padding:16px;background:#fff;border:0;border-bottom:1px solid #e5e7eb;text-align:left;color:#111827}
+.gk-fk-pic{position:relative;flex:0 0 72px;height:72px;border-radius:12px;background:#f5f5f5;padding:4px}
+.gk-fk-pic img{width:100%;height:100%;object-fit:contain}
+.gk-fk-pic em{position:absolute;left:0;top:0;background:#424242;color:#fff;font-size:11px;font-style:normal;padding:2px 7px;border-radius:12px 0 8px 0}
+.gk-fk-text{flex:1;min-width:0;display:grid;gap:4px}
+.gk-fk-name{font-size:13px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gk-fk-arrow{font-size:24px}
+.gk-fk-list .fk-order-status.gk-status-old{color:#111827!important}
+#view-orders .subline{display:none}
+</style>
+<style id="gk-overflow-fix">
+/* दाईं तरफ़ की पीली पट्टी: पेज अब साइड में नहीं खिसकेगा */
+html{background:#fff!important}
+html,body{max-width:100%;overflow-x:clip!important}
+.gk-chat-product{display:flex;gap:10px;align-items:center}
+.gk-chat-product img{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#fff}
+.gk-chat-opts{display:grid;gap:6px;margin-top:8px}
+.gk-chat-opts button{border:1px solid #cbd5e1;background:#fff;color:#174b7d;border-radius:9px;padding:8px;font-size:12px;font-weight:800;text-align:left}
+</style>
+<script id="gk-support-bot">
+(function(){
+  const ISSUES=['Wrong or damaged product','Missing item or quantity','Product quality or description','Delivery related issue'];
+  const REPLIES=['Maaf kijiye. Product mein kya kharabi hai ya kya galat mila, likh kar bhejein.','Kaunsa item ya kitni quantity kam mili, likh kar bhejein.','Quality mein kya dikkat hai, likh kar bhejein.','Delivery mein kya problem hui, likh kar bhejein.'];
+  let ctx=null,busy=false;
+  const openBase=window.openSupportChat,submitBase=window.handleChatSubmit;
+
+  // प्रोफ़ाइल से: सामान्य चैट
+  window.openSupportChat=function(){ctx=null;openBase();};
+
+  // ऑर्डर के प्रोडक्ट से: वही चैट, प्रोडक्ट पहले से चुना हुआ
+  window.openGkProductHelp=function(orderId,productId,productName){
+    openBase();
+    ctx={orderId,productId,productName,issue:null};
+    const p=products.find(x=>String(x.id)===String(productId));
+    const img=p?getOrderCatalogImage({productId},p):PLACEHOLDER_SVG;
+    pushChatMsg('bot',`<div class="gk-chat-product"><img src="${img}" alt=""><div><b>${safeText(productName)}</b><br><small>Order #${safeText(String(orderId).slice(0,8).toUpperCase())}</small></div></div>Is product mein kya problem hai?<div class="gk-chat-opts">${ISSUES.map((t,i)=>`<button type="button" onclick="gkChatIssue(${i})">${t}</button>`).join('')}<button type="button" onclick="gkChatExchange()">Clothing exchange</button></div>`);
+  };
+  window.gkChatIssue=function(i){
+    if(!ctx)return;
+    ctx.issue=ISSUES[i];
+    pushChatMsg('user',safeText(ISSUES[i]));
+    pushChatMsg('bot',REPLIES[i]);
+  };
+  window.gkChatExchange=function(){
+    if(ctx)openGkClothingExchange(ctx.orderId,ctx.productId,ctx.productName);
+  };
+
+  // समस्या लिखने पर टिकट अपने-आप बनेगा
+  window.handleChatSubmit=async function(){
+    const input=document.getElementById('chatInputBox');
+    const text=(input?.value||'').trim();
+    if(!ctx||!text||/^(track|tkt-|trk-)/i.test(text))return submitBase();
+    if(busy)return;
+    input.value='';
+    pushChatMsg('user',safeText(text));
+    if(!ctx.issue){pushChatMsg('bot','Pehle upar se problem ka type chunein.');return;}
+    if(!currentUser||!db){pushChatMsg('bot','Ticket banane ke liye pehle sign in karein.');return;}
+    busy=true;
+    const c=ctx,ticketId=makeTicketId();
+    try{
+      await db.collection('gumaniHubExecutiveTickets').doc(ticketId).set({
+        ticketId,customerUid:currentUser.uid,customerName:currentUser.displayName||'Customer',
+        customerPhone:userProfile?.phone||'',ref:c.orderId,orderId:c.orderId,productId:c.productId,productName:c.productName,
+        type:'Product Support - '+c.issue,note:text.slice(0,600),solution:'',status:'Pending',autoRaised:true,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      pushChatMsg('bot',`✅ Aapka ticket ban gaya: <b>${ticketId}</b><br>Support team ise check karegi.`);
+      ctx=null;
+    }catch(e){
+      console.error(e);
+      pushChatMsg('bot',e.code==='permission-denied'?'Ticket Firebase Rules ki wajah se block hua.':'Ticket nahi ban paya. Dobara bhejein.');
+    }finally{busy=false;}
+  };
+})();
+</script>
 </body>
 </html>
