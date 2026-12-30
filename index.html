@@ -1627,15 +1627,15 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
   <div class="founder-wrap">
     <div class="founder-kicker">Meet the people behind</div>
     <h1>Gumani Kart</h1>
-    <p class="founder-sub">Company Co-Founders</p>
+    <p class="founder-sub">Owner and Co-Founder</p>
     <div class="founder-grid">
       <div class="founder-card">
-        <img src="https://raw.githubusercontent.com/gumanihubofficial-dev/Gumani-karr/main/IMG-20261226-WA0040.jpg" alt="Gumani Kart Co-Founder" fetchpriority="high">
-        <div class="founder-role">Co-Founder</div><div class="founder-company">GUMANI KART</div>
+        <img src="https://raw.githubusercontent.com/gumanihubofficial-dev/Gumani-karr/main/IMG-20261226-WA0040.jpg" alt="Tarique Hasan" fetchpriority="high">
+        <div class="founder-name">Tarique Hasan</div><div class="founder-role">Co-Founder</div><div class="founder-company">GUMANI KART</div>
       </div>
       <div class="founder-card">
-        <img src="https://raw.githubusercontent.com/gumanihubofficial-dev/Gumani-karr/main/file_00000000a1d0820b9d1a81716c3b23e1.png" alt="Gumani Kart Co-Founder" fetchpriority="high">
-        <div class="founder-role">Co-Founder</div><div class="founder-company">GUMANI KART</div>
+        <img src="https://raw.githubusercontent.com/gumanihubofficial-dev/Gumani-karr/main/file_00000000a1d0820b9d1a81716c3b23e1.png" alt="MD Ehtesab" fetchpriority="high">
+        <div class="founder-name">MD Ehtesab</div><div class="founder-role">Owner &amp; Developer</div><div class="founder-company">GUMANI KART</div>
       </div>
     </div>
     <div class="founder-line"></div>
@@ -1703,13 +1703,14 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
   <header class="header">
     <div class="headrow">
       <div class="brand" onclick="switchView('home')" style="cursor:pointer">
-        <div class="brandmark">G</div>
+        <div class="brandmark"><svg viewBox="0 0 48 48" aria-label="Gumani Kart logo"><rect width="48" height="48" rx="13" fill="#102a4c"/><path d="M31 17a11 11 0 1 0 3 9H24" fill="none" stroke="#ffd84d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 11c1-6 7-7 11-6 0 5-4 9-11 6z" fill="#4ade80"/></svg></div>
         <div>
           <div class="brandname">Gumani kart</div>
           <div class="brandtag">GROCERY · FOOD · DAILY NEEDS · OPEN 6:00 AM–9:00 PM</div>
         </div>
       </div>
       <div class="headactions">
+        <button type="button" id="gkLang" data-noi18n onclick="gkToggleLang()">हिंदी</button>
         <button class="login" id="loginBtn" onclick="openAuthOptions()"><span class="googlemark">G</span><span>Sign in</span></button>
       </div>
     </div>
@@ -1743,9 +1744,10 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
       <div class="hero">
         <div class="hero-content">
           <div class="hero-kicker">YOUR NEIGHBOURHOOD STORE</div>
-          <h1>Everything you need. Delivered locally.</h1>
+          <h1>Everything for your home, delivered to your door</h1>
           <p>Groceries, fresh fruits, restaurant meals and local services — all in one place.</p>
-          <button class="hero-cta" onclick="switchView('categories')">Browse Categories →</button>
+          <button class="hero-cta" onclick="switchView('categories')">Shop Now</button>
+          <div class="gk-trust"><span><b>25–30 min</b>delivery estimate</span><span><b>Cash</b>on delivery</span><span><b>6 AM–9 PM</b>open daily</span></div>
         </div>
       </div>
 
@@ -3103,7 +3105,7 @@ function removeCartCoupon(){
 function renderCartView(){
   const box=document.getElementById('cartContainer');
   if(!cart.length){
-    box.innerHTML=`<div class="card" style="text-align:center;padding:34px 18px"><div style="font-size:44px">🛒</div><h3>Your cart is empty</h3><p style="font-size:12px;color:#788">Browse our grocery &amp; restaurant catalog and add items.</p><button class="btnprimary" style="max-width:220px;margin:10px auto 0" onclick="switchView('categories')">Browse Categories</button></div>`;
+    box.innerHTML=`<div class="card" style="text-align:center;padding:34px 18px"><div style="font-size:44px">🛒</div><h3>Your cart is empty</h3><p style="font-size:12px;color:#788">Browse our grocery &amp; restaurant catalog and add items.</p><button class="btnprimary" style="max-width:220px;margin:10px auto 0" onclick="switchView('categories')">Shop Now</button></div>`;
     return;
   }
   const totalMrp=cart.reduce((a,b)=>a+Math.max(Number(b.mrp||b.price),Number(b.price))*b.qty,0);
@@ -3697,7 +3699,7 @@ function renderCustomerOrdersFromCache(){
   const controls=`
     <div class="fk-order-search-wrap">
       <input class="fk-order-search" value="${safeText(orderSearchQuery)}" oninput="setOrderSearch(this.value)" placeholder="Search your orders...">
-      <button type="button" class="fk-order-filter-btn" onclick="setOrderSearch('');setOrderFilter('All')">Reset</button>
+      <button type="button" class="fk-order-filter-btn" onclick="document.getElementById('view-orders').classList.toggle('gk-nochips')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h10M17 7h4M3 17h4M11 17h10M15 4v6M9 14v6"/></svg>Filters</button>
     </div>
     <div class="fk-order-chips">
       ${chips.map(c=>`<button type="button" class="fk-order-chip ${orderFilterState===c?'active':''}" onclick="setOrderFilter('${c}')">${c}</button>`).join('')}
@@ -3725,7 +3727,6 @@ function renderCustomerOrdersFromCache(){
       return `<button type="button" class="gk-fk-row" onclick="openOrderDetails('${o.id}')">
         <span class="gk-fk-pic">${qty>1?`<em>x${qty}</em>`:''}<img src="${getOrderCatalogImage(it,prod)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"></span>
         <span class="gk-fk-text"><span class="fk-order-status ${cls}${old}">${safeText(title)}</span><span class="gk-fk-name">${safeText(it.name||'Product')}</span></span>
-        <span class="gk-fk-arrow" aria-hidden="true">›</span>
       </button>`;
     }).join('');
   }).join('')+'</div>';
@@ -3868,7 +3869,7 @@ function gkStepIcon(i){
     'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
     'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM8.5 12l2.5 2.5 4.5-5',
     'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
-    'M9 3a2 2 0 1 0 .1 0M9 9v7l-3 5M9 16l3 5M9 11l4 2h2M15 10h6v6h-6z',
+    'M2 6h12v10H2zM14 9h4l4 4v3h-8M6 16a2 2 0 1 0 .1 0M18 16a2 2 0 1 0 .1 0',
     'M3 11l9-8 9 8v10H3zM8 14l3 3 5-6'][i]||'';
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 }
@@ -3891,10 +3892,11 @@ function renderVerticalTimeline(status, orderObj={}){
     const cancellationLabel=customerCancelled?'Cancelled as per your request':'Cancelled by Turbo Shoot';
     const reason=String(orderObj.cancelReason||'').trim();
     const description=String(orderObj.cancelDescription||'').trim();
-    return `<div class="gk-cx">
+    const xIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8zM8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>';
+    return gkTrackBox(xIcon,'Cancelled',`<div class="gk-cx">
       ${rows}
       <div class="gk-cx-step is-x"><span class="gk-cx-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8zM8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></span><div><b>Cancelled</b><small>${safeText(cancellationLabel)}</small><small>${formatDateTime(cancelledAt)||'Time unavailable'}</small></div></div>
-    </div>
+    </div>`,true)+`
     ${(reason && reason.toLowerCase()!=='cancelled by customer')||description?`<div class="gk-cancel-reason"><b>Cancellation Reason</b>${reason && reason.toLowerCase()!=='cancelled by customer'?`<p>${safeText(reason)}</p>`:''}${description?`<small>${safeText(description)}</small>`:''}</div>`:''}`;
   }
   const idx=Math.max(0,ORDER_STEPS.indexOf(status));
@@ -3955,7 +3957,7 @@ function renderVerticalTimeline(status, orderObj={}){
     if(!document.querySelector('.fk-vtimeline')){clearInterval(window.gkTimelineRefresh);window.gkTimelineRefresh=null;return;}
     gkUpdateVerticalTimeline();
   },1000);
-  return `${scene}${partner}${timeline}`;
+  return `${scene}${partner}${gkTrackBox(gkStepIcon(idx),status==='Out for delivery'?'Dispatched':status,timeline)}`;
 }
 
 
@@ -4054,7 +4056,6 @@ async function openOrderDetails(orderId){
    const dateText=date?date.toLocaleString([],{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'—';
    openSheet('My Orders','',`
      <div class="gk-order-detail-clean">
-       <button type="button" class="gk-more" aria-expanded="false" onclick="gkMore(this)">More ▲</button>
        <div class="gk-order-detail-date"><span>${dateLabel}</span><b>${dateText}</b></div>
        <div class="gk-order-detail-date"><span>Tracking ID</span><b>${safeText(o.trackingId||String(o.id).slice(0,8).toUpperCase())}</b></div>
        ${renderVerticalTimeline(status,o)}
@@ -4070,7 +4071,7 @@ async function openOrderDetails(orderId){
        ${orderReturns.length?`<div class="gk-order-return-list">${orderReturns.map(r=>`<p><b>${safeText(r.productName||'Return / Exchange')}</b> · ${safeText(r.status||'Requested')}<br><small>RT ID: ${safeText(r.returnId||r.trackingId||r.id)}</small></p>`).join('')}</div>`:''}
      </div>`);
    document.getElementById('overlay').classList.remove('order-more');
-   document.getElementById('overlay').classList.add('order-half');
+   document.getElementById('overlay').classList.add('order-fullscreen');
    setTimeout(gkUpdateVerticalTimeline,50);
  }catch(e){console.error(e);toast('Could not open order details');}
 }
@@ -5260,7 +5261,7 @@ html,body{max-width:100%;overflow-x:clip!important}
     const full=String(t).startsWith('Checkout');
     if(full) ov.classList.remove('order-fullscreen','product-detail-fullscreen','auth-fullscreen');
     ov.classList.toggle('checkout-full',full);
-    ov.classList.remove('order-half');
+    ov.classList.remove('order-half','order-fullscreen');
     open(t,d,b);
     if(full) ov.querySelector('.sheet').scrollTop=0;
   };
@@ -5372,10 +5373,15 @@ async function gkShare(id){
 #overlay.order-half.order-more .sheet{height:100dvh!important;max-height:100dvh!important;border-radius:0!important}
 </style>
 <script>
+function gkTrackBox(icon,label,html,cancelled){
+  return `<div class="gk-track${cancelled?' is-x':''}"><button type="button" class="gk-track-btn" aria-expanded="false" onclick="gkMore(this)"><span class="gk-track-ico">${icon}</span><b>${label}</b><em>More ▼</em></button><div class="gk-track-body" hidden>${html}</div></div>`;
+}
 function gkMore(btn){
-  const full=document.getElementById('overlay').classList.toggle('order-more');
-  btn.textContent=full?'Less ▼':'More ▲';
-  btn.setAttribute('aria-expanded',full);
+  const body=btn.nextElementSibling, open=body.hidden;
+  body.hidden=!open;
+  btn.querySelector('em').textContent=open?'Less ▲':'More ▼';
+  btn.setAttribute('aria-expanded',open);
+  if(open) gkUpdateVerticalTimeline();
 }
 </script>
 <style>
@@ -5454,6 +5460,165 @@ function gkMore(btn){
 .gk-seller span,.gk-seller small{display:block;font-size:12px;color:#64748b}
 .gk-seller b{display:block;font-size:15px;color:#0f172a}
 .gk-seller i{font-style:normal;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1769c2;color:#fff;font-size:11px}
+</style>
+<style id="gk-orders-fullscreen">
+#view-orders.active{position:fixed;inset:0;z-index:110;overflow-y:auto;overscroll-behavior:contain;margin:0!important;padding:0 0 env(safe-area-inset-bottom)!important;border-radius:0!important;background:#fff!important}
+#view-orders .gk-myorders-head{position:sticky;top:0;z-index:2;background:#fff;margin:0!important;padding:calc(12px + env(safe-area-inset-top)) 14px 12px!important}
+#view-orders #ordersContainer{padding:0!important;margin:0}
+#view-orders .fk-order-search-wrap{padding:0 16px;margin-bottom:12px}
+#view-orders .fk-order-search{height:46px;font-size:15px;min-width:0}
+#view-orders .fk-order-filter-btn{height:46px;border:0;display:flex;align-items:center;gap:7px;padding:0 6px;font-size:14px}
+#view-orders .fk-order-chips{flex-wrap:nowrap;overflow-x:auto;padding:0 16px 12px}
+#view-orders.gk-nochips .fk-order-chips{display:none}
+#view-orders .gk-fk-list{border-top:1px solid #e5e7eb}
+#view-orders .gk-fk-row{box-sizing:border-box;width:100%!important;margin:0!important;padding-left:16px!important;padding-right:16px!important;border-radius:0!important}
+</style>
+<style id="gk-track-glow">
+.gk-track{margin:12px 0;border:1px solid #e2e8f0;border-radius:16px;background:#fff}
+.gk-track-btn{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:14px;font:inherit;color:#0f172a;text-align:left}
+.gk-track-btn em{margin-left:auto;font-style:normal;font-weight:800;color:#1769c2}
+.gk-track-ico{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#1769c2);--glow:23,105,194}
+.gk-track-ico svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gk-track.is-x .gk-track-ico{background:#dc2626;--glow:220,38,38}
+.gk-track-body{padding:4px 14px 14px}
+.gk-track-ico,.fk-vstep.current .fk-vdot,.gk-cx-step.is-x .gk-cx-icon{animation:gkGlow 2s ease-in-out infinite!important}
+.fk-vstep.current .fk-vdot{--glow:23,105,194}
+.gk-cx-step.is-x .gk-cx-icon{--glow:220,38,38}
+@keyframes gkGlow{0%,100%{box-shadow:0 0 0 3px rgba(var(--glow),.18),0 0 6px rgba(var(--glow),.25)}50%{box-shadow:0 0 0 7px rgba(var(--glow),.12),0 0 22px 6px rgba(var(--glow),.55)}}
+@media(prefers-reduced-motion:reduce){.gk-track-ico,.fk-vstep.current .fk-vdot,.gk-cx-step.is-x .gk-cx-icon{animation:none!important}}
+</style>
+<style id="gk-home-pro">
+body .header{background:linear-gradient(180deg,#ffd84d,#ffe58a)!important;border-radius:0 0 26px 26px!important}
+body .header .brandname{font-family:Manrope,sans-serif;font-weight:800;color:#102a4c!important;letter-spacing:-.4px}
+body .header .brandmark{background:#102a4c!important;color:#ffd84d!important;border-radius:13px!important}
+#view-home .hero{display:block!important;min-height:0;margin:8px 0 22px;border-radius:24px!important;background:radial-gradient(circle at 100% 0,#2b64a8 0,#102a4c 62%)!important;box-shadow:0 14px 30px rgba(16,42,76,.25)!important}
+#view-home .hero::before,#view-home .hero::after{display:none!important}
+#view-home .hero-content{position:relative;width:auto!important;max-width:none!important;padding:24px 20px 20px!important}
+#view-home .hero-kicker{color:#ffd84d!important;font-size:12px!important;letter-spacing:0!important}
+#view-home .hero h1{color:#fff!important;font:800 clamp(27px,7.5vw,42px)/1.15 Manrope,sans-serif!important;letter-spacing:-.8px;max-width:560px;margin:8px 0 10px!important}
+#view-home .hero p{color:#cfdcf0!important;font-size:14px!important;line-height:1.5;max-width:480px;margin:0 0 16px!important}
+#view-home .hero-cta{background:#ffd84d!important;color:#102a4c!important;border:0!important;border-radius:14px!important;padding:13px 30px!important;font-size:15px!important;font-weight:800!important}
+#view-home .gk-trust{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;padding-top:15px;border-top:1px solid #ffffff2e;color:#b9cae3;font-size:11px}
+#view-home .gk-trust b{display:block;color:#fff;font-size:14px}
+#view-home .section{margin-top:28px}
+#view-home .sectionhead h2,#view-home .sl-head h2{font:800 20px/1.25 Manrope,sans-serif!important;color:#102a4c!important;letter-spacing:-.4px}
+#view-home .seeall{background:#eef4fd!important;color:#1558a8!important;border:0!important;border-radius:20px!important;padding:8px 14px!important;font-weight:800!important;white-space:nowrap}
+#view-home .category,#view-home .product{background:#fff!important;border:1px solid #e6ebf2!important;border-radius:18px!important;box-shadow:0 5px 16px rgba(16,42,76,.07)!important;transition:transform .15s}
+#view-home .category:active,#view-home .product:active{transform:scale(.97)}
+#view-home .loadmore-btn{width:100%;background:#102a4c!important;border-radius:14px!important;padding:15px!important;font-size:14px!important}
+</style>
+<style id="gk-icons">
+.brandmark{background:none!important;padding:0!important;box-shadow:0 5px 12px rgba(16,42,76,.3)!important;border-radius:13px!important}
+.brandmark svg{display:block;width:100%;height:100%}
+.gk-fruits{display:block;width:100%;max-width:340px;margin:18px auto 0}
+.gk-ico{width:34px;height:34px;padding:6px;box-sizing:border-box;border-radius:11px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.category{position:relative}.category>.gk-ico{position:absolute;top:6px;left:6px;width:30px;height:30px}
+.sectionhead h2 .gk-ico{vertical-align:middle;margin-right:8px}
+</style>
+<script>
+(function(){
+  const I=[
+    [/cloth|fashion|brand|shirt/i,'M8 4L3 7l2 5 3-1v9h8v-9l3 1 2-5-5-3a4 4 0 0 1-8 0z','#7c3aed','#f3e8ff'],
+    [/vegetable/i,'M5 20c0-9 5-13 10-10l-1 1c3 3-3 8-9 9zM15 10l5-5M15 10V4M15 10h6','#15803d','#dcfce7'],
+    [/fruit/i,'M12 8c-4-3-8 0-7 5s4 9 7 7c3 2 6-2 7-7s-3-8-7-5zM12 8c0-3 1-4 3-5','#dc2626','#fee2e2'],
+    [/atta|flour|rice|dal|grocery/i,'M8 3h8l-2 4c4 2 6 6 6 9 0 4-3 5-8 5s-8-1-8-5c0-3 2-7 6-9zM10 7h4','#a16207','#fef3c7'],
+    [/oil|ghee/i,'M9 3h6v4l2 3v11H7V10l2-3zM7 14h10','#ca8a04','#fef9c3'],
+    [/dairy|egg|milk/i,'M8 3h8v3l2 4v11H6V10l2-4zM6 13h12','#0369a1','#e0f2fe'],
+    [/medic|health/i,'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z','#e11d48','#ffe4e6'],
+    [/restaurant|food|meal/i,'M6 3v7a2 2 0 0 0 4 0V3M8 3v18M17 21V3c-3 2-4 6-3 10h3','#ea580c','#ffedd5'],
+    [/worker|service|helper/i,'M14 6a5 5 0 0 0 6 6l-9 9-4-4 9-9','#334155','#e2e8f0'],
+    [/./,'M4 8h16l-2 12H6zM9 8a3 4 0 0 1 6 0','#1769c2','#dbeafe']];
+  const icon=t=>{const x=I.find(i=>i[0].test(t));return '<svg class="gk-ico" viewBox="0 0 24 24" aria-hidden="true" style="color:#fff;background:linear-gradient(145deg,'+x[2]+'99,'+x[2]+');box-shadow:0 4px 10px '+x[2]+'55"><path d="'+x[1]+'"/></svg>';};
+  function paint(){
+    document.querySelectorAll('.category').forEach(c=>{if(!c.querySelector(':scope>.gk-ico'))c.insertAdjacentHTML('afterbegin',icon((c.querySelector('b')||c).textContent));});
+    document.querySelectorAll('#view-home h2,#view-categories h2').forEach(h=>{if(!h.querySelector('.gk-ico'))h.insertAdjacentHTML('afterbegin',icon(h.textContent));});
+  }
+  paint();
+  ['view-home','view-categories'].forEach(id=>{const v=document.getElementById(id);if(v)new MutationObserver(paint).observe(v,{childList:true,subtree:true});});
+})();
+</script>
+<style id="gk-v3">
+body .header{background:radial-gradient(circle at 88% 70%,#ffd84d38 0 60px,transparent 61px),radial-gradient(circle at 100% 75%,#ffffff14 0 110px,transparent 111px),linear-gradient(140deg,#0b1f3d,#163e72 60%,#1d5a9c)!important;border-bottom:4px solid #ffd84d!important;border-radius:0 0 30px 30px!important;position:relative;box-shadow:0 12px 28px #102a4c40}
+body .header::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(90deg,#ffd84d 0 22px,#fff 22px 44px);pointer-events:none}
+body .header .brandname,body .header .eta,body .header .eta small,body .header .locline{color:#fff!important}
+body .header .brandtag,body .header .eta-label{color:#ffd84d!important}
+#gkLang{border:1.5px solid #ffd84d;background:#ffffff14;color:#fff;border-radius:20px;padding:8px 13px;font:800 12px "DM Sans",sans-serif;margin-right:8px}
+.headactions{display:flex;align-items:center}
+#view-home .hero{background:radial-gradient(circle at 92% 12%,#ffd84d55 0 46px,transparent 47px),radial-gradient(circle at 92% 12%,#ffd84d22 0 90px,transparent 91px),linear-gradient(135deg,#4c1d95,#1d4ed8 55%,#0f766e)!important;border:2px solid #ffd84d!important}
+#founderIntro{background:linear-gradient(160deg,#081a35,#163e72)!important}
+#founderIntro h1,#founderIntro .founder-kicker,#founderIntro .founder-sub{color:#fff!important}
+#founderIntro .founder-card{background:#fff!important;border:2px solid #ffd84d!important;border-radius:22px!important;box-shadow:0 16px 34px #0007}
+#founderIntro .founder-card img{object-fit:contain!important;background:#f1f5f9;border-radius:15px}
+.founder-name{font:800 15px Manrope,sans-serif;color:#102a4c;margin-top:8px}
+#gkLaunchPosterStage{background:#081a35!important}
+#gkLaunchPosterStage::before{content:"";position:absolute;inset:-30px;background:var(--poster) center/cover;filter:blur(22px) brightness(.7)}
+#gkLaunchPosterStage img{position:relative;padding:0!important}
+</style>
+<script>
+(function(){
+  const st=document.getElementById('gkLaunchPosterStage'), im=st&&st.querySelector('img');
+  if(!im)return;
+  const set=()=>{if(im.getAttribute('src'))st.style.setProperty('--poster','url("'+im.src+'")');};
+  set();new MutationObserver(set).observe(im,{attributes:true,attributeFilter:['src']});
+})();
+(function(){
+  const HI={'Sign in':'साइन इन','ESTIMATED DELIVERY':'अनुमानित डिलीवरी','minutes (estimate)':'मिनट (अनुमान)','Cart':'कार्ट','Home':'होम','Categories':'कैटेगरी','Profile':'प्रोफ़ाइल',
+  'YOUR NEIGHBOURHOOD STORE':'आपकी अपनी दुकान','Everything for your home, delivered to your door':'घर का सारा सामान, आपके दरवाज़े तक','Groceries, fresh fruits, restaurant meals and local services — all in one place.':'किराना, ताज़े फल, रेस्टोरेंट का खाना और लोकल सेवाएँ — सब एक जगह।','Shop Now':'अभी खरीदें','delivery estimate':'डिलीवरी (अनुमान)','Cash':'कैश','on delivery':'डिलीवरी पर','open daily':'रोज़ खुला',
+  'Still looking for these?':'क्या आप इन्हें ढूँढ रहे हैं?','Top selling deals with big discounts':'सबसे ज़्यादा बिकने वाले ऑफ़र','Shop by Category':'कैटेगरी से खरीदें','Choose a category to explore products':'सामान देखने के लिए कैटेगरी चुनें','Popular Grocery Picks':'लोकप्रिय किराना सामान','Clothing & Fashion':'कपड़े और फ़ैशन','Popular Brands':'लोकप्रिय ब्रांड','Restaurant Favourites':'रेस्टोरेंट की पसंद','Show More Products':'और सामान दिखाएँ','All Categories':'सभी कैटेगरी',
+  'Fresh Fruits':'ताज़े फल','Fresh Vegetables':'ताज़ी सब्ज़ियाँ','Atta & Flour':'आटा','Rice & Dal':'चावल और दाल','Oil & Ghee':'तेल और घी','Dairy & Eggs':'दूध और अंडे',
+  'My Orders':'मेरे ऑर्डर','Filters':'फ़िल्टर','All':'सभी','Active':'चालू','Delivered':'डिलीवर हुआ','Cancelled':'रद्द','Pending':'लंबित','Cancel Order':'ऑर्डर रद्द करें','Order Total':'कुल रकम','Order Date':'ऑर्डर की तारीख','Cancelled Date':'रद्द होने की तारीख','Delivered Date':'डिलीवरी की तारीख','Tracking ID':'ट्रैकिंग आईडी','More ▼':'और देखें ▼','Less ▲':'कम देखें ▲'};
+  let lang='en';try{lang=localStorage.getItem('gkLang')||'en';}catch(e){}
+  const skip='script,style,#sheetTitle,[data-noi18n],option,textarea';
+  function walk(){
+    const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+    while(n=w.nextNode()){
+      if(!n.parentElement||n.parentElement.closest(skip))continue;
+      const t=n.nodeValue.trim();
+      if(lang==='hi'&&HI[t]){n._en=n.nodeValue;n._hi=n.nodeValue.replace(t,HI[t]);n.nodeValue=n._hi;}
+      else if(lang==='en'&&n._en&&n.nodeValue===n._hi)n.nodeValue=n._en;
+    }
+    const q=document.getElementById('searchInput');if(q)q.placeholder=lang==='hi'?'सामान खोजें...':'Search products...';
+    document.getElementById('gkLang').textContent=lang==='hi'?'English':'हिंदी';
+    document.documentElement.lang=lang;
+  }
+  window.gkToggleLang=()=>{lang=lang==='hi'?'en':'hi';try{localStorage.setItem('gkLang',lang);}catch(e){}walk();};
+  let wait=false;
+  new MutationObserver(()=>{if(wait||lang!=='hi')return;wait=true;requestAnimationFrame(()=>{wait=false;walk();});}).observe(document.body,{childList:true,subtree:true});
+  walk();
+})();
+</script>
+<style id="gk-shine">
+button[onclick="switchView('categories')"].btnprimary,#view-home .hero-cta,#loginBtn,.auth-options button:not(.auth-tab):not(.auth-forgot):not(.auth-google),.overlay.auth-fullscreen .btnprimary{position:relative;overflow:hidden;border:0!important;background:linear-gradient(110deg,#ff8a00,#ffd21f 45%,#ff5e62)!important;color:#102a4c!important;font-weight:800!important;border-radius:16px!important;box-shadow:0 8px 22px #ff8a0066!important}
+button[onclick="switchView('categories')"].btnprimary::after,#view-home .hero-cta::after,#loginBtn::after,.auth-options button:not(.auth-tab):not(.auth-forgot)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,#ffffffc0,transparent);transform:skewX(-20deg);animation:gkShine 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes gkShine{0%,40%{left:-60%}100%{left:130%}}
+.overlay.auth-fullscreen .sheet{background:linear-gradient(180deg,#0b1f3d 0,#1d5a9c 150px,#f4f8ff 151px)!important}
+.overlay.auth-fullscreen .sheethead{border:0!important}
+.overlay.auth-fullscreen .sheethead h2,.overlay.auth-fullscreen .sheetdesc{color:#fff!important}
+.overlay.auth-fullscreen .auth-options{box-sizing:border-box;background:#fff;border:2px solid #ffd84d;border-radius:24px;padding:20px 16px;margin-top:40px!important;box-shadow:0 18px 40px #102a4c33}
+.auth-options .auth-google{position:relative;overflow:hidden;border:2px solid #4285f4!important;border-radius:16px!important;box-shadow:0 6px 18px #4285f440!important}
+.auth-options .auth-input,.auth-options input{border:1.5px solid #c7d8f0!important;border-radius:14px!important;background:#f8fbff!important}
+.auth-options input:focus{border-color:#1769c2!important;box-shadow:0 0 0 4px #1769c230!important}
+.auth-options .auth-tab.active{background:#102a4c!important;color:#ffd84d!important}
+@media(prefers-reduced-motion:reduce){button::after{animation:none!important;display:none}}
+</style>
+<style id="gk-team-google">
+.auth-options .auth-google,button[onclick="openAuthOptions()"].btnprimary{position:relative;overflow:hidden;width:100%!important;max-width:340px!important;min-height:62px!important;margin-inline:auto!important;font-size:17px!important;font-weight:800!important;color:#102a4c!important;border:3px solid transparent!important;border-radius:20px!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(100deg,#4285f4,#ea4335,#fbbc05,#34a853) border-box!important;animation:gkAura 2.2s ease-in-out infinite}
+.auth-options .auth-google{max-width:100%!important}
+button[onclick="openAuthOptions()"].btnprimary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,#4285f455,transparent);transform:skewX(-20deg);animation:gkShine 2.4s ease-in-out infinite;pointer-events:none}
+.auth-options .auth-google::after{background:linear-gradient(90deg,transparent,#4285f455,transparent)!important}
+@keyframes gkAura{0%,100%{box-shadow:0 0 6px #4285f455}50%{box-shadow:0 0 22px 4px #4285f4aa}}
+#founderIntro{background:radial-gradient(circle at 15% 12%,#ffd84d38,transparent 35%),radial-gradient(circle at 90% 85%,#22d3ee33,transparent 40%),repeating-linear-gradient(45deg,#ffffff07 0 2px,transparent 2px 18px),linear-gradient(160deg,#060d1f,#14234a 55%,#2a1454)!important}
+#founderIntro .founder-grid{align-items:stretch}
+#founderIntro .founder-card:nth-child(1){background:linear-gradient(165deg,#0e3a5f,#082238)!important;border:2px solid #67e8f9!important;box-shadow:0 0 22px #22d3ee66!important}
+#founderIntro .founder-card:nth-child(2){background:linear-gradient(165deg,#4a3305,#1c1302)!important;border:3px solid #ffd84d!important;box-shadow:0 0 30px #ffd84d88!important}
+#founderIntro .founder-card:nth-child(2)::before{content:"♛";display:block;color:#ffd84d;font-size:26px;line-height:1;margin-bottom:4px}
+#founderIntro .founder-card:nth-child(1)::before{content:"✦";display:block;color:#67e8f9;font-size:22px;line-height:30px}
+#founderIntro .founder-name{font-size:16px;background-size:220% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:gkName 2.8s linear infinite}
+#founderIntro .founder-card:nth-child(1) .founder-name{background-image:linear-gradient(90deg,#a5f3fc,#fff,#22d3ee,#a5f3fc)}
+#founderIntro .founder-card:nth-child(2) .founder-name{background-image:linear-gradient(90deg,#ffd84d,#fff,#f59e0b,#ffd84d)}
+#founderIntro .founder-role,#founderIntro .founder-company{color:#fff!important;background:transparent!important}
+@keyframes gkName{to{background-position:-220% center}}
+@media(prefers-reduced-motion:reduce){#founderIntro .founder-name,.auth-google{animation:none!important}}
 </style>
 </body>
 </html>
