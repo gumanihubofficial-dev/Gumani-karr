@@ -1376,6 +1376,7 @@ body{padding-top:env(safe-area-inset-top,0px)}
 .overlay.auth-fullscreen .sheethead{position:relative;top:auto;flex:0 0 auto;}
 .overlay.auth-fullscreen .auth-options{flex:0 0 auto;margin:12px auto 0;width:100%;}
 .overlay.auth-fullscreen .auth-google{min-height:52px;margin-top:8px;}
+.fk-order-open-arrow{margin-left:auto;align-self:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#e8f5f2;color:#168b83;font-size:25px;font-weight:800;line-height:1}.fk-order-card{gap:10px}.clothing-section{padding:16px;border-radius:22px;background:linear-gradient(135deg,#f3f7f5,#fff);border:1px solid #e5eee9}.clothing-section .productgrid{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:900px){.clothing-section .productgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.clothing-section{padding:11px}.clothing-section .productgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 </style>
 
 
@@ -1558,6 +1559,14 @@ body{padding-top:env(safe-area-inset-top,0px)}
         <div class="loadmore-wrap" id="loadMoreWrap">
           <button class="loadmore-btn" onclick="loadMoreProducts()">Show More Products</button>
         </div>
+      </section>
+
+      <section class="section clothing-section" id="clothingSection">
+        <div class="sectionhead">
+          <div><h2>Clothing &amp; Fashion</h2><div class="subline">Everyday wear, shirts, kurtas, denim and more</div></div>
+          <button class="seeall" onclick="selectHomeCategory('Clothing & Fashion')">Explore all ›</button>
+        </div>
+        <div class="productgrid" id="clothingGrid"></div>
       </section>
 
       <section class="section">
@@ -1824,6 +1833,22 @@ products.push(...householdAdditions);
 
 
 
+
+// Clothing & Fashion starter catalogue. Indicative sample prices; confirm stock, size and final price with the seller.
+const clothingStarter=[
+ {id:'cloth-001',name:'Classic Cotton Crew Neck T-Shirt',brand:'Everyday Basics',category:'Clothing & Fashion',unit:'S · M · L · XL',price:299,mrp:399,img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=88',stock:'In Stock',sellerId:'gumani-fashion',sellerName:'Gumani Fashion Store',isSample:true,description:'Soft everyday cotton crew-neck T-shirt. Check available colours and sizes before ordering.'},
+ {id:'cloth-002',name:'Men’s Casual Checked Shirt',brand:'Urban Cotton',category:'Clothing & Fashion',unit:'M · L · XL',price:549,mrp:799,img:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=800&q=88',stock:'In Stock',sellerId:'gumani-fashion',sellerName:'Gumani Fashion Store',isSample:true,description:'Smart casual checked shirt for daily wear and outings. Size availability is subject to seller confirmation.'},
+ {id:'cloth-003',name:'Women’s Everyday Kurta',brand:'Saanvi',category:'Clothing & Fashion',unit:'S · M · L · XL',price:699,mrp:999,img:'https://images.unsplash.com/photo-1585487000160-6ebcfcea2d1b?auto=format&fit=crop&w=800&q=88',stock:'In Stock',sellerId:'gumani-fashion',sellerName:'Gumani Fashion Store',isSample:true,description:'Comfortable everyday kurta with a clean, versatile look. Please confirm size and colour.'},
+ {id:'cloth-004',name:'Classic Blue Denim Jeans',brand:'Denim Street',category:'Clothing & Fashion',unit:'28 · 30 · 32 · 34',price:899,mrp:1299,img:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=88',stock:'In Stock',sellerId:'gumani-fashion',sellerName:'Gumani Fashion Store',isSample:true,description:'Everyday blue denim jeans. Fit and waist-size availability to be confirmed by the seller.'},
+ {id:'cloth-005',name:'Women’s Casual Top',brand:'Saanvi',category:'Clothing & Fashion',unit:'S · M · L · XL',price:449,mrp:599,img:'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=88',stock:'In Stock',sellerId:'gumani-fashion',sellerName:'Gumani Fashion Store',isSample:true,description:'Easy-to-style casual top for everyday outfits. Confirm selected size and colour before checkout.'},
+ {id:'cloth-006',name:'Men’s Solid Cotton Polo T-Shirt',brand:'Everyday Basics',category:'Clothing & Fashion',unit:'M · L · XL',price:399,mrp:549,img:'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=88',stock:'In Stock',sellerId:'gumani-fashion',sellerName:'Gumani Fashion Store',isSample:true,description:'Neat solid polo T-shirt for casual and semi-casual wear. Size availability is subject to confirmation.'},
+ {id:'cloth-007',name:'Lightweight Casual Jacket',brand:'North Lane',category:'Clothing & Fashion',unit:'M · L · XL',price:1099,mrp:1499,img:'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=88',stock:'In Stock',sellerId:'gumani-fashion',sellerName:'Gumani Fashion Store',isSample:true,description:'Lightweight layering jacket. Please verify exact colour, fit and size with the seller.'},
+ {id:'cloth-008',name:'Women’s Printed Summer Dress',brand:'Saanvi',category:'Clothing & Fashion',unit:'S · M · L',price:799,mrp:1199,img:'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=88',stock:'In Stock',sellerId:'gumani-fashion',sellerName:'Gumani Fashion Store',isSample:true,description:'Fresh summer dress with a relaxed silhouette. Confirm size and print availability with the seller.'},
+ {id:'cloth-009',name:'Men’s Traditional Cotton Kurta',brand:'Sanskriti',category:'Clothing & Fashion',unit:'M · L · XL · XXL',price:649,mrp:899,img:'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=800&q=88',stock:'In Stock',sellerId:'gumani-fashion',sellerName:'Gumani Fashion Store',isSample:true,description:'Traditional-inspired cotton kurta for festive and everyday occasions. Confirm size and colour.'},
+ {id:'cloth-010',name:'Women’s Everyday Denim',brand:'Denim Street',category:'Clothing & Fashion',unit:'28 · 30 · 32 · 34',price:849,mrp:1199,img:'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=88',stock:'In Stock',sellerId:'gumani-fashion',sellerName:'Gumani Fashion Store',isSample:true,description:'Versatile denim for everyday outfits. Please confirm waist size and fit before placing order.'}
+];
+products.push(...clothingStarter);
+clothingStarter.forEach(p=>{p.isClothing=true;p.availableSizes=String(p.unit||'').split(/[·,]/).map(x=>x.trim()).filter(Boolean);p.availableColors=['As shown — confirm with seller'];p.gender=/Women|women/.test(p.name)?'Women':/Men|men/.test(p.name)?'Men':'Unisex';});
 
 // Single unified product catalog (`products`) only — duplicate catalogs removed.
 
@@ -2269,7 +2294,7 @@ function productCardHTML(p){
 }
 
 function productSearchText(p){
-  const aliases={'atta & flour':'atta aata आटा flour wheat','rice & dal':'chawal चावल dal दाल','oil & ghee':'tel तेल ghee घी','fresh fruits':'fruit fruits फल','fresh vegetables':'sabzi सब्जी vegetable vegetables','dairy':'milk दूध dahi दही paneer पनीर','spices & salt':'masala मसाला namak नमक','home care & cleaning':'cleaner detergent साबुन सफाई','medicines':'medicine medical pharmacy pharmacist tablet capsule syrup paracetamol zerolsp zerol-sp zerol sp दवा दवाई'};
+  const aliases={'atta & flour':'atta aata आटा flour wheat','rice & dal':'chawal चावल dal दाल','oil & ghee':'tel तेल ghee घी','clothing & fashion':'clothes clothing fashion shirt t-shirt tshirt kurta jeans dress कपड़ा कपड़े', 'fresh fruits':'fruit fruits फल','fresh vegetables':'sabzi सब्जी vegetable vegetables','dairy':'milk दूध dahi दही paneer पनीर','spices & salt':'masala मसाला namak नमक','home care & cleaning':'cleaner detergent साबुन सफाई','medicines':'medicine medical pharmacy pharmacist tablet capsule syrup paracetamol zerolsp zerol-sp zerol sp दवा दवाई'};
   return [p.name,p.brand,p.category,p.unit,aliases[String(p.category||'').toLowerCase()]||''].join(' ').toLowerCase();
 }
 function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -2312,6 +2337,8 @@ async function openProductDetail(id){
       <div class="detail-brand">${safeText(p.brand||'Gumani kart')}</div><h3>${safeText(p.name)}</h3>
       <div class="fk-detail-price-big">${disc?`<span class="fk-detail-disc">↓${disc}%</span>`:''}${p.mrp>p.price?`<span class="fk-detail-mrp">${money(p.mrp)}</span>`:''}<span class="fk-detail-price">${money(p.price)}</span></div>
       <div class="detail-meta">${safeText(p.category)} · ${safeText(p.stock||'In Stock')}</div>
+      ${p.isClothing||p.availableSizes?.length||p.availableColors?.length?`<section class="card" style="margin:12px 0;padding:13px;border:1px solid #dbeafe;background:#f8fbff"><b>Choose your Size &amp; Colour</b><div class="row-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="field"><span>Size *</span><select id="gkClothingSize">${(p.availableSizes||[]).map(v=>`<option value="${safeText(v)}">${safeText(v)}</option>`).join('')}</select></label><label class="field"><span>Colour *</span><select id="gkClothingColor">${(p.availableColors||[]).map(v=>`<option value="${safeText(v)}">${safeText(v)}</option>`).join('')}</select></label></div><small style="color:#64748b">Available sizes: ${safeText((p.availableSizes||[]).join(', '))} · Colours: ${safeText((p.availableColors||[]).join(', '))}</small></section>`:''}
+      ${p.isClothing||p.availableSizes?.length?`<div class="detail-meta">${[['Fabric',p.fabric],['Fit',p.fit],['Pattern',p.pattern],['For',p.gender],['Occasion',p.occasion],['Sleeve',p.sleeve],['Care',p.careInstructions],['Size Guide',p.sizeGuide]].filter(x=>x[1]).map(x=>`<p><b>${x[0]}:</b> ${safeText(x[1])}</p>`).join('')}</div>`:''}
       ${p.pricePending?`<div style="margin:12px 0;padding:12px;border:1px solid #f0d59b;background:#fff8e8;border-radius:12px;font-size:11px;color:#795516"><b>Catalogue preview only</b><br>Price, actual pack image, composition, MRP and stock must be confirmed by Indian Pharmacist before listing. ${safeText(p.verification||'')}</div>`:''}
       ${variants.length>1?`<div class="variant-row"><b>Available pack sizes</b><div>${variants.map(v=>`<button class="variant-chip ${v.id===p.id?'selected':''}" onclick="openProductDetail('${v.id}')">${safeText(v.unit)}</button>`).join('')}</div></div>`:''}
       <h4>Product Description</h4><p>${safeText(productDescription(p))}</p>
@@ -2326,7 +2353,7 @@ async function openProductDetail(id){
       </div>
       <div class="seller-panel"><span>SELLER</span><b>${seller}</b><small>${p.category==='Medicines'?'Seller ID: '+safeText(p.sellerCode||'Pending')+' · licence and pharmacist verification required':'Local seller · COD available'}</small></div>
       <div class="detail-actions detail-sticky-actions">
-        ${p.pricePending?'<button class="btnsecondary fk-add-btn" disabled>Verification pending</button><button class="btnprimary fk-buy-btn" disabled>Not available to order yet</button>':`<button class="btnsecondary fk-add-btn" onclick="addToCart('${p.id}');this.textContent='Added ✓'">Add to Cart</button><button class="btnprimary buy-shine fk-buy-btn" onclick="buyNow('${p.id}')">Buy Now <small>${money(p.price)}</small></button>`}
+        ${p.pricePending?'<button class="btnsecondary fk-add-btn" disabled>Verification pending</button><button class="btnprimary fk-buy-btn" disabled>Not available to order yet</button>':`<button class="btnsecondary fk-add-btn" onclick="addToCart('${p.id}');this.textContent='Added ✓'">Add to Cart</button><button class="btnprimary buy-shine fk-buy-btn" onclick="gkBuySelectedClothingNow('${p.id}')">Buy Now <small>${money(p.price)}</small></button>`}
       </div>
       <section class="suggested-products"><h3>Suggested Products</h3><div class="suggested-grid">${suggestions.map(x=>`<button class="suggested-item" onclick="openProductDetail('${x.id}')"><img src="${x.img||PLACEHOLDER_SVG}" alt="${safeText(x.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"><b>${safeText(x.name)}</b><span>${money(x.price)}</span></button>`).join('')||'<p>More products coming soon.</p>'}</div></section>
       <div class="review-section"><h3>Verified Customer Ratings &amp; Reviews</h3><div id="productReviews-${p.id}" class="product-live-reviews"><p class="empty-reviews">Loading customer reviews...</p></div></div>
@@ -2336,7 +2363,10 @@ async function openProductDetail(id){
   document.querySelector('.sheet')?.scrollTo(0,0);
   loadProductReviews(p.id);
 }
-function buyNow(id){const p=products.find(x=>x.id===id);if(!p)return;const found=cart.find(x=>x.id===id);if(found)found.qty++;else cart.push({...p,qty:1});updateCartCount();saveCartToFirestore();closeSheet();switchView('cart');toast('Product added. Review your cart to continue.');}
+function gkSelectedClothingOptions(p){if(!(p?.isClothing||p?.availableSizes?.length||p?.availableColors?.length))return {};const size=document.getElementById('gkClothingSize')?.value||p.availableSizes?.[0]||'',color=document.getElementById('gkClothingColor')?.value||p.availableColors?.[0]||'';if(!size||!color){toast('Please select size and colour');return null;}const stockMap=p.sizeStock||{},colorMap=p.colorStock||{};const inv=(p.variantInventory||[]).find(v=>String(v.size)===String(size)&&String(v.color)===String(color));const stock=Number(inv?.stock??stockMap[size]??colorMap[color]??p.stockCount??999999);if(stock<=0){toast('Selected size/colour is out of stock');return null;}return {selectedSize:size,selectedColor:color,variantKey:`${p.id}__${size}__${color}`,id:`${p.id}__${size}__${color}`,baseProductId:p.id,stock};}
+function gkAddSelectedClothingToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const opts=gkSelectedClothingOptions(p);if(opts===null)return;addToCart(id,opts);}
+function gkBuySelectedClothingNow(id){const p=products.find(x=>x.id===id);if(!p)return;const opts=gkSelectedClothingOptions(p);if(opts===null)return;buyNow(id,opts);}
+function buyNow(id,opts={}){const p=products.find(x=>x.id===id);if(!p)return;const key=opts.variantKey||id;const found=cart.find(x=>x.id===key);if(found)found.qty++;else cart.push({...p,...opts,id:key,qty:1});updateCartCount();saveCartToFirestore();closeSheet();switchView('cart');toast('Product added. Review your cart to continue.');}
 async function loadProductReviews(id){
   const box=document.getElementById('productReviews-'+id)||document.getElementById('reviewsList');if(!box)return;
   if(!db){box.textContent='Reviews are temporarily unavailable.';return;}
@@ -2387,7 +2417,17 @@ function getFilteredProducts(){
   });
 }
 
+function renderClothingSection(){
+  const box=document.getElementById('clothingGrid');
+  const section=document.getElementById('clothingSection');
+  if(!box||!section)return;
+  const list=uniqueCatalogProducts(products.filter(p=>p.category==='Clothing & Fashion')).slice(0,10);
+  section.style.display=list.length?'block':'none';
+  box.innerHTML=list.map(productCardHTML).join('');
+}
+
 function renderHomeProducts(){
+  renderClothingSection();
   const input=document.getElementById('searchInput');
   const q=(input?.value||'').trim().toLowerCase();
   const homeView=document.getElementById('view-home');
@@ -2410,7 +2450,7 @@ function renderFood(){const q=(document.getElementById('searchInput')?.value||''
 
 function renderHomeCategories(){
   const box=document.getElementById('homeCategoryGrid'); if(!box)return;
-  const allCats=[...new Set(products.map(p=>p.category))];const priority=['Fresh Vegetables','Fresh Fruits','Fruits & Vegetables','Atta & Flour','Rice & Dal','Oil & Ghee','Dairy & Eggs','Spices & Salt','Snacks & Namkeen'];const cats=[...priority.filter(c=>allCats.includes(c)),...allCats.filter(c=>!priority.includes(c))].slice(0,8);
+  const allCats=[...new Set(products.map(p=>p.category))];const priority=['Clothing & Fashion','Fresh Vegetables','Fresh Fruits','Fruits & Vegetables','Atta & Flour','Rice & Dal','Oil & Ghee','Dairy & Eggs','Spices & Salt','Snacks & Namkeen'];const cats=[...priority.filter(c=>allCats.includes(c)),...allCats.filter(c=>!priority.includes(c))].slice(0,8);
   box.innerHTML=cats.map(c=>{
     const sample=products.find(p=>p.category===c),count=products.filter(p=>p.category===c).length;
     return `<button class="category" onclick="selectHomeCategory('${c.replace(/'/g,"\\'")}')"><img loading="lazy" src="${sample?.img||PLACEHOLDER_SVG}" alt="${c}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"><b>${c}</b><small>${count} items</small></button>`;
@@ -2710,11 +2750,11 @@ function setVillage(v){
   toast('Delivery village set to '+v+' ('+info.label+')');
 }
 
-function addToCart(id){
+function addToCart(id,opts={}){
   const p=products.find(x=>x.id===id);if(!p)return;
   if(p.pricePending){toast('Indian Pharmacist must verify the exact pack, MRP, stock and licence before this medicine can be ordered.');return;}
   if(p.prescriptionRequired){toast('A valid prescription and pharmacist approval are required.');return;}
-  const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({...p,qty:1});
+  const key=opts.variantKey||id;const item=cart.find(x=>x.id===key);if(item)item.qty++;else cart.push({...p,...opts,id:key,qty:1});
   updateCartCount();saveCartToFirestore();toast(p.name+' added to cart');
 }
 function addFood(i){
@@ -2878,7 +2918,7 @@ function renderCartView(){
           <div class="fk-cart-info">
             <div class="fk-cart-deal">Gumani kart Deal</div>
             <div class="fk-cart-title">${safeText(x.name)}</div>
-            <div class="fk-cart-sub">${safeText(x.brand||'Local')} · ${safeText(x.unit||'1 unit')}</div>
+            <div class="fk-cart-sub">${safeText(x.brand||'Local')} · ${safeText(x.unit||'1 unit')}${x.selectedSize?` · Size: ${safeText(x.selectedSize)}`:''}${x.selectedColor?` · Colour: ${safeText(x.selectedColor)}`:''}</div>
             <div class="fk-cart-badges">
               <span class="fk-rating-pill">4.5 ★</span>
               <span class="fk-assured-pill">✓ Assured</span>
@@ -3718,6 +3758,7 @@ function downloadGumaniInvoice(orderId){
   <table><thead><tr><th>Item / HSN</th><th>Qty</th><th>Unit Price</th><th>GST</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="totals"><div><span>Items Subtotal</span><b>₹${subtotal.toFixed(2)}</b></div>${couponDiscount?`<div><span>Coupon (${safeText(o.couponCode||'')})</span><b>−₹${couponDiscount.toFixed(2)}</b></div>`:''}<div><span>Delivery Charge</span><b>₹${deliveryFee.toFixed(2)}</b></div>${coins?`<div><span>Coins Redeemed</span><b>−₹${coins.toFixed(2)}</b></div>`:''}<div><span>GST included in item prices*</span><b>₹${gstTotal.toFixed(2)}</b></div><div class="grand"><span>Grand Total</span><span>₹${grand.toFixed(2)}</span></div><div><span>Amount Due (COD)</span><b>₹${o.paymentMethod==='COD'?grand.toFixed(2):'0.00'}</b></div></div>
   <div class="note">*GST is calculated only where a GST rate is configured for the product. Seller GSTIN and tax classification must be verified and configured by Gumani Kart before this document is treated as a statutory GST tax invoice. This is an order invoice/receipt generated from the order details.</div></main><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div>
+
 </body></html>`;
   const blob=new Blob([doc],{type:'text/html;charset=utf-8'});
   const url=URL.createObjectURL(blob);
@@ -3816,8 +3857,8 @@ async function openOrderDetails(orderId){
        <div class="order-line"><span>Delivery Charge (${safeText(o.village||'')})</span><b>${money(o.deliveryFee ?? getDeliveryFeeInfo(o.village).fee)}</b></div>
        <div class="order-line order-total"><b>Order Total · COD</b><b>${money(o.subtotal||0)}</b></div>
        ${canonicalOrderStatus(o.status)==="Delivered"?`<button class="btnprimary" style="width:100%;margin:12px 0" onclick="downloadGumaniInvoice('${safeText(o.id)}')">⬇ Download Invoice / Bill</button>`:`<div class="fk-invoice-locked" style="margin:12px 0;padding:11px;border-radius:12px;background:#f1f5f9;color:#64748b;font-size:12px;text-align:center">🔒 Invoice download will be available after delivery.</div>`}
-       ${o.status==='Delivered'?(o.items||[]).filter(it=>it.returnable===true).map(it=>`<div class="order-line"><span>${safeText(it.name)} · 7-day return eligible</span><button class="btnsecondary" onclick="requestGumaniReturn('${safeText(o.id)}','${safeText(it.productId)}')">Request Return</button></div>`).join(''):''}
-       ${orderReturns.length?`<h3>Return Tracking</h3>${orderReturns.map(r=>`<div class="card" style="margin:10px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${safeText(r.productName||'Returned item')}</b><b>${safeText(r.status||'Return Requested')}</b></div><small>Return ID: ${safeText(r.returnId||r.trackingId||r.id)}</small><div class="gk-cancel-track" style="margin-top:12px"><div class="gk-cancel-line"></div>${['Return Requested','Approved','Pickup Scheduled','Picked Up','Received','Refunded','Rejected'].filter(st=>(r.statusHistory||{})[st]||st==='Return Requested').map(st=>`<div class="gk-cancel-step ${st==='Rejected'?'is-cancelled':''}"><span class="gk-cancel-dot"></span><div><b>${safeText(st)}</b>${(r.statusHistory||{})[st]?`<small>${formatDateTime((r.statusHistory||{})[st])}</small>`:''}</div></div>`).join('')}</div><small>Pickup: ${safeText(r.pickupStatus||'Pending')}</small></div>`).join('')}`:''}
+       ${o.status==='Delivered'?(o.items||[]).filter(it=>gkIsClothingItem(it)).map(it=>gkClothingReturnAction(o,it,orderReturns)).join(''):''}
+       ${orderReturns.length?`<h3>Return & Exchange Tracking</h3>${orderReturns.map(r=>`<div class="card" style="margin:10px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${safeText(r.productName||'Returned item')}</b><b>${safeText(r.status||'Return Requested')}</b></div><small>Exchange only · No refund</small><small>Return Tracking ID: ${safeText(r.returnId||r.trackingId||r.id)}</small><div class="gk-cancel-track" style="margin-top:12px"><div class="gk-cancel-line"></div>${['Return Requested','Approved','Pickup Scheduled','Picked Up','Received','Refunded','Rejected'].filter(st=>(r.statusHistory||{})[st]||st==='Return Requested').map(st=>`<div class="gk-cancel-step ${st==='Rejected'?'is-cancelled':''}"><span class="gk-cancel-dot"></span><div><b>${safeText(st)}</b>${(r.statusHistory||{})[st]?`<small>${formatDateTime((r.statusHistory||{})[st])}</small>`:''}</div></div>`).join('')}</div><small>Pickup: ${safeText(r.pickupStatus||'Pending')}</small></div>`).join('')}`:''}
        <h3>Delivery address</h3>
        <div class="order-info"><p><b>${safeText(o.customerName||'Customer')}</b> · ${safeText(o.customerPhone||'')}</p><p>${safeText(o.village||'')} · ${safeText(o.address||'')}</p></div>
        ${canonicalOrderStatus(o.status)==='Out for delivery'&&o.deliveryQrToken&&!o.qrUsed?`<button class="btnprimary" onclick="showDeliveryQR('${o.id}','${o.deliveryQrToken}')">Show Delivery QR</button>`:canonicalOrderStatus(o.status)==='Out for delivery'&&!o.deliveryQrToken&&!o.qrUsed?`<div class="fk-invoice-locked" style="margin:12px 0;padding:11px;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:12px;text-align:center">Delivery QR is not ready yet. Please refresh shortly.</div>`:''}
@@ -4130,7 +4171,7 @@ function renderProfileView(){
                   <span class="fk-wish-price">${money(p.price)}</span>
                 </div>
                 <div class="fk-wish-actions" onclick="event.stopPropagation()">
-                  <button type="button" class="fk-wish-cart-btn" onclick="addToCart('${p.id}')">Add to Cart</button>
+                  <button type="button" class="fk-wish-cart-btn" onclick="gkAddSelectedClothingToCart('${p.id}')">Add to Cart</button>
                   <button type="button" class="fk-wish-rm-btn" onclick="toggleWishlist('${p.id}');renderProfileView()">Remove</button>
                 </div>
               </div>
@@ -4698,6 +4739,19 @@ if(typeof oldPlace==='function'){window.placeOrderCOD=async function(coins,fee,m
   }
   window.addEventListener('load',()=>setTimeout(show,1200));
 })();
+</script>
+<script>
+
+function gkIsClothingItem(it){const c=String(it?.category||it?.categoryName||'').toLowerCase(),n=String(it?.name||'').toLowerCase();return /cloth|fashion|apparel|shirt|t-?shirt|kurta|jeans|saree|dress|trouser|fabric|hoodie/.test(c+' '+n);}
+function gkClothingReturnAction(o,it,orderReturns=[]){const pid=String(it.productId||it.id||'');const used=!!(o.returnOrder||String(o.id||'').startsWith('RT')||o.exchangeUsed||o.exchangeOrderId||orderReturns.some(r=>String(r.productId||'')===pid&&['Return Requested','Exchange Approved'].includes(r.status)));if(used)return '';const delivered=gkTrackingDate(o.deliveredAt||o.statusHistory?.Delivered||o.updatedAt);const within=delivered&&Date.now()<=delivered.getTime()+3*86400000;return `<section class="card" style="margin:10px 0;padding:12px;border:1px solid #dbeafe"><b>3-Day Clothing Exchange Policy</b><p style="font-size:12px;color:#475569;margin:5px 0">Wrong item, duplicate item, or fit issue? Request one exchange within 3 days of delivery. Refunds are not available.</p>${within?`<button class="btnsecondary" onclick="openGkClothingExchange('${safeText(o.id)}','${safeText(pid)}','${safeText(it.name||'Clothing item')}')">Request Exchange</button>`:'<small style="color:#64748b">Exchange window closed or delivery date unavailable.</small>'}</section>`;}
+function openGkClothingExchange(orderId,productId,productName){
+ const reasons=['Wrong item received','Duplicate item received','Size too small','Size too large','Fit is uncomfortable','Different from product photos/description','Damaged or defective item','Other'];
+ openSheet('Request Clothing Exchange','Select the reason. This is an exchange-only policy; refunds are not available.',`<div style="display:grid;gap:10px"><label class="field"><span>Exchange reason *</span><select id="gkExchangeReason">${reasons.map(r=>`<option>${r}</option>`).join('')}</select></label><label class="field"><span>Additional details (optional)</span><textarea id="gkExchangeNote" maxlength="500" placeholder="Tell us what happened…" style="min-height:76px"></textarea></label><p style="font-size:11px;color:#64748b">Your request will be sent to Admin for approval. If approved, a new exchange order with an RT tracking ID will be created. Estimated delivery: within 1 day after approval.</p><button class="btnprimary" onclick="submitGkClothingExchange('${safeText(orderId)}','${safeText(productId)}','${safeText(productName)}')">Submit Exchange Request</button></div>`);
+}
+async function submitGkClothingExchange(orderId,productId,productName){
+ if(!currentUser||!db){toast('Please sign in first');return;}const reason=document.getElementById('gkExchangeReason')?.value||'',note=document.getElementById('gkExchangeNote')?.value.trim()||'';if(!reason){toast('Please choose a reason');return;}
+ try{const os=await db.collection('gumaniHubOrders').doc(orderId).get();if(!os.exists||os.data().customerUid!==currentUser.uid)throw new Error('Order not found');const o=os.data()||{};if(o.returnOrder||String(orderId).startsWith('RT')||o.exchangeUsed||o.exchangeOrderId)throw new Error('Exchange orders cannot be returned or exchanged again');if(canonicalOrderStatus(o.status)!=='Delivered')throw new Error('Only delivered orders qualify');const delivered=gkTrackingDate(o.deliveredAt||o.statusHistory?.Delivered||o.updatedAt);if(!delivered||Date.now()>delivered.getTime()+3*86400000)throw new Error('3-day exchange window has closed');const dup=await db.collection('gumaniHubReturns').where('orderId','==',orderId).where('productId','==',productId).where('customerUid','==',currentUser.uid).get();if(dup.docs.some(d=>['Return Requested','Exchange Approved'].includes(d.data().status)))throw new Error('This item already has an exchange request');if(o.exchangeUsed||o.exchangeOrderId)throw new Error('Only one exchange is allowed for this order');const rid='RT'+Date.now().toString(36).toUpperCase();await db.collection('gumaniHubReturns').doc(rid).set({returnId:rid,trackingId:rid,orderId,productId,productName,customerUid:currentUser.uid,customerName:o.customerName||'',customerPhone:o.customerPhone||'',sellerId:o.sellerId||'',reason,note,status:'Return Requested',exchangeOnly:true,refundAllowed:false,oneTimeExchange:true,createdAt:firebase.firestore.FieldValue.serverTimestamp(),statusHistory:{'Return Requested':new Date().toISOString()}});toast('Exchange request sent to Admin for approval ✓');document.getElementById('overlay')?.classList.remove('show');await loadCustomerOrders();openOrderDetails(orderId);}catch(e){console.error(e);toast(e.message||'Exchange request failed');}}
+
 </script>
 </body>
 </html>
