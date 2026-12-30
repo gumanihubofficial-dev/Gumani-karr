@@ -1599,6 +1599,7 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
 #overlay.order-fullscreen .sheet{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;box-sizing:border-box;overflow-x:hidden}
 .fk-order-chips{flex-wrap:wrap}
 .gk-cx{margin:14px 0}
+.celebration-secondary[hidden]{display:none!important}
 .gk-cx-step{position:relative;display:flex;gap:14px;padding-bottom:20px}
 .gk-cx-step:not(:last-child)::after{content:"";position:absolute;left:14px;top:30px;bottom:0;width:3px;background:#1769c2}
 .gk-cx-step:last-child{padding-bottom:0}
@@ -2143,8 +2144,8 @@ function showCelebration(type, details={}){
     title.textContent='Congratulations!';
     message.textContent=`${details.name?details.name+', ':''}Your account has been created successfully. Start shopping with Gumani kart!`;
     ref.hidden=true;
-    primary.textContent='Place Another Order';
-    if(secondary) secondary.textContent='Go to My Orders';
+    primary.textContent='अपना पहला ऑर्डर कीजिए';
+    if(secondary) secondary.hidden=true;
     celebrationNextAction='shop';
   }else{
     kicker.textContent='GUMANI KART · ORDER PLACED';
@@ -2154,7 +2155,7 @@ function showCelebration(type, details={}){
     ref.hidden=false;
     ref.textContent=`ORDER ID: #${String(details.orderId||'').slice(0,8).toUpperCase()}  ·  ${money(details.total||0)}`;
     primary.textContent='Go to My Orders';
-    if(secondary) secondary.textContent='Place Another Order';
+    if(secondary){secondary.hidden=false;secondary.textContent='Place Another Order';}
     celebrationNextAction='orders';
   }
   root.classList.add('show');document.body.style.overflow='hidden';
@@ -2542,13 +2543,13 @@ async function openProductDetail(id){
   const p=products.find(x=>x.id===id);if(!p)return;
   const disc=p.mrp>p.price?Math.round((p.mrp-p.price)/p.mrp*100):0;
   const variants=products.filter(x=>x.brand===p.brand&&x.name===p.name&&x.category===p.category);
-  const suggestions=uniqueCatalogProducts(products.filter(x=>x.id!==p.id&&x.category===p.category)).slice(0,4);
+  const suggestions=uniqueCatalogProducts([...products.filter(x=>x.id!==p.id&&x.category===p.category),...products.filter(x=>x.id!==p.id&&x.category!==p.category)]).slice(0,10);
   const seller=safeText(p.sellerName||(p.brand==='Aashirvaad'?'Gumani Grocery Store':'Gumani kart Local Store'));
   openSheet('Product Details',`${p.brand||'Gumani kart'} · ${p.unit}`,`
   <div class="product-detail-page">
     <div class="detail-hero-image"><img class="detail-image" src="${p.img||PLACEHOLDER_SVG}" alt="${safeText(p.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'">
       <button type="button" id="detailWishBtn" data-wid="${p.id}" class="detail-wish-btn ${isWishlisted(p.id)?'active':''}" aria-label="Wishlist" onclick="toggleWishlist('${p.id}')">${isWishlisted(p.id)?'♥':'♡'}</button>
-      <button type="button" class="detail-tg-share" aria-label="Share on Telegram" onclick="shareOnTelegram('${p.id}')"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21.8 4.6L19.1 19.6c-.2.9-.7 1.1-1.5.7l-4.2-3.1-2 2c-.2.2-.4.4-.8.4l.3-4.3 7.8-7.1c.3-.3-.1-.5-.5-.2l-9.7 6.1-4.2-1.3c-.9-.3-.9-.9.2-1.3L19.8 3.9c.7-.3 1.4.2 2 .7z"/></svg></button>
+      <button type="button" class="detail-tg-share" aria-label="Share product" onclick="gkShare('${p.id}')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
     </div>
     <div class="detail-content">
       ${(()=>{const rt=getProductRatingInfo(p);return `<div class="fk-detail-rating-pill">${rt.rating} ★ | ${rt.count} ratings</div>`;})()}
@@ -2559,17 +2560,19 @@ async function openProductDetail(id){
       ${p.isClothing||p.availableSizes?.length?`<div class="detail-meta">${[['Fabric',p.fabric],['Fit',p.fit],['Pattern',p.pattern],['For',p.gender],['Occasion',p.occasion],['Sleeve',p.sleeve],['Care',p.careInstructions],['Size Guide',p.sizeGuide]].filter(x=>x[1]).map(x=>`<p><b>${x[0]}:</b> ${safeText(x[1])}</p>`).join('')}</div>`:''}
       ${p.pricePending?`<div style="margin:12px 0;padding:12px;border:1px solid #f0d59b;background:#fff8e8;border-radius:12px;font-size:11px;color:#795516"><b>Catalogue preview only</b><br>Price, actual pack image, composition, MRP and stock must be confirmed by Indian Pharmacist before listing. ${safeText(p.verification||'')}</div>`:''}
       ${variants.length>1?`<div class="variant-row"><b>Available pack sizes</b><div>${variants.map(v=>`<button class="variant-chip ${v.id===p.id?'selected':''}" onclick="openProductDetail('${v.id}')">${safeText(v.unit)}</button>`).join('')}</div></div>`:''}
-      <h4>Product Description</h4><p>${safeText(productDescription(p))}</p>
+      
       <div class="fk-trust-strip ${gkIsClothingItem(p)?'fk-clothing-trust':''}">
-        ${gkIsClothingItem(p)?'<div class="fk-trust-item"><span class="fk-trust-ico">↔</span><b>3-Day Exchange</b><small>Clothing only · no refund</small></div>':''}
-        <div class="fk-trust-item"><span class="fk-trust-ico">💵</span><b>Cash on Delivery</b><small>Pay at doorstep</small></div>
-        <div class="fk-trust-item"><span class="fk-trust-ico"><svg viewBox="0 0 64 64" width="42" height="42" role="img" aria-label="Delivery boy with parcel" style="vertical-align:middle"><path fill="#1769c2" d="M13 64V46c0-9 8-14 19-14s19 5 19 14v18z"/><circle cx="32" cy="20" r="11" fill="#f2b98a"/><path fill="#e8a000" d="M20 17c0-8 5-13 12-13s12 5 12 13h6v3H20z"/><circle cx="28" cy="23" r="1.5" fill="#193b66"/><circle cx="36" cy="23" r="1.5" fill="#193b66"/><path d="M28 27q4 3 8 0" fill="none" stroke="#193b66" stroke-width="1.5" stroke-linecap="round"/><path fill="#c98a4b" d="M19 40h26v20H19z"/><path fill="#f4d29a" d="M29 40h6v9h-6z"/><circle cx="18" cy="51" r="4" fill="#f2b98a"/><circle cx="46" cy="51" r="4" fill="#f2b98a"/></svg></span><b>25–30 Min*</b><small>Local delivery estimate</small></div>
+        
+        <div class="fk-trust-item gk-express gk-cod"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="62" cy="45" r="42" fill="#fef3c7"/><g transform="rotate(-18 62 46)"><rect x="34" y="18" width="62" height="34" rx="5" fill="#86efac" stroke="#15803d" stroke-width="2"/></g><g transform="rotate(-6 62 46)"><rect x="34" y="24" width="64" height="36" rx="5" fill="#22c55e" stroke="#166534" stroke-width="2"/><circle cx="66" cy="42" r="11" fill="#dcfce7"/><text x="66" y="48" text-anchor="middle" font-size="17" font-weight="900" fill="#166534">₹</text></g><path d="M4 62h22v26H4z" fill="#1769c2"/><path d="M26 64c10-6 18-5 26-1l12 6c6 3 3 9-3 8l-14-2 18 1c6 1 6 8-1 10H46L26 84z" fill="#f2b98a"/><path d="M38 52c6-3 11 2 10 8l-3 9-8-3z" fill="#f2b98a"/><path d="M104 14v10M99 19h10M20 24v8M16 28h8" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/></svg><div><b>Cash on Delivery</b><strong>Pay at Your Door</strong><small>Pay cash when your parcel arrives</small></div></div>
+        ${gkIsClothingItem(p)?`<div class="fk-trust-item gk-express gk-exch"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="45" r="42" fill="#ede9fe"/><path fill="#7c3aed" d="M48 30l8-4q4 5 8 0l8 4 9 11-8 6-3-3v22H50V44l-3 3-8-6z"/><path d="M27 36a35 35 0 0 1 52-19M93 54a35 35 0 0 1-52 19" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/><path fill="#16a34a" d="M84 10v15H69zM36 80V65h15z"/><text x="60" y="55" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">3D</text></svg><div><b>Exchange Policy</b><strong>3-Day Exchange</strong><small>Clothing only · no refund</small></div></div>`:`<div class="fk-trust-item gk-express gk-noret"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="45" r="42" fill="#fee2e2"/><path d="M40 34l20-10 20 10v24L60 68 40 58z" fill="#d9a066"/><path d="M40 34l20 10 20-10M60 44v24" fill="none" stroke="#92400e" stroke-width="2.5"/><path d="M31 29a33 33 0 1 1-3 26" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/><path d="M22 27l13-4 1 14z" fill="#dc2626"/><circle cx="90" cy="68" r="14" fill="#dc2626"/><path d="M84 62l12 12M96 62l-12 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><div><b>No Return Policy</b><strong>No Returns</strong><small>This item cannot be returned</small></div></div>`}
+        <div class="fk-trust-item gk-express"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="66" cy="45" r="42" fill="#dcfce7"/><path d="M6 34h20M2 48h18M10 62h16" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/><path d="M62 56L48 70 36 68M64 56l14 12-2 16" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30q12-7 20 3L68 60 54 55z" fill="#16a34a"/><circle cx="73" cy="18" r="10" fill="#f2b98a"/><path d="M62 16q1-13 13-12t10 12h7v4H62z" fill="#facc15"/><circle cx="78" cy="20" r="1.5" fill="#1e293b"/><path d="M84 36h24v22H84z" fill="#c98a4b"/><path d="M93 36h6v9h-6z" fill="#fde68a"/><path d="M65 38l8 14 15 1" fill="none" stroke="#f2b98a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Express Delivery</b><strong>${(h=>h>=6&&h<21?'Delivery Today':h<6?'Delivery Today after 6 AM':'Delivery Tomorrow')(Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Kolkata'}).format(new Date())))}</strong><small>About 25–30 minutes* · 6 AM–9 PM</small></div></div>
       </div>
-      <div class="seller-panel"><span>SELLER</span><b>${seller}</b><small>${p.category==='Medicines'?'Seller ID: '+safeText(p.sellerCode||'Pending')+' · licence and pharmacist verification required':'Verified local seller'}</small></div>
       <div class="detail-actions detail-sticky-actions">
         ${p.pricePending?'<button class="btnsecondary fk-add-btn" disabled>Verification pending</button><button class="btnprimary fk-buy-btn" disabled>Not available to order yet</button>':`<button class="btnsecondary fk-add-btn" onclick="addToCart('${p.id}');this.textContent='Added ✓'">Add to Cart</button><button class="btnprimary buy-shine fk-buy-btn" onclick="gkBuySelectedClothingNow('${p.id}')">Buy Now <small>${money(p.price)}</small></button>`}
       </div>
-      <section class="suggested-products"><h3>Suggested Products</h3><div class="suggested-grid">${suggestions.map(x=>`<button class="suggested-item" onclick="openProductDetail('${x.id}')"><img src="${x.img||PLACEHOLDER_SVG}" alt="${safeText(x.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"><b>${safeText(x.name)}</b><span>${money(x.price)}</span></button>`).join('')||'<p>More products coming soon.</p>'}</div></section>
+      <section class="suggested-products"><div class="gk-sim-head"><h3>Similar Products</h3><button type="button" aria-label="Scroll to more products" onclick="this.closest('section').querySelector('.gk-sim-row').scrollBy({left:300,behavior:'smooth'})">→</button></div><div class="gk-sim-row">${suggestions.map(x=>`<button type="button" class="gk-sim" onclick="openProductDetail('${x.id}')"><img loading="lazy" src="${x.img||PLACEHOLDER_SVG}" alt="${safeText(x.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"><b>${safeText(x.name)}</b>${x.mrp>x.price?`<em>${Math.round((x.mrp-x.price)/x.mrp*100)}% OFF</em>`:''}<span>${x.mrp>x.price?`<s>${money(x.mrp)}</s> `:''}<strong>${money(x.price)}</strong></span></button>`).join('')||'<p>More products coming soon.</p>'}</div></section>
+      <details class="gk-pdetails"><summary>Product Details</summary><p>${safeText(productDescription(p))}</p></details>
+      <div class="gk-seller"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#e0f2fe"/><path fill="#fff" stroke="#1e3a8a" stroke-width="2" d="M14 28h36v24H14z"/><path fill="#1e3a8a" d="M15 13h34l5 11H10z"/><path fill="#ef4444" d="M10 24h11v4a5.5 5.5 0 0 1-11 0z"/><path fill="#fbbf24" d="M21 24h11v4a5.5 5.5 0 0 1-11 0z"/><path fill="#ef4444" d="M32 24h11v4a5.5 5.5 0 0 1-11 0z"/><path fill="#fbbf24" d="M43 24h11v4a5.5 5.5 0 0 1-11 0z"/><path fill="#1769c2" d="M27 38h10v14H27z"/><path fill="#bae6fd" d="M17 38h7v7h-7zM40 38h7v7h-7z"/></svg><div><span>Sold by</span><b>${seller} ${p.category==='Medicines'?'':'<i aria-hidden="true">✔</i>'}</b><small>${p.category==='Medicines'?'Seller ID: '+safeText(p.sellerCode||'Pending')+' · licence and pharmacist verification required':'Verified local seller'}</small></div></div>
       <div class="review-section"><h3>Verified Customer Ratings &amp; Reviews</h3><div id="productReviews-${p.id}" class="product-live-reviews"><p class="empty-reviews">Loading customer reviews...</p></div></div>
     </div>
   </div>`);
@@ -3865,7 +3868,7 @@ function gkStepIcon(i){
     'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
     'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM8.5 12l2.5 2.5 4.5-5',
     'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
-    'M2 6h11v10H2zM13 10h4l4 3v3h-8M6 16a2 2 0 1 0 .1 0M17 16a2 2 0 1 0 .1 0',
+    'M9 3a2 2 0 1 0 .1 0M9 9v7l-3 5M9 16l3 5M9 11l4 2h2M15 10h6v6h-6z',
     'M3 11l9-8 9 8v10H3zM8 14l3 3 5-6'][i]||'';
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 }
@@ -3879,8 +3882,9 @@ function renderVerticalTimeline(status, orderObj={}){
     const rows=orderSteps.slice(0,last+1).map((step,i)=>{
       const time=timeOf(step);
       const name=step==='Out for delivery'?'Dispatched':step;
-      return `<div class="gk-cx-step"><span class="gk-cx-icon">${gkStepIcon(i)}</span><div><b>${name}</b>${time?`<small>${formatDateTime(time)}</small>`:''}</div></div>`;
+      return `<div class="gk-cx-step"><span class="gk-cx-icon">${gkStepIcon(i)}</span><div><b>${name}</b><small>${['Order placed and awaiting confirmation','Seller call verification in progress','Order confirmed by seller','Items packed securely','Your delivery rider is on the way'][i]}</small>${time&&gkTrackingDate(time)?`<span class="fk-vstep-time">Completed · ${gkTrackingClock(gkTrackingDate(time))}</span>`:''}</div></div>`;
     }).join('');
+    const cancelledAt=hist.Cancelled||orderObj.cancelledAt||orderObj.cancelledAtIso;
     const actor=String(orderObj.cancelledBy||orderObj.cancelledByRole||orderObj.cancelledByType||'').toLowerCase();
     const customerCancelled=actor.includes('customer')||actor.includes('user')||actor.includes('buyer')||
       String(orderObj.cancelReason||'').toLowerCase()==='cancelled by customer';
@@ -3905,7 +3909,7 @@ function renderVerticalTimeline(status, orderObj={}){
   const scene=status==='Delivered'
     ? ''
     : status==='Out for delivery'
-      ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">ON THE WAY TO YOU</div><div class="gk-scene-title">Your rider is bringing the parcel</div></div><span style="font-size:25px">📍</span></div><div class="gk-scene-art"><span class="gk-scene-emoji person">🧑🏻‍✈️</span><span class="gk-scene-emoji">🛵</span><span class="gk-scene-emoji small">📦</span><div class="gk-scene-road"></div><span class="gk-parcel-runner">📦</span></div></div>`
+      ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">OUT FOR DELIVERY</div><div class="gk-scene-title">Delivery boy parcel lekar aapke ghar aa raha hai</div></div></div><svg class="gk-walk" viewBox="0 0 320 150" role="img" aria-label="Delivery boy bringing your parcel home"><rect width="320" height="150" rx="14" fill="#e0f2fe"/><rect y="128" width="320" height="22" fill="#94a3b8"/><path fill="#fde8c8" d="M232 62h70v66h-70z"/><path fill="#b91c1c" d="M224 66l43-34 43 34z"/><path fill="#7c2d12" d="M256 90h22v38h-22z"/><path fill="#bfe3f5" d="M238 78h13v14h-13zM284 78h12v14h-12z"/><g class="gk-boy"><path class="gk-leg" d="M60 96v31" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/><path class="gk-leg two" d="M60 96v31" stroke="#334155" stroke-width="8" stroke-linecap="round"/><path fill="#1769c2" d="M48 62q12-8 24 0v38H48z"/><circle cx="60" cy="46" r="12" fill="#f2b98a"/><path fill="#e8a000" d="M48 43q1-15 12-15t12 13h8v4H48z"/><circle cx="66" cy="48" r="1.6" fill="#193b66"/><path fill="#c98a4b" d="M70 68h30v25H70z"/><path fill="#f4d29a" d="M82 68h6v11h-6z"/><path d="M57 70l8 18h17" fill="none" stroke="#f2b98a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>`
       : status==='Packing'
         ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">CAREFULLY PACKED</div><div class="gk-scene-title">Your order is being prepared</div></div><span style="font-size:25px">🧾</span></div><div class="gk-scene-art"><span class="gk-scene-emoji">📦</span><span class="gk-scene-emoji small">🛍️</span><span class="gk-scene-emoji small">✨</span></div></div>`
         : status==='Confirmed'
@@ -3923,7 +3927,7 @@ function renderVerticalTimeline(status, orderObj={}){
   const dispatchedRiderName=String(orderObj.dispatchedRiderName||orderObj.dispatchRiderName||orderObj.deliveryPartnerName||orderObj.riderName||'').trim();
   const dispatchedRiderPhone=String(orderObj.dispatchedRiderPhone||orderObj.dispatchRiderPhone||orderObj.deliveryPartnerPhone||orderObj.riderPhone||'').trim();
   const dispatchTime=gkTrackingDate(hist['Out for delivery']||hist.Dispatched||orderObj.dispatchedAt||orderObj.outForDeliveryAt);
-  const partner=(status==='Out for delivery')?`<div class="gk-partner-card"><div class="gk-partner-avatar">🧑🏻‍✈️</div><div class="gk-partner-info"><b>${safeText(dispatchedRiderName||'Rider details not yet synced')}</b><small>Delivery partner · dispatched this order</small>${dispatchedRiderPhone?`<a href="tel:${safeText(dispatchedRiderPhone)}">Call · ${safeText(dispatchedRiderPhone)}</a>`:'<small>Contact number will appear when rider dispatch details are saved.</small>'}${dispatchTime?`<small>Out for delivery · ${gkTrackingClock(dispatchTime)}</small>`:''}</div><span>🛵</span></div>`:'';
+  const partner=(status==='Out for delivery')?`<div class="gk-partner-card"><div class="gk-partner-avatar">🧑🏻‍✈️</div><div class="gk-partner-info"><b>${safeText(dispatchedRiderName||'Rider details not yet synced')}</b><small>Delivery partner · dispatched this order</small>${dispatchedRiderPhone?`<a href="tel:${safeText(dispatchedRiderPhone)}">Call · ${safeText(dispatchedRiderPhone)}</a>`:'<small>Contact number will appear when rider dispatch details are saved.</small>'}${dispatchTime?`<small>Out for delivery · ${gkTrackingClock(dispatchTime)}</small>`:''}</div></div>`:'';
   const baseTime=created||currentStart;
   const timelineSteps=ORDER_STEPS.map((step,i)=>{
     let tsVal=hist[step];
@@ -4050,6 +4054,7 @@ async function openOrderDetails(orderId){
    const dateText=date?date.toLocaleString([],{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'—';
    openSheet('My Orders','',`
      <div class="gk-order-detail-clean">
+       <button type="button" class="gk-more" aria-expanded="false" onclick="gkMore(this)">More ▲</button>
        <div class="gk-order-detail-date"><span>${dateLabel}</span><b>${dateText}</b></div>
        <div class="gk-order-detail-date"><span>Tracking ID</span><b>${safeText(o.trackingId||String(o.id).slice(0,8).toUpperCase())}</b></div>
        ${renderVerticalTimeline(status,o)}
@@ -4060,10 +4065,12 @@ async function openOrderDetails(orderId){
          return `<div class="gk-order-product-clean" data-pid="${prod.id?safeText(prod.id):''}" onclick="gkOpenOrdered(this.dataset.pid)"><img src="${img}" alt="${safeText(it.name||'Product')}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"><div><b>${safeText(it.name||'Product')}</b>${description?`<p>${safeText(description)}</p>`:''}<small>Qty: ${Number(it.qty||1)} · ${money(Number(it.price||0)*Number(it.qty||1))}</small></div></div>${prod.id&&prod.active!==false&&!prod.pricePending?`<button type="button" class="btnprimary gk-again" data-pid="${safeText(prod.id)}" onclick="buyNow(this.dataset.pid)">Buy Again · ${money(prod.price)}</button>`:''}`;
        }).join('')}
        <div class="gk-order-detail-total"><span>Order Total</span><b>${money(o.subtotal||0)}</b></div>
+       ${['Pending','Confirmation Call','Confirmed'].includes(status)?`<button type="button" class="gk-cancel-btn" onclick="openCancelOrderSheet('${orderId}')">Cancel Order</button>`:['Packing','Out for delivery'].includes(status)?`<p class="gk-cancel-note">Packing shuru hone ke baad order cancel nahi ho sakta.</p>`:''}
        ${status==='Delivered'?(o.items||[]).map(it=>{const pid=it.productId||it.id||'';const name=it.name||'Product';const exchangeAction=gkIsClothingItem(it)?gkClothingReturnAction(o,it,orderReturns):'';return `<section class="gk-after-delivery-actions"><div class="gk-after-delivery-product"><b>${safeText(name)}</b><small>Delivered order support</small></div><div class="gk-after-delivery-buttons">${exchangeAction?`<div class="gk-exchange-mini">${exchangeAction}</div>`:''}<button type="button" class="gk-help-btn" onclick="openGkProductHelp('${safeText(o.id)}','${safeText(pid)}','${safeText(name)}')">Need Help <span>›</span></button></div></section>`;}).join(''):''}
        ${orderReturns.length?`<div class="gk-order-return-list">${orderReturns.map(r=>`<p><b>${safeText(r.productName||'Return / Exchange')}</b> · ${safeText(r.status||'Requested')}<br><small>RT ID: ${safeText(r.returnId||r.trackingId||r.id)}</small></p>`).join('')}</div>`:''}
      </div>`);
-   document.getElementById('overlay').classList.add('order-fullscreen');
+   document.getElementById('overlay').classList.remove('order-more');
+   document.getElementById('overlay').classList.add('order-half');
    setTimeout(gkUpdateVerticalTimeline,50);
  }catch(e){console.error(e);toast('Could not open order details');}
 }
@@ -4988,7 +4995,7 @@ if(typeof oldPlace==='function'){window.placeOrderCOD=async function(coins,fee,m
 </script>
 <script>
 
-function gkIsClothingItem(it){const c=String(it?.category||it?.categoryName||'').toLowerCase(),n=String(it?.name||'').toLowerCase();return /cloth|fashion|apparel|shirt|t-?shirt|kurta|jeans|saree|dress|trouser|fabric|hoodie/.test(c+' '+n);}
+function gkIsClothingItem(it){const c=String(it?.category||it?.categoryName||'').toLowerCase(),n=String(it?.name||'').toLowerCase();if(/home care|cleaning|grocery|food/.test(c))return false;return /cloth|fashion|apparel|shirt|t-?shirt|kurta|jeans|saree|dress|trouser|hoodie/.test(c+' '+n);}
 function gkClothingReturnAction(o,it,orderReturns=[]){
  const pid=String(it.productId||it.id||'');
  const used=!!(o.returnOrder||String(o.id||'').startsWith('RT')||o.exchangeUsed||o.exchangeOrderId||orderReturns.some(r=>String(r.productId||'')===pid&&['Return Requested','Exchange Approved'].includes(r.status)));
@@ -5253,13 +5260,14 @@ html,body{max-width:100%;overflow-x:clip!important}
     const full=String(t).startsWith('Checkout');
     if(full) ov.classList.remove('order-fullscreen','product-detail-fullscreen','auth-fullscreen');
     ov.classList.toggle('checkout-full',full);
+    ov.classList.remove('order-half');
     open(t,d,b);
     if(full) ov.querySelector('.sheet').scrollTop=0;
   };
-  window.closeSheet=function(){ov.classList.remove('checkout-full');close()};
+  window.closeSheet=function(){ov.classList.remove('checkout-full','order-half');close()};
   window.gkOpenOrdered=function(id){
     if(!id){toast('This product is not available now');return;}
-    ov.classList.remove('order-fullscreen');
+    ov.classList.remove('order-half');
     openProductDetail(id);
   };
   // phone back button
@@ -5279,5 +5287,173 @@ html,body{max-width:100%;overflow-x:clip!important}
   });
 })();
 </script>
+<style>
+.gk-walk{display:block;width:100%;margin-top:10px}
+.gk-boy{animation:gkGo 6s linear infinite}
+.gk-leg{transform-origin:60px 96px;animation:gkStep .7s ease-in-out infinite alternate}
+.gk-leg.two{animation-direction:alternate-reverse}
+@keyframes gkGo{from{transform:translateX(-30px)}85%,to{transform:translateX(160px)}}
+@keyframes gkStep{from{transform:rotate(26deg)}to{transform:rotate(-26deg)}}
+@media(prefers-reduced-motion:reduce){.gk-boy,.gk-leg{animation:none}}
+#categoryGrid{display:block!important;overflow:visible!important}
+.gk-cats{display:flex;align-items:flex-start;gap:10px}
+.gk-rail{flex:0 0 84px;background:#f1f3f7;border-radius:0 14px 14px 0}
+.gk-rail button,.gk-tile{border:0;background:none;width:100%;padding:10px 4px;font:inherit;font-size:11px;font-weight:700;color:#64748b;text-align:center;overflow-wrap:anywhere}
+.gk-rail button.on{background:#fff;color:#1d4ed8;box-shadow:inset 4px 0 0 #1d4ed8}
+.gk-rail img{width:48px;height:48px;object-fit:contain;display:block;margin:0 auto 4px}
+.gk-tiles{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start}
+.gk-tile{color:#0f172a;padding:4px 0}
+.gk-tile img{width:100%;aspect-ratio:1;object-fit:contain;background:#eef4ff;border-radius:18px;padding:6px;box-sizing:border-box;display:block;margin-bottom:6px}
+</style>
+<script>
+(function(){
+  let rail='For You';
+  const base=window.renderCategoriesView;
+  const img=c=>{const p=products.find(p=>p.category===c&&p.img);return p?p.img:PLACEHOLDER_SVG};
+  const pic=src=>`<img loading="lazy" src="${src}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'">`;
+  window.renderCategoriesView=function(){
+    base();
+    const cats=[...new Set(products.map(p=>p.category).filter(Boolean))];
+    const groups={'For You':cats};
+    HUB_GROUPS.forEach(g=>{const list=cats.filter(c=>g.keys.includes(c));if(list.length)groups[g.label]=list});
+    const rest=cats.filter(c=>!HUB_GROUPS.some(g=>g.keys.includes(c)));
+    if(rest.length)groups.More=rest;
+    if(!groups[rail])rail='For You';
+    const box=document.getElementById('categoryGrid');
+    box.innerHTML=`<div class="gk-cats"><div class="gk-rail">${Object.keys(groups).map(g=>`<button type="button" class="${g===rail?'on':''}" data-g="${safeText(g)}">${pic(img(groups[g][0]))}${safeText(g)}</button>`).join('')}</div><div class="gk-tiles">${groups[rail].map(c=>`<button type="button" class="gk-tile" data-c="${safeText(c)}">${pic(img(c))}${safeText(c)}</button>`).join('')}</div></div>`;
+    box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{rail=b.dataset.g;window.renderCategoriesView()});
+    box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{selectCategory(b.dataset.c);document.getElementById('catProductsHeading').scrollIntoView({behavior:'smooth'})});
+  };
+})();
+</script>
+<style id="gk-fullwidth">
+.site{max-width:none!important;width:100%!important;margin:0!important}
+.quick-categories{margin-left:0!important;margin-right:0!important;max-width:100%;box-sizing:border-box;flex-wrap:wrap}
+#overlay .sheet{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;box-sizing:border-box;overflow:hidden auto}
+#overlay.show{padding:0!important;align-items:stretch!important}
+@media(min-width:900px){
+  #productGrid,#homeProductGrid,#catProductGrid,.products,.product-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important}
+  .foodgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}
+  .gk-tiles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .gk-walk{max-width:640px;margin-inline:auto}
+}
+</style>
+<style id="gk-half-and-product">
+#overlay.order-half.show{align-items:flex-end!important}
+#overlay.order-half .sheet{height:60dvh!important;max-height:60dvh!important;border-radius:22px 22px 0 0!important}
+.fk-vtimeline[data-stage-index="5"]:before,.fk-vtimeline[data-stage-index="5"] .fk-vtimeline-fill{display:none!important}
+.fk-vtimeline[data-stage-index="5"] .fk-vstep:not(:last-child)::after{content:"";position:absolute;left:-19.5px;top:30px;bottom:0;width:3px;background:#1769c2}
+.fk-vtimeline[data-stage-index="5"] .fk-vstep:last-child{min-height:0;padding-bottom:0!important}
+.gk-cancel-btn{width:100%;margin:14px 0;padding:14px;border:1.5px solid #dc2626;border-radius:14px;background:#fff;color:#dc2626;font:inherit;font-weight:800}
+.gk-cancel-note{font-size:12px;color:#64748b;text-align:center}
+#overlay .product-detail-page,#overlay .detail-hero-image,#overlay .detail-image,#overlay.product-detail-fullscreen .sheet{background:#fff!important}
+#overlay .detail-hero-image{margin-inline:0;border:0;border-radius:0;box-shadow:none}
+#overlay .detail-image{width:100%;border:0;border-radius:0;box-shadow:none;object-fit:contain}
+#overlay .detail-tg-share{background:#fff!important;color:#0f172a!important;border:1px solid #e5e7eb;box-shadow:0 4px 12px rgba(15,23,42,.1)!important}
+#overlay .detail-content{border-top:1px solid #eef0f3;border-radius:24px 24px 0 0;padding-top:18px;box-shadow:0 -8px 24px rgba(15,23,42,.06)}
+#overlay .detail-content h3{font-size:21px;line-height:1.3;margin:6px 0 10px}
+#overlay .detail-content h4{margin:20px 0 8px;padding-top:16px;border-top:8px solid #f5f6f8;font-size:15px}
+#overlay .fk-detail-price{font-size:27px;font-weight:900}
+#overlay .detail-meta{display:inline-block;margin:6px 0;padding:5px 11px;border-radius:20px;background:#ecfdf5;color:#15803d;font-weight:700}
+</style>
+<script>
+async function gkShare(id){
+  const p=products.find(x=>String(x.id)===String(id));
+  const url=location.origin+location.pathname+'?product='+encodeURIComponent(id);
+  const title=p?p.name+' ('+money(p.price)+') — Gumani Kart':'Gumani Kart';
+  try{
+    if(navigator.share) await navigator.share({title,text:title,url});
+    else{await navigator.clipboard.writeText(url);toast('Product link copied');}
+  }catch(e){if(e.name!=='AbortError')toast('Could not share');}
+}
+</script>
+<style>
+.gk-more{position:sticky;top:0;z-index:5;display:block;margin:0 auto 8px;padding:8px 22px;border:1px solid #cbd5e1;border-radius:20px;background:#fff;color:#1769c2;font:inherit;font-weight:800}
+#overlay.order-half.order-more .sheet{height:100dvh!important;max-height:100dvh!important;border-radius:0!important}
+</style>
+<script>
+function gkMore(btn){
+  const full=document.getElementById('overlay').classList.toggle('order-more');
+  btn.textContent=full?'Less ▼':'More ▲';
+  btn.setAttribute('aria-expanded',full);
+}
+</script>
+<style>
+.gk-sim-head{display:flex;justify-content:space-between;align-items:center}
+.gk-sim-head button{border:0;border-radius:20px;background:#111827;color:#fff;width:48px;height:32px;font-size:18px}
+.gk-sim-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 0 12px;scrollbar-width:none}
+.gk-sim{flex:0 0 42%;max-width:200px;scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;font:inherit;color:#111827;display:flex;flex-direction:column;gap:3px}
+.gk-sim img{width:100%;height:200px;flex:none;box-sizing:border-box;object-fit:contain;background:#fff;border:1px solid #e5e7eb;border-radius:12px}
+.gk-sim b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gk-sim em{font-style:normal;font-weight:900;font-size:12px;color:#15803d}
+.gk-sim s{color:#94a3b8;font-size:12px}.gk-sim strong{font-size:15px}
+#overlay .gk-express{flex-direction:row!important;grid-column:1/-1;flex:1 0 100%;display:flex;align-items:center;gap:14px;text-align:left;background:linear-gradient(120deg,#f0fdf4,#fff);border:1.5px solid #86efac;border-radius:16px;padding:12px}
+.gk-express svg{width:110px;flex:0 0 110px}
+.gk-express b{display:block;font-size:16px}
+.gk-express strong{display:block;font-size:18px;font-weight:900;color:#16a34a;background:linear-gradient(100deg,#15803d 35%,#4ade80 50%,#15803d 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:gkShine 2.2s linear infinite}
+@keyframes gkShine{from{background-position:100% 0}to{background-position:-50% 0}}
+@media(prefers-reduced-motion:reduce){.gk-express strong{animation:none}}
+</style>
+<style>
+#overlay .sheet .product-detail-page .detail-sticky-actions{margin-left:0!important;margin-right:0!important;box-sizing:border-box;width:100%!important;position:fixed!important;left:0;right:0;bottom:0;z-index:30;margin:0!important;margin-left:0!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;background:#fff;box-shadow:0 -4px 14px rgba(15,23,42,.08)}
+#overlay.product-detail-fullscreen .sheet{padding-bottom:96px!important}
+.gk-sim{min-width:0}
+</style>
+<style>
+.gk-pdetails{margin:16px 14px;border-block:1px solid #e5e7eb}
+.gk-pdetails summary{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:18px;font-weight:900;cursor:pointer;list-style:none}
+.gk-pdetails summary::-webkit-details-marker{display:none}
+.gk-pdetails summary::after{content:"";width:10px;height:10px;margin-right:6px;border:solid #111827;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.gk-pdetails[open] summary::after{transform:rotate(225deg)}
+.gk-pdetails p{margin:0 0 16px;line-height:1.6;color:#475569}
+</style>
+<style>
+.gk-cod{border-color:#fcd34d!important;background:linear-gradient(120deg,#fffbeb,#fff)!important}
+.gk-noret{border-color:#fca5a5!important;background:linear-gradient(120deg,#fef2f2,#fff)!important}
+#overlay .gk-cod strong{background-image:linear-gradient(100deg,#b45309 35%,#fbbf24 50%,#b45309 65%)}
+#overlay .gk-noret strong{background-image:linear-gradient(100deg,#b91c1c 35%,#fb7185 50%,#b91c1c 65%)}
+#overlay .sheet .detail-sticky-actions .fk-buy-btn{background:linear-gradient(100deg,#ff7a00 30%,#ffc300 50%,#ff3d68 80%)!important;background-size:220% 100%!important;color:#fff!important;border:0!important;border-radius:16px!important;font-size:18px;font-weight:900;box-shadow:0 8px 20px rgba(255,90,40,.4)!important;animation:gkShine 3s linear infinite}
+#overlay .sheet .detail-sticky-actions .fk-buy-btn small{color:#fff}
+.gk-added{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:460px;margin:auto;z-index:100050;padding:3px;border-radius:24px;background:linear-gradient(120deg,#22c55e,#38bdf8,#a855f7,#f43f5e,#fbbf24);box-shadow:0 18px 45px rgba(15,23,42,.3);animation:gkPop .4s cubic-bezier(.2,1.4,.4,1)}
+.gk-added div{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;background:#fff;border-radius:21px;padding:16px}
+.gk-added img{width:72px;height:72px;object-fit:contain}
+.gk-added b{display:block;font-size:19px;color:#15803d}.gk-added span{font-size:14px;color:#334155}
+.gk-added button{grid-column:1/-1;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:900;color:#fff;background:linear-gradient(100deg,#7c3aed,#2563eb)}
+@keyframes gkPop{from{transform:translateY(40px) scale(.85);opacity:0}}
+@media(prefers-reduced-motion:reduce){.gk-added,#overlay .sheet .detail-sticky-actions .fk-buy-btn{animation:none}}
+</style>
+<script>
+(function(){
+  const old=window.addToCart, count=()=>cart.reduce((a,x)=>a+Number(x.qty||0),0);
+  window.addToCart=function(id){
+    const before=count(), result=old.apply(this,arguments);
+    const p=products.find(x=>String(x.id)===String(id));
+    if(p&&count()>before){
+      document.getElementById('toast').style.display='none';
+      document.querySelector('.gk-added')?.remove();
+      const box=document.createElement('section');box.className='gk-added';box.setAttribute('role','status');
+      box.innerHTML=`<div><img src="${p.img||PLACEHOLDER_SVG}" alt=""><span><b>🎉 Added to Cart!</b>${safeText(p.name)} · ${money(p.price)}</span><button type="button">Go to Cart →</button></div>`;
+      box.querySelector('button').onclick=()=>{box.remove();closeSheet();switchView('cart')};
+      document.body.appendChild(box);
+      setTimeout(()=>box.remove(),4000);
+    }
+    return result;
+  };
+})();
+</script>
+<style>
+.detail-wish-btn,.wish-btn{font-size:0!important}
+.detail-wish-btn::before,.wish-btn::before{content:"";display:block;margin:auto;width:28px;height:28px;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY3YTkzIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2Y0MjY0ZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2I4MGYzNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik0xNiAyOUM5IDIzIDIgMTggMiAxMWE3LjUgNy41IDAgMCAxIDE0LTMuOEE3LjUgNy41IDAgMCAxIDMwIDExYzAgNy03IDEyLTE0IDE4eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDc1NTY5IiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=") center/contain no-repeat}
+.wish-btn::before{width:19px;height:19px}
+.detail-wish-btn.active::before,.wish-btn.active::before{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY3YTkzIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2Y0MjY0ZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2I4MGYzNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik0xNiAyOUM5IDIzIDIgMTggMiAxMWE3LjUgNy41IDAgMCAxIDE0LTMuOEE3LjUgNy41IDAgMCAxIDMwIDExYzAgNy03IDEyLTE0IDE4eiIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjYjgwZjM1IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNNyAxMWMwLTMgMi00LjUwMCA0LjUwMC00LjUwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PC9zdmc+");animation:gkBeat .5s ease}
+@keyframes gkBeat{40%{transform:scale(1.35)}}
+.gk-exch{border-color:#c4b5fd!important;background:linear-gradient(120deg,#f5f3ff,#fff)!important}
+#overlay .gk-exch strong{background-image:linear-gradient(100deg,#6d28d9 35%,#a78bfa 50%,#6d28d9 65%)}
+.gk-seller{display:flex;gap:14px;align-items:center;margin:14px;padding:16px;border:1.5px solid #bae6fd;border-radius:18px;background:linear-gradient(120deg,#f0f9ff,#fff);box-shadow:0 6px 18px rgba(2,132,199,.1)}
+.gk-seller svg{width:64px;height:64px;flex:0 0 64px}
+.gk-seller span,.gk-seller small{display:block;font-size:12px;color:#64748b}
+.gk-seller b{display:block;font-size:15px;color:#0f172a}
+.gk-seller i{font-style:normal;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1769c2;color:#fff;font-size:11px}
+</style>
 </body>
 </html>
