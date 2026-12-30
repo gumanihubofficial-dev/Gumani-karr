@@ -1584,12 +1584,30 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
 </style>
 
 <style id="gk-loader-style">
-:root{--gk-loader:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxzdHlsZT4ucnt0cmFuc2Zvcm0tb3JpZ2luOjYwcHggNjBweDthbmltYXRpb246cyAxcyBsaW5lYXIgaW5maW5pdGV9Lnd7c3Ryb2tlLWRhc2hhcnJheToxMDA7c3Ryb2tlLWRhc2hvZmZzZXQ6MTAwO2FuaW1hdGlvbjpkIDEuOHMgZWFzZS1pbi1vdXQgaW5maW5pdGV9Lmt7YW5pbWF0aW9uLWRlbGF5Oi4zc31Aa2V5ZnJhbWVzIHN7dG97dHJhbnNmb3JtOnJvdGF0ZSgzNjBkZWcpfX1Aa2V5ZnJhbWVzIGR7MCV7c3Ryb2tlLWRhc2hvZmZzZXQ6MTAwfTQ1JSw4NSV7c3Ryb2tlLWRhc2hvZmZzZXQ6MH0xMDAle3N0cm9rZS1kYXNob2Zmc2V0Oi0xMDB9fTwvc3R5bGU+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNTQiIHN0cm9rZT0iI2U1ZTdlYiIgc3Ryb2tlLXdpZHRoPSI3Ii8+PGNpcmNsZSBjbGFzcz0iciIgY3g9IjYwIiBjeT0iNjAiIHI9IjU0IiBzdHJva2U9IiMxNzY5YzIiIHN0cm9rZS13aWR0aD0iNyIgcGF0aExlbmd0aD0iMTAwIiBzdHJva2UtZGFzaGFycmF5PSIzMCA3MCIvPjxwYXRoIGNsYXNzPSJ3IiBwYXRoTGVuZ3RoPSIxMDAiIHN0cm9rZT0iIzE5M2I2NiIgc3Ryb2tlLXdpZHRoPSI3IiBkPSJNNTUgNDdDNDcgMzggMjkgNDIgMjkgNjBTNDcgODIgNTcgNzNWNjJINDYiLz48cGF0aCBjbGFzcz0idyBrIiBwYXRoTGVuZ3RoPSIxMDAiIHN0cm9rZT0iI2U4YTAwMCIgc3Ryb2tlLXdpZHRoPSI3IiBkPSJNNzAgNDJWNzhNOTEgNDJMNzAgNjJMOTIgNzgiLz48L3N2Zz4=")}
+:root{--gk-loader:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIyIDMyIDc3IDU2IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxzdHlsZT4ucnt0cmFuc2Zvcm0tb3JpZ2luOjYwcHggNjBweDthbmltYXRpb246cyAxcyBsaW5lYXIgaW5maW5pdGV9Lnd7c3Ryb2tlLWRhc2hhcnJheToxMDA7c3Ryb2tlLWRhc2hvZmZzZXQ6MTAwO2FuaW1hdGlvbjpkIDEuOHMgZWFzZS1pbi1vdXQgaW5maW5pdGV9Lmt7YW5pbWF0aW9uLWRlbGF5Oi4zc31Aa2V5ZnJhbWVzIHN7dG97dHJhbnNmb3JtOnJvdGF0ZSgzNjBkZWcpfX1Aa2V5ZnJhbWVzIGR7MCV7c3Ryb2tlLWRhc2hvZmZzZXQ6MTAwfTQ1JSw4NSV7c3Ryb2tlLWRhc2hvZmZzZXQ6MH0xMDAle3N0cm9rZS1kYXNob2Zmc2V0Oi0xMDB9fTwvc3R5bGU+PHBhdGggY2xhc3M9InciIHBhdGhMZW5ndGg9IjEwMCIgc3Ryb2tlPSIjMTkzYjY2IiBzdHJva2Utd2lkdGg9IjciIGQ9Ik01NSA0N0M0NyAzOCAyOSA0MiAyOSA2MFM0NyA4MiA1NyA3M1Y2Mkg0NiIvPjxwYXRoIGNsYXNzPSJ3IGsiIHBhdGhMZW5ndGg9IjEwMCIgc3Ryb2tlPSIjZThhMDAwIiBzdHJva2Utd2lkdGg9IjciIGQ9Ik03MCA0MlY3OE05MSA0Mkw3MCA2Mkw5MiA3OCIvPjwvc3ZnPg==")}
 .loader.show,#gkBoot{display:flex!important;position:fixed;inset:0;z-index:100000;background:#fff!important;align-items:center;justify-content:center;flex-direction:column}
 .loader>*{display:none!important}
 .loader.show::after,#gkBoot::after{content:"";width:132px;height:132px;background:var(--gk-loader) center/contain no-repeat}
 #ordersContainer .gk-orders-loading{flex-direction:column;min-height:50vh;border:0!important;box-shadow:none!important}
 .gk-orders-loading .gk-mini-spinner{width:110px!important;height:110px!important;border:0!important;animation:none!important;background:var(--gk-loader) center/contain no-repeat}
+</style>
+<style id="gk-fix-2026">
+.loader.show::after,#gkBoot::after{width:min(68vw,300px)!important;height:min(50vw,220px)!important}
+#ordersContainer .gk-orders-loading{min-height:65vh;gap:14px;font-size:22px!important;font-weight:700}
+.gk-orders-loading .gk-mini-spinner{width:min(60vw,260px)!important;height:min(44vw,190px)!important;flex:0 0 auto!important;border-radius:0!important}
+#overlay.order-fullscreen{padding:0!important;align-items:stretch!important}
+#overlay.order-fullscreen .sheet{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;box-sizing:border-box;overflow-x:hidden}
+.fk-order-chips{flex-wrap:wrap}
+.gk-cx{margin:14px 0}
+.gk-cx-step{position:relative;display:flex;gap:14px;padding-bottom:20px}
+.gk-cx-step:not(:last-child)::after{content:"";position:absolute;left:14px;top:30px;bottom:0;width:3px;background:#1769c2}
+.gk-cx-step:last-child{padding-bottom:0}
+.gk-cx-icon{flex:0 0 31px;height:31px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center}
+.gk-cx-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gk-cx-step b{display:block;font-size:14px;color:#0f172a}
+.gk-cx-step small{display:block;font-size:11px;color:#64748b;margin-top:2px}
+.gk-cx-step.is-x .gk-cx-icon{background:#dc2626;box-shadow:0 0 0 5px #fee2e2}
+.gk-cx-step.is-x b,.gk-cx-step.is-x small:first-of-type{color:#dc2626}
 </style>
 </head>
 <body class="fk-theme">
@@ -2545,7 +2563,7 @@ async function openProductDetail(id){
       <div class="fk-trust-strip ${gkIsClothingItem(p)?'fk-clothing-trust':''}">
         ${gkIsClothingItem(p)?'<div class="fk-trust-item"><span class="fk-trust-ico">↔</span><b>3-Day Exchange</b><small>Clothing only · no refund</small></div>':''}
         <div class="fk-trust-item"><span class="fk-trust-ico">💵</span><b>Cash on Delivery</b><small>Pay at doorstep</small></div>
-        <div class="fk-trust-item"><span class="fk-trust-ico">🛵</span><b>25–30 Min*</b><small>Local delivery estimate</small></div>
+        <div class="fk-trust-item"><span class="fk-trust-ico"><svg viewBox="0 0 64 64" width="42" height="42" role="img" aria-label="Delivery boy with parcel" style="vertical-align:middle"><path fill="#1769c2" d="M13 64V46c0-9 8-14 19-14s19 5 19 14v18z"/><circle cx="32" cy="20" r="11" fill="#f2b98a"/><path fill="#e8a000" d="M20 17c0-8 5-13 12-13s12 5 12 13h6v3H20z"/><circle cx="28" cy="23" r="1.5" fill="#193b66"/><circle cx="36" cy="23" r="1.5" fill="#193b66"/><path d="M28 27q4 3 8 0" fill="none" stroke="#193b66" stroke-width="1.5" stroke-linecap="round"/><path fill="#c98a4b" d="M19 40h26v20H19z"/><path fill="#f4d29a" d="M29 40h6v9h-6z"/><circle cx="18" cy="51" r="4" fill="#f2b98a"/><circle cx="46" cy="51" r="4" fill="#f2b98a"/></svg></span><b>25–30 Min*</b><small>Local delivery estimate</small></div>
       </div>
       <div class="seller-panel"><span>SELLER</span><b>${seller}</b><small>${p.category==='Medicines'?'Seller ID: '+safeText(p.sellerCode||'Pending')+' · licence and pharmacist verification required':'Verified local seller'}</small></div>
       <div class="detail-actions detail-sticky-actions">
@@ -3798,7 +3816,7 @@ async function loadCustomerOrders(){
     return;
   }
   if(!db){box.innerHTML='<div class="card">Orders are temporarily unavailable. Please try again.</div>';return;}
-  box.innerHTML='<div class="gk-orders-loading"><span class="gk-mini-spinner" aria-hidden="true"></span><span>Loading your orders...</span></div>';
+  box.innerHTML='<div class="gk-orders-loading"><span class="gk-mini-spinner" aria-hidden="true"></span><span>Loading</span></div>';
   try{
     const snap=await db.collection('gumaniHubOrders').where('customerUid','==',currentUser.uid).get();
     let liveRows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
@@ -3855,13 +3873,13 @@ function renderVerticalTimeline(status, orderObj={}){
   status=canonicalOrderStatus(status);
   if(status==='Cancelled'){
     const hist=orderObj.statusHistory||{};
-    const orderSteps=['Pending','Confirmation Call','Confirmed','Packing','Dispatched','Out for delivery'];
-    const completed=orderSteps.filter(step => hist[step] || (step==='Pending' && (orderObj.createdAt||orderObj.createdAtIso)));
-    const cancelledAt=hist.Cancelled||orderObj.cancelledAt||orderObj.cancelledAtIso;
-    const visibleSteps=completed.length ? completed : ['Pending'];
-    const rows=visibleSteps.map(step=>{
-      const time=hist[step] || (step==='Pending' ? (orderObj.createdAt||orderObj.createdAtIso) : null);
-      return `<div class="gk-cancel-step"><span class="gk-cancel-dot"></span><div><b>${safeText(step)}</b>${time?`<small>${formatDateTime(time)}</small>`:''}</div></div>`;
+    const orderSteps=['Pending','Confirmation Call','Confirmed','Packing','Out for delivery'];
+    const timeOf=step=>hist[step] || (step==='Out for delivery' ? hist.Dispatched : null) || (step==='Pending' ? (orderObj.createdAt||orderObj.createdAtIso) : null);
+    const last=orderSteps.reduce((n,step,i)=>timeOf(step)?i:n,0);
+    const rows=orderSteps.slice(0,last+1).map((step,i)=>{
+      const time=timeOf(step);
+      const name=step==='Out for delivery'?'Dispatched':step;
+      return `<div class="gk-cx-step"><span class="gk-cx-icon">${gkStepIcon(i)}</span><div><b>${name}</b>${time?`<small>${formatDateTime(time)}</small>`:''}</div></div>`;
     }).join('');
     const actor=String(orderObj.cancelledBy||orderObj.cancelledByRole||orderObj.cancelledByType||'').toLowerCase();
     const customerCancelled=actor.includes('customer')||actor.includes('user')||actor.includes('buyer')||
@@ -3869,10 +3887,9 @@ function renderVerticalTimeline(status, orderObj={}){
     const cancellationLabel=customerCancelled?'Cancelled as per your request':'Cancelled by Turbo Shoot';
     const reason=String(orderObj.cancelReason||'').trim();
     const description=String(orderObj.cancelDescription||'').trim();
-    return `<div class="gk-cancel-track">
-      <div class="gk-cancel-line"></div>
+    return `<div class="gk-cx">
       ${rows}
-      <div class="gk-cancel-step is-cancelled"><span class="gk-cancel-dot"></span><div><b>CANCELLED</b><small>${safeText(cancellationLabel)}</small><small>${formatDateTime(cancelledAt)||'Time unavailable'}</small></div></div>
+      <div class="gk-cx-step is-x"><span class="gk-cx-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8zM8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></span><div><b>Cancelled</b><small>${safeText(cancellationLabel)}</small><small>${formatDateTime(cancelledAt)||'Time unavailable'}</small></div></div>
     </div>
     ${(reason && reason.toLowerCase()!=='cancelled by customer')||description?`<div class="gk-cancel-reason"><b>Cancellation Reason</b>${reason && reason.toLowerCase()!=='cancelled by customer'?`<p>${safeText(reason)}</p>`:''}${description?`<small>${safeText(description)}</small>`:''}</div>`:''}`;
   }
@@ -3886,7 +3903,7 @@ function renderVerticalTimeline(status, orderObj={}){
   }
   const stageDuration=durations[Math.min(idx,4)]*60*1000;
   const scene=status==='Delivered'
-    ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">DELIVERY COMPLETE</div><div class="gk-scene-title">Parcel handed over safely</div></div><span style="font-size:27px">✨</span></div><div class="gk-scene-art"><span class="gk-scene-emoji person">🧑🏻‍💼</span><span style="font-size:31px">📦</span><span class="gk-scene-emoji person">🧑🏽‍💼</span></div></div>`
+    ? ''
     : status==='Out for delivery'
       ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">ON THE WAY TO YOU</div><div class="gk-scene-title">Your rider is bringing the parcel</div></div><span style="font-size:25px">📍</span></div><div class="gk-scene-art"><span class="gk-scene-emoji person">🧑🏻‍✈️</span><span class="gk-scene-emoji">🛵</span><span class="gk-scene-emoji small">📦</span><div class="gk-scene-road"></div><span class="gk-parcel-runner">📦</span></div></div>`
       : status==='Packing'
@@ -4040,7 +4057,7 @@ async function openOrderDetails(orderId){
          const pid=it.productId||it.id||'';const prod=products.find(p=>p.id===pid)||{};
          const img=getOrderCatalogImage(it,prod);
          const description=it.description||prod.description||it.shortDescription||'';
-         return `<div class="gk-order-product-clean"><img src="${img}" alt="${safeText(it.name||'Product')}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"><div><b>${safeText(it.name||'Product')}</b>${description?`<p>${safeText(description)}</p>`:''}<small>Qty: ${Number(it.qty||1)} · ${money(Number(it.price||0)*Number(it.qty||1))}</small></div></div>`;
+         return `<div class="gk-order-product-clean" data-pid="${prod.id?safeText(prod.id):''}" onclick="gkOpenOrdered(this.dataset.pid)"><img src="${img}" alt="${safeText(it.name||'Product')}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"><div><b>${safeText(it.name||'Product')}</b>${description?`<p>${safeText(description)}</p>`:''}<small>Qty: ${Number(it.qty||1)} · ${money(Number(it.price||0)*Number(it.qty||1))}</small></div></div>${prod.id&&prod.active!==false&&!prod.pricePending?`<button type="button" class="btnprimary gk-again" data-pid="${safeText(prod.id)}" onclick="buyNow(this.dataset.pid)">Buy Again · ${money(prod.price)}</button>`:''}`;
        }).join('')}
        <div class="gk-order-detail-total"><span>Order Total</span><b>${money(o.subtotal||0)}</b></div>
        ${status==='Delivered'?(o.items||[]).map(it=>{const pid=it.productId||it.id||'';const name=it.name||'Product';const exchangeAction=gkIsClothingItem(it)?gkClothingReturnAction(o,it,orderReturns):'';return `<section class="gk-after-delivery-actions"><div class="gk-after-delivery-product"><b>${safeText(name)}</b><small>Delivered order support</small></div><div class="gk-after-delivery-buttons">${exchangeAction?`<div class="gk-exchange-mini">${exchangeAction}</div>`:''}<button type="button" class="gk-help-btn" onclick="openGkProductHelp('${safeText(o.id)}','${safeText(pid)}','${safeText(name)}')">Need Help <span>›</span></button></div></section>`;}).join(''):''}
@@ -5210,5 +5227,57 @@ html,body{max-width:100%;overflow-x:clip!important}
 @keyframes gkFall{to{transform:translateY(105vh) rotate(720deg)}}
 </style>
 <script id="gk-congrats-js">window.startPatakhaFireworks=function(){};</script>
+<style id="gk-product-full">
+/* प्रोडक्ट पेज: Flipkart जैसा पूरा फ़ुल स्क्रीन */
+#overlay.product-detail-fullscreen{padding:0!important;align-items:stretch!important;background:#fff!important}
+#overlay.product-detail-fullscreen .sheet{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;border-radius:0!important;overflow-x:hidden}
+#overlay.product-detail-fullscreen .sheethead{padding:10px 14px!important;margin:0!important}
+#overlay.product-detail-fullscreen .sheethead h2{font-size:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#overlay.product-detail-fullscreen .detail-hero-image{width:100%!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#f5f5f5}
+#overlay.product-detail-fullscreen .detail-hero-image .detail-image{display:block;width:100%!important;height:auto!important;aspect-ratio:3/4;max-height:68dvh!important;object-fit:contain;border-radius:0!important}
+#overlay.product-detail-fullscreen .detail-content{padding:14px 16px!important}
+#overlay.product-detail-fullscreen .detail-sticky-actions{bottom:0!important;margin:0 -16px!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom))!important}
+#overlay.product-detail-fullscreen .fk-buy-btn{background:#ffd814!important;color:#111827!important;border:0!important}
+</style>
+<style>
+#overlay.checkout-full{padding:0!important;align-items:stretch!important}
+#overlay.checkout-full .sheet{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;box-sizing:border-box;overflow:hidden auto}
+.gk-order-product-clean{cursor:pointer}
+.gk-again{width:100%;margin:6px 0 12px}
+</style>
+<script>
+(function(){
+  const ov=document.getElementById('overlay'), title=()=>document.getElementById('sheetTitle').textContent;
+  const open=window.openSheet, close=window.closeSheet;
+  window.openSheet=function(t,d,b){
+    const full=String(t).startsWith('Checkout');
+    if(full) ov.classList.remove('order-fullscreen','product-detail-fullscreen','auth-fullscreen');
+    ov.classList.toggle('checkout-full',full);
+    open(t,d,b);
+    if(full) ov.querySelector('.sheet').scrollTop=0;
+  };
+  window.closeSheet=function(){ov.classList.remove('checkout-full');close()};
+  window.gkOpenOrdered=function(id){
+    if(!id){toast('This product is not available now');return;}
+    ov.classList.remove('order-fullscreen');
+    openProductDetail(id);
+  };
+  // phone back button
+  let wasOpen=false, skip=false;
+  new MutationObserver(()=>{
+    const isOpen=ov.classList.contains('show');
+    if(isOpen===wasOpen) return;
+    wasOpen=isOpen;
+    if(isOpen) history.pushState({gkSheet:1},'');
+    else if(history.state&&history.state.gkSheet){skip=true;history.back();}
+  }).observe(ov,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('popstate',()=>{
+    if(skip){skip=false;return;}
+    if(!ov.classList.contains('show')) return;
+    if(title().includes('Step 3')){history.pushState({gkSheet:1},'');renderAddressStep();}
+    else closeSheet();
+  });
+})();
+</script>
 </body>
 </html>
