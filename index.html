@@ -2575,7 +2575,7 @@ async function openProductDetail(id){
       <section class="suggested-products"><div class="gk-sim-head"><h3>Similar Products</h3><button type="button" aria-label="Scroll to more products" onclick="this.closest('section').querySelector('.gk-sim-row').scrollBy({left:300,behavior:'smooth'})">→</button></div><div class="gk-sim-row">${suggestions.map(x=>`<button type="button" class="gk-sim" onclick="openProductDetail('${x.id}')"><img loading="lazy" src="${x.img||PLACEHOLDER_SVG}" alt="${safeText(x.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'"><b>${safeText(x.name)}</b>${x.mrp>x.price?`<em>${Math.round((x.mrp-x.price)/x.mrp*100)}% OFF</em>`:''}<span>${x.mrp>x.price?`<s>${money(x.mrp)}</s> `:''}<strong>${money(x.price)}</strong></span></button>`).join('')||'<p>More products coming soon.</p>'}</div></section>
       <details class="gk-pdetails"><summary>Product Details</summary><p>${safeText(productDescription(p))}</p></details>
       <div class="gk-seller"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#e0f2fe"/><path fill="#fff" stroke="#1e3a8a" stroke-width="2" d="M14 28h36v24H14z"/><path fill="#1e3a8a" d="M15 13h34l5 11H10z"/><path fill="#ef4444" d="M10 24h11v4a5.5 5.5 0 0 1-11 0z"/><path fill="#fbbf24" d="M21 24h11v4a5.5 5.5 0 0 1-11 0z"/><path fill="#ef4444" d="M32 24h11v4a5.5 5.5 0 0 1-11 0z"/><path fill="#fbbf24" d="M43 24h11v4a5.5 5.5 0 0 1-11 0z"/><path fill="#1769c2" d="M27 38h10v14H27z"/><path fill="#bae6fd" d="M17 38h7v7h-7zM40 38h7v7h-7z"/></svg><div><span>Sold by</span><b>${seller} ${p.category==='Medicines'?'':'<i aria-hidden="true">✔</i>'}</b><small>${p.category==='Medicines'?'Seller ID: '+safeText(p.sellerCode||'Pending')+' · licence and pharmacist verification required':'Verified local seller'}</small></div></div>
-      <div class="review-section"><h3>Verified Customer Ratings &amp; Reviews</h3><div id="productReviews-${p.id}" class="product-live-reviews"><p class="empty-reviews">Loading customer reviews...</p></div></div>
+      <div class="review-section"><h3>Verified Customer Ratings &amp; Reviews</h3><div id="productReviews-${p.id}" class="product-live-reviews"><p class="empty-reviews gk-cartload">Loading customer reviews...</p></div></div>
     </div>
   </div>`);
   document.getElementById('overlay').classList.add('product-detail-fullscreen');
@@ -3296,7 +3296,7 @@ function renderAddressStep(){
       <div style="font-size:11px;color:#475569;margin-bottom:9px">Use your current GPS location. The delivery pin cannot be moved manually.</div>
       <button type="button" id="gkUseGps" class="btnprimary" style="width:100%;margin-bottom:8px">◎ Use My Current Location</button>
       <div id="gkCustomerMap" style="height:260px;width:100%;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;background:#e2e8f0"></div>
-      <div id="gkGpsStatus" style="font-size:11px;color:#475569;margin-top:8px">Map is loading…</div>
+      <div id="gkGpsStatus" style="font-size:11px;color:#475569;margin-top:8px"><span class="gk-cartload">Map is loading…</span></div>
       <button type="button" id="gkConfirmGps" class="gk-confirm-location" style="width:100%;margin-top:10px;min-height:58px" disabled>
         
         <span class="gk-confirm-copy"><strong>CONFIRM LOCATION</strong><small>Calculate road distance and delivery charge</small></span>
@@ -3717,7 +3717,7 @@ function renderCustomerOrdersFromCache(){
     const st=canonicalOrderStatus(o.status||'Pending');
     const done=st==='Delivered'||st==='Cancelled';
     const dt=st==='Delivered'?gkTrackingDate(o.deliveredAt||o.statusHistory?.Delivered):st==='Cancelled'?gkTrackingDate(o.cancelledAt||o.cancelledAtIso||o.statusHistory?.Cancelled):null;
-    let title=st==='Out for delivery'?(o.deliveryOutcome==='Cancelled'?'Delivery cancelled':o.deliveryOutcome==='Delivery Failed'?'Delivery failed':'Out for delivery'):st;
+    let title=st==='Out for delivery'?(o.deliveryOutcome==='Cancelled'?'Delivery cancelled':o.deliveryOutcome==='Delivery Failed'?'Delivery failed':'Dispatched'):st;
     if(done&&dt) title+=' on '+dt.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'});
     const cls=st==='Cancelled'?'cancelled':(st==='Delivered'||st==='Out for delivery')?'delivered':'';
     const old=done?gkOrderStatusAgeClass(o,st):'';
@@ -3869,7 +3869,7 @@ function gkStepIcon(i){
     'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
     'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM8.5 12l2.5 2.5 4.5-5',
     'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
-    'M2 6h12v10H2zM14 9h4l4 4v3h-8M6 16a2 2 0 1 0 .1 0M18 16a2 2 0 1 0 .1 0',
+    'M8 2.500a2 2 0 1 0 .1 0M7 8l-1 7 3 3v4M6 15l-2 7M7 9l4 3h3M11 10h5v5h-5zM19 22V4h3v18',
     'M3 11l9-8 9 8v10H3zM8 14l3 3 5-6'][i]||'';
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 }
@@ -3911,7 +3911,7 @@ function renderVerticalTimeline(status, orderObj={}){
   const scene=status==='Delivered'
     ? ''
     : status==='Out for delivery'
-      ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">OUT FOR DELIVERY</div><div class="gk-scene-title">Delivery boy parcel lekar aapke ghar aa raha hai</div></div></div><svg class="gk-walk" viewBox="0 0 320 150" role="img" aria-label="Delivery boy bringing your parcel home"><rect width="320" height="150" rx="14" fill="#e0f2fe"/><rect y="128" width="320" height="22" fill="#94a3b8"/><path fill="#fde8c8" d="M232 62h70v66h-70z"/><path fill="#b91c1c" d="M224 66l43-34 43 34z"/><path fill="#7c2d12" d="M256 90h22v38h-22z"/><path fill="#bfe3f5" d="M238 78h13v14h-13zM284 78h12v14h-12z"/><g class="gk-boy"><path class="gk-leg" d="M60 96v31" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/><path class="gk-leg two" d="M60 96v31" stroke="#334155" stroke-width="8" stroke-linecap="round"/><path fill="#1769c2" d="M48 62q12-8 24 0v38H48z"/><circle cx="60" cy="46" r="12" fill="#f2b98a"/><path fill="#e8a000" d="M48 43q1-15 12-15t12 13h8v4H48z"/><circle cx="66" cy="48" r="1.6" fill="#193b66"/><path fill="#c98a4b" d="M70 68h30v25H70z"/><path fill="#f4d29a" d="M82 68h6v11h-6z"/><path d="M57 70l8 18h17" fill="none" stroke="#f2b98a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>`
+      ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">DISPATCHED</div><div class="gk-scene-title">Delivery boy parcel lekar aapke ghar aa raha hai</div></div></div><svg class="gk-walk" viewBox="0 0 320 150" role="img" aria-label="Delivery boy bringing your parcel home"><rect width="320" height="150" rx="14" fill="#e0f2fe"/><rect y="128" width="320" height="22" fill="#94a3b8"/><path fill="#fde8c8" d="M232 62h70v66h-70z"/><path fill="#b91c1c" d="M224 66l43-34 43 34z"/><path fill="#7c2d12" d="M256 90h22v38h-22z"/><path fill="#bfe3f5" d="M238 78h13v14h-13zM284 78h12v14h-12z"/><g class="gk-boy"><path class="gk-leg" d="M60 96v31" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/><path class="gk-leg two" d="M60 96v31" stroke="#334155" stroke-width="8" stroke-linecap="round"/><path fill="#1769c2" d="M48 62q12-8 24 0v38H48z"/><circle cx="60" cy="46" r="12" fill="#f2b98a"/><path fill="#e8a000" d="M48 43q1-15 12-15t12 13h8v4H48z"/><circle cx="66" cy="48" r="1.6" fill="#193b66"/><path fill="#c98a4b" d="M70 68h30v25H70z"/><path fill="#f4d29a" d="M82 68h6v11h-6z"/><path d="M57 70l8 18h17" fill="none" stroke="#f2b98a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>`
       : status==='Packing'
         ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">CAREFULLY PACKED</div><div class="gk-scene-title">Your order is being prepared</div></div><span style="font-size:25px">🧾</span></div><div class="gk-scene-art"><span class="gk-scene-emoji">📦</span><span class="gk-scene-emoji small">🛍️</span><span class="gk-scene-emoji small">✨</span></div></div>`
         : status==='Confirmed'
@@ -3929,7 +3929,7 @@ function renderVerticalTimeline(status, orderObj={}){
   const dispatchedRiderName=String(orderObj.dispatchedRiderName||orderObj.dispatchRiderName||orderObj.deliveryPartnerName||orderObj.riderName||'').trim();
   const dispatchedRiderPhone=String(orderObj.dispatchedRiderPhone||orderObj.dispatchRiderPhone||orderObj.deliveryPartnerPhone||orderObj.riderPhone||'').trim();
   const dispatchTime=gkTrackingDate(hist['Out for delivery']||hist.Dispatched||orderObj.dispatchedAt||orderObj.outForDeliveryAt);
-  const partner=(status==='Out for delivery')?`<div class="gk-partner-card"><div class="gk-partner-avatar">🧑🏻‍✈️</div><div class="gk-partner-info"><b>${safeText(dispatchedRiderName||'Rider details not yet synced')}</b><small>Delivery partner · dispatched this order</small>${dispatchedRiderPhone?`<a href="tel:${safeText(dispatchedRiderPhone)}">Call · ${safeText(dispatchedRiderPhone)}</a>`:'<small>Contact number will appear when rider dispatch details are saved.</small>'}${dispatchTime?`<small>Out for delivery · ${gkTrackingClock(dispatchTime)}</small>`:''}</div></div>`:'';
+  const partner=(status==='Out for delivery')?`<div class="gk-partner-card"><div class="gk-partner-avatar">🧑🏻‍✈️</div><div class="gk-partner-info"><b>${safeText(dispatchedRiderName||'Rider details not yet synced')}</b><small>Delivery partner · dispatched this order</small>${dispatchedRiderPhone?`<a href="tel:${safeText(dispatchedRiderPhone)}">Call · ${safeText(dispatchedRiderPhone)}</a>`:'<small>Contact number will appear when rider dispatch details are saved.</small>'}${dispatchTime?`<small>Dispatched · ${gkTrackingClock(dispatchTime)}</small>`:''}</div></div>`:'';
   const baseTime=created||currentStart;
   const timelineSteps=ORDER_STEPS.map((step,i)=>{
     let tsVal=hist[step];
@@ -3948,7 +3948,7 @@ function renderVerticalTimeline(status, orderObj={}){
       : (i===idx
           ? `In progress · Est. completion ${gkTrackingClock(estimated)}`
           : `Estimated · ${gkTrackingClock(estimated)}`);
-    return `<div class="fk-vstep ${cls}"><span class="fk-vdot">${gkStepIcon(i)}</span><b>${step}</b><small>${details[i]||''}</small><span class="fk-vstep-time">${label||'Time estimate unavailable'}</span></div>`;
+    return `<div class="fk-vstep ${cls}"><span class="fk-vdot">${gkStepIcon(i)}</span><b>${step==='Out for delivery'?'Dispatched':step}</b><small>${details[i]||''}</small><span class="fk-vstep-time">${label||'Time estimate unavailable'}</span></div>`;
   }).join('');
   const timeline=`<div class="fk-vtimeline" data-stage-index="${idx}" data-stage-start="${currentStart?currentStart.getTime():0}" data-stage-duration="${stageDuration}"><div class="fk-vtimeline-fill"></div>${timelineSteps}</div>`;
   setTimeout(gkUpdateVerticalTimeline,0);
@@ -4414,13 +4414,13 @@ function openProfileSection(sec){
         <div class="mega-coin-badge" style="font-size:18px;padding:10px 18px;margin-bottom:10px"><span class="mega-coin-bolt" style="width:28px;height:28px;font-size:15px">⚡</span> ${coins}</div>
         <p style="font-size:12px;color:#15803d;font-weight:800">Available value: ₹${coins} · 1 Coin = ₹1</p>
         <p style="font-size:11px;color:#64748b;margin-top:8px">Delivery rewards are credited 5 minutes after successful delivery and expire 15 days after credit.</p>
-      </div><div id="megaCoinTransactions" style="padding:8px 0;text-align:center;color:#64748b;font-size:12px">Loading Mega Coin transactions...</div>
+      </div><div id="megaCoinTransactions" style="padding:8px 0;text-align:center;color:#64748b;font-size:12px"><span class="gk-cartload">Loading Mega Coin transactions...</span></div>
     `);
     loadMegaCoinTransactions();
     return;
   }
   if(sec === 'payments'){
-    openSheet('Payment History', 'Your order payments and Mega Coin usage', '<div id="paymentHistoryList" style="padding:8px 0;text-align:center;color:#64748b;font-size:12px">Loading payment history...</div>');
+    openSheet('Payment History', 'Your order payments and Mega Coin usage', '<div id="paymentHistoryList" style="padding:8px 0;text-align:center;color:#64748b;font-size:12px"><span class="gk-cartload">Loading payment history...</span></div>');
     loadMegaCoinPaymentHistory();
     return;
   }
@@ -5566,7 +5566,7 @@ body .header .brandtag,body .header .eta-label{color:#ffd84d!important}
   'YOUR NEIGHBOURHOOD STORE':'आपकी अपनी दुकान','Everything for your home, delivered to your door':'घर का सारा सामान, आपके दरवाज़े तक','Groceries, fresh fruits, restaurant meals and local services — all in one place.':'किराना, ताज़े फल, रेस्टोरेंट का खाना और लोकल सेवाएँ — सब एक जगह।','Shop Now':'अभी खरीदें','delivery estimate':'डिलीवरी (अनुमान)','Cash':'कैश','on delivery':'डिलीवरी पर','open daily':'रोज़ खुला',
   'Still looking for these?':'क्या आप इन्हें ढूँढ रहे हैं?','Top selling deals with big discounts':'सबसे ज़्यादा बिकने वाले ऑफ़र','Shop by Category':'कैटेगरी से खरीदें','Choose a category to explore products':'सामान देखने के लिए कैटेगरी चुनें','Popular Grocery Picks':'लोकप्रिय किराना सामान','Clothing & Fashion':'कपड़े और फ़ैशन','Popular Brands':'लोकप्रिय ब्रांड','Restaurant Favourites':'रेस्टोरेंट की पसंद','Show More Products':'और सामान दिखाएँ','All Categories':'सभी कैटेगरी',
   'Fresh Fruits':'ताज़े फल','Fresh Vegetables':'ताज़ी सब्ज़ियाँ','Atta & Flour':'आटा','Rice & Dal':'चावल और दाल','Oil & Ghee':'तेल और घी','Dairy & Eggs':'दूध और अंडे',
-  'My Orders':'मेरे ऑर्डर','Filters':'फ़िल्टर','All':'सभी','Active':'चालू','Delivered':'डिलीवर हुआ','Cancelled':'रद्द','Pending':'लंबित','Cancel Order':'ऑर्डर रद्द करें','Order Total':'कुल रकम','Order Date':'ऑर्डर की तारीख','Cancelled Date':'रद्द होने की तारीख','Delivered Date':'डिलीवरी की तारीख','Tracking ID':'ट्रैकिंग आईडी','More ▼':'और देखें ▼','Less ▲':'कम देखें ▲'};
+  'My Orders':'मेरे ऑर्डर','Filters':'फ़िल्टर','All':'सभी','Active':'चालू','Delivered':'डिलीवर हुआ','Cancelled':'रद्द','Pending':'लंबित','Dispatched':'रवाना हुआ','Cancel Order':'ऑर्डर रद्द करें','Order Total':'कुल रकम','Order Date':'ऑर्डर की तारीख','Cancelled Date':'रद्द होने की तारीख','Delivered Date':'डिलीवरी की तारीख','Tracking ID':'ट्रैकिंग आईडी','More ▼':'और देखें ▼','Less ▲':'कम देखें ▲'};
   let lang='en';try{lang=localStorage.getItem('gkLang')||'en';}catch(e){}
   const skip='script,style,#sheetTitle,[data-noi18n],option,textarea';
   function walk(){
@@ -5589,8 +5589,8 @@ body .header .brandtag,body .header .eta-label{color:#ffd84d!important}
 </script>
 <style id="gk-shine">
 button[onclick="switchView('categories')"].btnprimary,#view-home .hero-cta,#loginBtn,.auth-options button:not(.auth-tab):not(.auth-forgot):not(.auth-google),.overlay.auth-fullscreen .btnprimary{position:relative;overflow:hidden;border:0!important;background:linear-gradient(110deg,#ff8a00,#ffd21f 45%,#ff5e62)!important;color:#102a4c!important;font-weight:800!important;border-radius:16px!important;box-shadow:0 8px 22px #ff8a0066!important}
-button[onclick="switchView('categories')"].btnprimary::after,#view-home .hero-cta::after,#loginBtn::after,.auth-options button:not(.auth-tab):not(.auth-forgot)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,#ffffffc0,transparent);transform:skewX(-20deg);animation:gkShine 2.4s ease-in-out infinite;pointer-events:none}
-@keyframes gkShine{0%,40%{left:-60%}100%{left:130%}}
+button[onclick="switchView('categories')"].btnprimary::after,#view-home .hero-cta::after,#loginBtn::after,.auth-options button:not(.auth-tab):not(.auth-forgot)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,#ffffffc0,transparent);transform:skewX(-20deg);animation:gkSweep 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes gkSweep{0%,40%{left:-60%}100%{left:130%}}
 .overlay.auth-fullscreen .sheet{background:linear-gradient(180deg,#0b1f3d 0,#1d5a9c 150px,#f4f8ff 151px)!important}
 .overlay.auth-fullscreen .sheethead{border:0!important}
 .overlay.auth-fullscreen .sheethead h2,.overlay.auth-fullscreen .sheetdesc{color:#fff!important}
@@ -5604,7 +5604,7 @@ button[onclick="switchView('categories')"].btnprimary::after,#view-home .hero-ct
 <style id="gk-team-google">
 .auth-options .auth-google,button[onclick="openAuthOptions()"].btnprimary{position:relative;overflow:hidden;width:100%!important;max-width:340px!important;min-height:62px!important;margin-inline:auto!important;font-size:17px!important;font-weight:800!important;color:#102a4c!important;border:3px solid transparent!important;border-radius:20px!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(100deg,#4285f4,#ea4335,#fbbc05,#34a853) border-box!important;animation:gkAura 2.2s ease-in-out infinite}
 .auth-options .auth-google{max-width:100%!important}
-button[onclick="openAuthOptions()"].btnprimary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,#4285f455,transparent);transform:skewX(-20deg);animation:gkShine 2.4s ease-in-out infinite;pointer-events:none}
+button[onclick="openAuthOptions()"].btnprimary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,#4285f455,transparent);transform:skewX(-20deg);animation:gkSweep 2.4s ease-in-out infinite;pointer-events:none}
 .auth-options .auth-google::after{background:linear-gradient(90deg,transparent,#4285f455,transparent)!important}
 @keyframes gkAura{0%,100%{box-shadow:0 0 6px #4285f455}50%{box-shadow:0 0 22px 4px #4285f4aa}}
 #founderIntro{background:radial-gradient(circle at 15% 12%,#ffd84d38,transparent 35%),radial-gradient(circle at 90% 85%,#22d3ee33,transparent 40%),repeating-linear-gradient(45deg,#ffffff07 0 2px,transparent 2px 18px),linear-gradient(160deg,#060d1f,#14234a 55%,#2a1454)!important}
@@ -5619,6 +5619,22 @@ button[onclick="openAuthOptions()"].btnprimary::after{content:"";position:absolu
 #founderIntro .founder-role,#founderIntro .founder-company{color:#fff!important;background:transparent!important}
 @keyframes gkName{to{background-position:-220% center}}
 @media(prefers-reduced-motion:reduce){#founderIntro .founder-name,.auth-google{animation:none!important}}
+</style>
+<style id="gk-cart-loader">:root{--gk-loader:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMTQwIj48c3R5bGU+CmcscGF0aHthbmltYXRpb246Mi4ycyBpbmZpbml0ZSBib3RofQouYXthbmltYXRpb24tbmFtZTphfS5ie2FuaW1hdGlvbi1uYW1lOmJ9LmN7YW5pbWF0aW9uLW5hbWU6Y30ucnthbmltYXRpb24tbmFtZTpyfS5ze2FuaW1hdGlvbi1uYW1lOnM7b3BhY2l0eTowfQpAa2V5ZnJhbWVzIGF7MCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVkoLTExMHB4KX0xNCV7dHJhbnNmb3JtOm5vbmV9MTgle3RyYW5zZm9ybTp0cmFuc2xhdGVZKC02cHgpfTIyJSwxMDAle3RyYW5zZm9ybTpub25lfX0KQGtleWZyYW1lcyBiezAlLDE0JXt0cmFuc2Zvcm06dHJhbnNsYXRlWSgtMTEwcHgpfTI4JXt0cmFuc2Zvcm06bm9uZX0zMiV7dHJhbnNmb3JtOnRyYW5zbGF0ZVkoLTZweCl9MzYlLDEwMCV7dHJhbnNmb3JtOm5vbmV9fQpAa2V5ZnJhbWVzIGN7MCUsMjgle3RyYW5zZm9ybTp0cmFuc2xhdGVZKC0xMTBweCl9NDIle3RyYW5zZm9ybTpub25lfTQ2JXt0cmFuc2Zvcm06dHJhbnNsYXRlWSgtNnB4KX01MCUsMTAwJXt0cmFuc2Zvcm06bm9uZX19CkBrZXlmcmFtZXMgcnswJXt0cmFuc2Zvcm06dHJhbnNsYXRlWCgtMjAwcHgpO2FuaW1hdGlvbi10aW1pbmctZnVuY3Rpb246ZWFzZS1vdXR9OCUsMTMle3RyYW5zZm9ybTpub25lfTE1JXt0cmFuc2Zvcm06dHJhbnNsYXRlWSgzcHgpfTE4JSwyNyV7dHJhbnNmb3JtOm5vbmV9Mjkle3RyYW5zZm9ybTp0cmFuc2xhdGVZKDNweCl9MzIlLDQxJXt0cmFuc2Zvcm06bm9uZX00MyV7dHJhbnNmb3JtOnRyYW5zbGF0ZVkoM3B4KX00NiUsNTgle3RyYW5zZm9ybTpub25lfTY4JXt0cmFuc2Zvcm06dHJhbnNsYXRlWCgtMTJweCkgc2tld1goNWRlZyk7YW5pbWF0aW9uLXRpbWluZy1mdW5jdGlvbjplYXNlLWlufTg0JSwxMDAle3RyYW5zZm9ybTp0cmFuc2xhdGVYKDIyMHB4KSBza2V3WCgtOWRlZyl9fQpAa2V5ZnJhbWVzIHN7MCUsNjYle29wYWNpdHk6MH03NCV7b3BhY2l0eToxfTkwJSwxMDAle29wYWNpdHk6MH19Cjwvc3R5bGU+CjxwYXRoIGQ9Ik0yMCAxMzBIMTgwIiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxwYXRoIGNsYXNzPSJzIiBkPSJNMjAgNzBINzBNOCA4Nkg2Mk0yOCAxMDJINzIiIHN0cm9rZT0iIzE3NjljMiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgY2xhc3M9InIiPgo8ZyBjbGFzcz0iYSI+PHJlY3QgeD0iNzIiIHk9IjUwIiB3aWR0aD0iMjAiIGhlaWdodD0iMzYiIHJ4PSI0IiBmaWxsPSIjMzhiZGY4Ii8+PHJlY3QgeD0iNzYiIHk9IjQzIiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgZmlsbD0iIzEwMmE0YyIvPjxyZWN0IHg9IjcyIiB5PSI2MiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZmZmIi8+PC9nPgo8ZyBjbGFzcz0iYiI+PGNpcmNsZSBjeD0iMTA3IiBjeT0iNzAiIHI9IjEzIiBmaWxsPSIjZWY0NDQ0Ii8+PHBhdGggZD0iTTEwNyA1OHEyLTEwIDEyLTktMiA5LTEyIDkiIGZpbGw9IiMyMmM1NWUiLz48L2c+CjxnIGNsYXNzPSJjIj48cGF0aCBkPSJNMTIyIDUyaDIybDQgMzRoLTMweiIgZmlsbD0iI2Y1OWUwYiIvPjxyZWN0IHg9IjEyNiIgeT0iNjIiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiNmZmYiLz48L2c+CjxwYXRoIGQ9Ik00MiA1Nkg1N0w3MCAxMDhIMTQyIiBmaWxsPSJub25lIiBzdHJva2U9IiMxMDJhNGMiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik02MSA3MkgxNTdMMTQ0IDk4SDY3WiIgZmlsbD0iI2ZmZDg0ZCIgc3Ryb2tlPSIjMTAyYTRjIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNpcmNsZSBjeD0iODAiIGN5PSIxMjAiIHI9IjkiIGZpbGw9IiMxMDJhNGMiLz48Y2lyY2xlIGN4PSIxMzQiIGN5PSIxMjAiIHI9IjkiIGZpbGw9IiMxMDJhNGMiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjEyMCIgcj0iMyIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjEzNCIgY3k9IjEyMCIgcj0iMyIgZmlsbD0iI2ZmZiIvPgo8L2c+PC9zdmc+")}</style>
+<style id="gk-fit">
+#overlay .sheet .detail-sticky-actions .fk-add-btn{animation:none!important;transform:none!important;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff!important;color:#102a4c!important;border:2px solid #102a4c!important;border-radius:16px!important;font-weight:900}
+#overlay .sheet .detail-sticky-actions .fk-add-btn::before{content:"";flex:0 0 28px;height:28px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M4%208h7l6%2024h21%22%20fill%3D%22none%22%20stroke%3D%22%23102a4c%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M13%2015h31l-5%2013H16.500z%22%20fill%3D%22%23ffd84d%22%20stroke%3D%22%23102a4c%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2240%22%20r%3D%223.5%22%20fill%3D%22%23102a4c%22/%3E%3Ccircle%20cx%3D%2235%22%20cy%3D%2240%22%20r%3D%223.5%22%20fill%3D%22%23102a4c%22/%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%2211%22%20r%3D%229%22%20fill%3D%22%2316a34a%22/%3E%3Cpath%20d%3D%22M37%207v8M33%2011h8%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
+#founderIntro .founder-card{padding:8px 8px 12px!important}
+#founderIntro .founder-card img{display:block;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:3/4!important;object-fit:cover!important;object-position:center top!important;padding:0!important;background:transparent!important;border-radius:15px!important}
+#founderIntro .founder-card:nth-child(1)::before,#founderIntro .founder-card:nth-child(2)::before{content:""!important;display:block;width:34px;height:34px;margin:0 auto 6px;background:center/contain no-repeat}
+#founderIntro .founder-card:nth-child(1)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M24%203l18%207v12c0%2012-8%2020-18%2023C14%2042%206%2034%206%2022V10z%22%20fill%3D%22%230ea5e9%22%20stroke%3D%22%23a5f3fc%22%20stroke-width%3D%222.500%22/%3E%3Cpath%20d%3D%22M15%2024l6%206%2012-13%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+#founderIntro .founder-card:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M6%2014l10%209%208-15%208%2015%2010-9-4%2024H10z%22%20fill%3D%22%23ffd84d%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2240%22%20width%3D%2228%22%20height%3D%225%22%20rx%3D%222%22%20fill%3D%22%23f59e0b%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2229%22%20r%3D%224%22%20fill%3D%22%23ef4444%22/%3E%3C/svg%3E")}
+</style>
+<style id="gk-cartload">.gk-cartload{display:block;text-align:center}.gk-cartload::before{content:"";display:block;width:150px;height:105px;margin:0 auto 4px;background:var(--gk-loader) center/contain no-repeat}</style>
+<style id="gk-row-arrow">
+#view-orders #ordersContainer .gk-fk-list>button.gk-fk-row{position:relative;padding:16px 46px 16px 16px!important}
+#view-orders #ordersContainer .gk-fk-row .gk-fk-text{min-width:0}
+#view-orders #ordersContainer .gk-fk-row::after{content:"";position:absolute;right:24px;top:50%;width:9px;height:9px;margin-top:-5px;border:solid #475569;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
 </style>
 </body>
 </html>
