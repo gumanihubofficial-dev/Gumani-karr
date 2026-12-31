@@ -5114,6 +5114,7 @@ function restaurantPoster(r){
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg).replace(/'/g,'%27');
 }
 function restaurantPhoto(r){return r.imageUrl||restaurantPoster(r)}
+window.gkRestaurants=()=>restaurantData;
 function drawRestaurants(){const grid=document.getElementById('foodGrid');if(!grid)return;const q=(document.getElementById('searchInput')?.value||'').trim().toLowerCase();if(!selectedRestaurant){const rows=restaurantData.filter(r=>!q||`${r.name} ${r.place}`.toLowerCase().includes(q));grid.innerHTML=rows.map(r=>`<article class="restaurant"><div class="foodphoto"><span class="foodbadge">${esc(r.place.toUpperCase())}</span><img loading="lazy" src="${restaurantPhoto(r)}" alt="${esc(r.name)}" onerror="this.onerror=null;this.src='${restaurantPhoto({...r,imageUrl:''})}'"></div><div class="foodinfo"><div class="foodname">${esc(r.name)}</div><div class="fooddesc">${esc(r.place)}${r.category?' · '+esc(r.category):''}</div><div class="foodmeta"><span>Restaurant Menu</span><span>Local Partner</span></div><button class="foodbuy" onclick="window.gkOpenRestaurant('${r.id}')">VIEW FOOD MENU</button></div></article>`).join('')||'<p>No restaurant found.</p>';return}
 const r=restaurantData.find(x=>x.id===selectedRestaurant);const items=(typeof products!=='undefined'?products:[]).filter(p=>p.restaurantId===selectedRestaurant&&p.active!==false);grid.innerHTML=`<div style="grid-column:1/-1;margin-bottom:10px"><button class="btnsecondary" onclick="window.gkBackRestaurants()">← All Restaurants</button><h3 style="margin:12px 0 2px">${esc(r?.name||'Restaurant')}</h3><small>${esc(r?.place||'')}</small><p style="color:#777;font-size:12px">Available food items from this restaurant</p></div>`+(items.length?items.map(p=>`<article class="restaurant"><div class="foodphoto"><img loading="lazy" src="${esc(p.img||p.imageUrl||p.image||'')}" alt="${esc(p.name)}" onerror="this.src='${restaurantPhoto(r||PRESET[0])}'"></div><div class="foodinfo"><div class="foodname">${esc(p.name)}</div><div class="fooddesc">${esc(p.unit||'1 plate')}</div><div class="foodmeta"><b>${money(p.price||0)}</b><span>COD</span></div><button class="foodbuy" onclick="addToCart('${String(p.id).replace(/'/g,"\\'")}')">ADD TO CART</button></div></article>`).join(''):'<p style="grid-column:1/-1;padding:16px">इस Restaurant का Food Menu अभी अपलोड नहीं हुआ है। जल्द उपलब्ध होगा।</p>');}
 window.gkOpenRestaurant=id=>{selectedRestaurant=id;drawRestaurants();document.getElementById('foodGrid')?.scrollIntoView({behavior:'smooth',block:'start'})};window.gkBackRestaurants=()=>{selectedRestaurant='';drawRestaurants()};window.renderFood=drawRestaurants;
@@ -6134,7 +6135,7 @@ button[onclick*="downloadGumaniInvoice"]{background:#10243f!important;color:#fff
 const WK=[['Raju Kumar','Electrician',250,4.8,32,6],['Imran Ali','Electrician',220,4.6,18,4],['Md. Salim','Plumber',200,4.7,27,8],['Dinesh Mahto','Plumber',180,4.5,12,3],['Suresh Yadav','Carpenter',300,4.7,21,10],['Mohan Das','Painter',350,4.4,9,5],['Arif Khan','AC Technician',400,4.8,15,7]]
  .map((w,i)=>({id:'wk'+i,name:w[0],type:w[1],fee:w[2],rating:w[3],likes:w[4],years:w[5]}));
 const WK_STEPS=[['Requested','M6 3h12v18H6zM9 8h6M9 12h6'],['Confirmed','M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6'],['Arranging worker','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-8 14-8 14 0M17 8h5M19.5 5.5v5'],['At your doorstep','M5 21V3h11v18M3 21h18M13 12h.1'],['Work in progress','M14 7a4 4 0 0 0 5 5l-9 9-4-4 9-9M14 7l3-3'],['Completed and closed','M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 12l3 3 5-6']];
-const wkCard=(w,extra)=>`<button type="button" class="wk" onclick="${extra}"><i>${wkIcon(w.type)}</i><span><b>${w.name}</b><small>${w.type}, ${w.years} yrs experience</small><small>★ ${w.rating}, ${w.likes} likes (demo)</small></span><em>₹${w.fee}<small>visit fee</small></em></button>`;
+const wkCard=(w,extra)=>`<button type="button" class="wk" onclick="${extra}"><i>${wkIcon(w.type)}</i><span><b>${w.name}</b><small>${w.type}, ${w.years} yrs experience</small><small>${wkScore(w.id)}</small></span><em>₹${w.fee}<small>visit fee</small></em></button>`;
 renderWorkers=function(){
  const f=document.getElementById('workerFilters'),g=document.getElementById('workerGrid');if(!f||!g)return;
  f.innerHTML=workerTypes.map(t=>`<button class="worker-filter ${selectedWorkerType===t?'active':''}" onclick="selectedWorkerType='${t}';renderWorkers()">${t}</button>`).join('');
@@ -6144,9 +6145,9 @@ renderWorkers=function(){
 requestWorker=function(id){
  const w=WK.find(x=>x.id===id);if(!w)return;
  openSheet(w.name,w.type,`<div class="wkh">${wkIcon(w.type)}<h3>${w.name}</h3><p>${w.type}</p></div>
- <div class="wkstat"><span><b>★ ${w.rating}</b>Rating</span><span><b>${w.likes}</b>Likes</span><span><b>${w.years} yrs</b>Experience</span><span><b>₹${w.fee}</b>Visit fee</span></div>
+ <div class="wkstat" style="grid-template-columns:repeat(3,1fr)"><span><b>${wkScore(w.id)}</b>Rating</span><span><b>${w.years} yrs</b>Experience</span><span><b>₹${w.fee}</b>Visit fee</span></div>
  <p>${w.type} work at your home. Visit fee is paid after work; material and extra work are charged separately.</p>
- <h4>Reviews (demo)</h4><p class="wkrev">★★★★★<br>Came on time and did neat work.</p><p class="wkrev">★★★★☆<br>Good work, explained the cost first.</p>
+ <h4>Customer reviews</h4>${wkList(w.id)}
  <button type="button" class="wkb" onclick="wkForm('${w.id}')">Proceed to booking</button>`);
 };
 function wkForm(id){
@@ -6164,25 +6165,47 @@ async function wkBook(e,id){
  btn.disabled=true;btn.textContent='Booking…';
  try{
   const ref=db.collection('gumaniHubBookings').doc();
-  await ref.set({...v,workerId:id,workerName:w.name,type:w.type,fee:w.fee,customerUid:currentUser.uid,trackingId:'GKW-'+ref.id.slice(0,8).toUpperCase(),status:'Requested',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await ref.set({...v,workerId:id,workerName:w.name,type:w.type,fee:w.fee,customerUid:currentUser.uid,trackingId:'GKW-'+ref.id.slice(0,8).toUpperCase(),status:'Requested',statusHistory:{Requested:new Date().toISOString()},createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   wkMine();toast('Booking request sent');
  }catch(err){console.error(err);btn.disabled=false;btn.textContent='Try again';toast('Booking was not saved. Please try again.');}
 }
-async function wkMine(){
+let wkB=[];
+function wkMine(){
  if(!currentUser||!db){toast('Please sign in to see bookings.');return;}
+ closeSheet();switchView('orders');
+}
+async function wkFetch(){
+ if(!currentUser||!db){wkB=[];return;}
  try{
   const snap=await db.collection('gumaniHubBookings').where('customerUid','==',currentUser.uid).get();
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-  openSheet('My bookings','Worker tracking',rows.map(b=>{
-   const n=WK_STEPS.findIndex(x=>x[0]===b.status);
-   return `<div class="wk" style="display:block;margin-bottom:12px"><b>${safeText(b.workerName)} (${safeText(b.type)})</b><small>Tracking ID: ${safeText(b.trackingId)}</small><small>${safeText(b.date)}, ${safeText(b.time)}</small>${wkPhone(b)}
-   ${b.status==='Cancelled'?'<b>Cancelled</b>':WK_STEPS.map(([name,path],i)=>`<div class="wks ${i<=n?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${name}</div>`).join('')}
-   ${n===3||n===4?`<button type="button" class="wkb" onclick="wkSet('${b.id}','Completed and closed')">Work is done, close booking</button>`:''}
-   ${n===0||n===1?`<button type="button" class="wkb" onclick="wkSet('${b.id}','Cancelled')">Cancel booking</button>`:''}</div>`;}).join('')||'<p>No bookings yet. Choose a worker to book.</p>');
+  wkB=snap.docs.map(d=>({id:d.id,...d.data()}));
  }catch(err){console.error(err);toast('Bookings could not be loaded.');}
 }
+const wkStatus=b=>b.status==='Cancelled'?'Cancelled':(WK_STEPS.find(x=>x[0]===b.status)||WK_STEPS[0])[0];
+function wkOpen(id){
+ const b=wkB.find(x=>x.id===id);if(!b)return;
+ const st=wkStatus(b),n=WK_STEPS.findIndex(x=>x[0]===st),h=b.statusHistory||{};
+ const ico=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+ const when=k=>{const d=gkTrackingDate(h[k]||(k==='Requested'?b.createdAt:null));return d?`<span class="fk-vstep-time">Completed · ${gkTrackingClock(d)}</span>`:'';};
+ const steps=WK_STEPS.map(([name,path],i)=>`<div class="fk-vstep ${i<n||n===5?'done':i===n?'current':''}"><span class="fk-vdot">${ico(path)}</span><b>${name}</b>${i<=n?when(name):''}</div>`).join('');
+ const track=st==='Cancelled'
+  ?gkTrackBox(ico('M6 6l12 12M18 6 6 18'),'Cancelled','<div class="gk-cx"><p>This booking was cancelled.</p></div>',true)
+  :gkTrackBox(ico(WK_STEPS[n][1]),st,`<div class="fk-vtimeline" data-stage-index="${n}" data-stage-start="0"><div class="fk-vtimeline-fill"></div>${steps}</div>`);
+ openSheet('My Orders','',`<div class="gk-order-detail-clean">
+  <div class="gk-order-detail-date"><span>Visit Date</span><b>${safeText(b.date)}, ${safeText(b.time)}</b></div>
+  <div class="gk-order-detail-date gk-tid"><span>Tracking ID</span><b>${safeText(b.trackingId)}</b></div>
+  ${track}${wkPhone(b)}
+  <div class="gk-order-product-clean" style="cursor:default"><span class="gk-fk-pic">${wkIcon(b.type)}</span><div><b>${safeText(b.type)}: ${safeText(b.workerName)}</b><p>${safeText(b.work)}</p><small>${safeText(b.address)}</small></div></div>
+  <div class="gk-order-detail-total"><span>Visit fee</span><b>${money(b.fee||0)}</b></div>
+  ${n===5?wkRevBox(b):''}
+  ${n===3||n===4?`<button type="button" class="wkb" onclick="wkSet('${b.id}','Completed and closed')">Work is done, close booking</button>`:''}
+  ${st!=='Cancelled'&&(n===0||n===1)?`<button type="button" class="gk-cancel-btn" onclick="wkSet('${b.id}','Cancelled')">Cancel booking</button>`:''}
+ </div>`);
+ document.getElementById('overlay').classList.remove('order-more');
+ document.getElementById('overlay').classList.add('order-fullscreen');
+}
 async function wkSet(id,status){
- try{await db.collection('gumaniHubBookings').doc(id).update({status});wkMine();}catch(err){console.error(err);toast('Could not update. Please try again.');}
+ try{await db.collection('gumaniHubBookings').doc(id).update({status,['statusHistory.'+status]:new Date().toISOString()});closeSheet();loadCustomerOrders();}catch(err){console.error(err);toast('Could not update. Please try again.');}
 }
 renderWorkers();
 </script>
@@ -6202,6 +6225,32 @@ renderWorkers();
 <script>
 const WKI={'All':'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','Grocery':'M3 4h2l2.5 11h11L21 7H6M9 20h.1M17 20h.1','Restaurant':'M6 3v7a2 2 0 0 0 4 0V3M8 3v18M18 3c-3 2-3 8 0 10v8','Fruits':'M12 8c-3-3-8-1-8 4s4 10 8 8c4 2 8-3 8-8s-5-7-8-4zM12 8c0-3 1-5 4-5','Workers':'M4 16a8 8 0 0 1 16 0M2 17h20M10 8V5h4v3M6 20h12','Medicines':'M10 21a5 5 0 0 1-7-7l11-11a5 5 0 0 1 7 7zM8.5 8.5l7 7',
 'Electrician':'M13 2L4 14h7l-1 8 9-12h-7z','Plumber':'M14 7a5 5 0 0 0 6 6l-9 8-4-4 8-9M15 3a5 5 0 0 1 6 6l-4-1-1-2z','Carpenter':'M3 8l5-5 6 6-5 5zM11 11l10 10','Painter':'M4 3h14v6H4zM18 6h3v6h-9v3M10 15h4v6h-4z','AC Technician':'M3 5h18v8H3zM6 10h12M8 16v4M12 16v5M16 16v4'};
+let wkRev=[];
+const wkStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const wkOf=id=>wkRev.filter(r=>r.workerId===id&&r.rating>=1&&r.rating<=5);
+function wkScore(id){const l=wkOf(id);return l.length?`★ ${(l.reduce((a,r)=>a+Number(r.rating),0)/l.length).toFixed(1)} (${l.length})`:'New';}
+function wkList(id){return wkOf(id).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,20).map(r=>`<p class="wkrev">${wkStars(Math.round(r.rating))}<br>${safeText(r.text)}<br><small>${safeText(r.name)}</small></p>`).join('')||'<p class="wkrev">No reviews yet.</p>';}
+function wkRevBox(b){
+ const r=wkRev.find(x=>x.bookingId===b.id);
+ if(r)return `<p class="wkrev"><b>Your feedback</b><br>${wkStars(Math.round(r.rating))}<br>${safeText(r.text)}</p>`;
+ return `<form class="wkf" onsubmit="wkReview(event,'${b.id}')"><fieldset><legend>How was ${safeText(b.workerName)}?</legend><div class="wkslots">${[1,2,3,4,5].map(i=>`<label><input type="radio" name="rating" value="${i}" required><span>${i} ★</span></label>`).join('')}</div><textarea name="text" maxlength="300" aria-label="Your feedback" placeholder="Write your feedback" required></textarea><button class="wkb">Submit feedback</button></fieldset></form>`;
+}
+async function wkReview(e,id){
+ e.preventDefault();
+ const b=wkB.find(x=>x.id===id);if(!b||!currentUser||!db)return;
+ const v=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('.wkb');btn.disabled=true;
+ const r={bookingId:id,workerId:b.workerId,customerUid:currentUser.uid,name:String(currentUser.displayName||'Customer').split(' ')[0],rating:Number(v.rating),text:String(v.text).trim()};
+ try{
+  await db.collection('gumaniHubWorkerReviews').doc(id).set({...r,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(!wkRev.some(x=>x.bookingId===id))wkRev.push(r);
+  toast('Thank you for your feedback');wkOpen(id);
+ }catch(err){console.error(err);btn.disabled=false;toast('Feedback was not saved. Please try again.');}
+}
+function wkListen(tries=0){
+ if(typeof db==='undefined'||!db){if(tries<20)setTimeout(()=>wkListen(tries+1),500);return;}
+ db.collection('gumaniHubWorkerReviews').onSnapshot(q=>{wkRev=q.docs.map(d=>d.data());renderWorkers();},e=>console.warn('Worker reviews:',e.message));
+}
+window.addEventListener('load',()=>wkListen());
 function wkIcon(t){return `<svg class="gki2" viewBox="0 0 24 24" aria-hidden="true"><path d="${WKI[t]||(t==='All Workers'?WKI.All:WKI.Workers)}"/></svg>`;}
 function wkPhone(b){const n=String(b.workerPhone||'').replace(/\D/g,'');return n&&b.status!=='Cancelled'&&b.status!=='Requested'?`<a class="wknum" href="tel:${n}">Call worker: ${n}</a>`:'';}
 const wkQ=renderQuickCategories;
@@ -6210,12 +6259,32 @@ const wkR=renderWorkers;
 renderWorkers=function(){wkR();document.querySelectorAll('#workerFilters .worker-filter').forEach(btn=>{const t=btn.textContent;btn.innerHTML=wkIcon(t)+`<span>${t}</span>`;});};
 const wkO=renderCustomerOrdersFromCache;
 renderCustomerOrdersFromCache=function(){
- wkO();const box=document.getElementById('ordersContainer');if(!box||!currentUser||!db)return;
- let top=document.getElementById('wkOrders');if(!top){top=document.createElement('div');top.id='wkOrders';box.before(top);}
- db.collection('gumaniHubBookings').where('customerUid','==',currentUser.uid).get().then(q=>{
-  top.innerHTML=q.docs.map(d=>d.data()).filter(b=>!['Cancelled','Completed and closed'].includes(b.status)).map(b=>`<div class="wk" style="display:block;margin:10px 0" onclick="wkMine()"><b>${safeText(b.type)}: ${safeText(b.workerName)}</b><small>${safeText(b.status)}, ${safeText(b.date)}, ${safeText(b.time)}</small>${wkPhone(b)}</div>`).join('');
- }).catch(e=>console.error(e));
+ wkO();const box=document.getElementById('ordersContainer');if(!box||!currentUser)return;
+ const q=orderSearchQuery.trim().toLowerCase();
+ const rows=wkB.filter(b=>{
+  const st=wkStatus(b),done=st==='Cancelled'||st==='Completed and closed';
+  if(orderFilterState==='Active'&&done)return false;
+  if(orderFilterState==='Delivered'&&st!=='Completed and closed')return false;
+  if(orderFilterState==='Cancelled'&&st!=='Cancelled')return false;
+  return !q||`${b.trackingId} ${b.type} ${b.workerName} ${st}`.toLowerCase().includes(q);
+ });
+ if(!rows.length)return;
+ let list=box.querySelector('.gk-fk-list');
+ if(!list){box.querySelector('.card')?.remove();list=document.createElement('div');list.className='gk-fk-list';box.append(list);}
+ const time=v=>gkTrackingDate(v)?.getTime()||0;
+ list.querySelectorAll('.gk-fk-row').forEach(r=>{
+  const id=(r.getAttribute('onclick').match(/'([^']+)'/)||[])[1],o=customerOrdersCache.find(x=>x.id===id);
+  r.dataset.ts=time(o?.createdAt||o?.createdAtIso);
+ });
+ rows.sort((a,b)=>time(a.createdAt)-time(b.createdAt)).forEach(b=>{
+  const st=wkStatus(b),ts=time(b.createdAt),row=document.createElement('button');
+  row.type='button';row.className='gk-fk-row';row.dataset.ts=ts;row.onclick=()=>wkOpen(b.id);
+  row.innerHTML=`<span class="gk-fk-pic" style="display:grid;place-items:center;box-sizing:content-box;height:64px;flex-basis:64px">${wkIcon(b.type)}</span><span class="gk-fk-text"><span class="fk-order-status ${st==='Cancelled'?'cancelled':st==='Completed and closed'?'delivered':''}">${st}</span><span class="gk-fk-name">${safeText(b.type)}: ${safeText(b.workerName)}</span></span>`;
+  list.insertBefore(row,[...list.children].find(r=>Number(r.dataset.ts)<=ts)||null);
+ });
 };
+const wkL=loadCustomerOrders;
+loadCustomerOrders=async function(){await wkFetch();return wkL();};
 renderQuickCategories();renderWorkers();
 </script>
 <style>
@@ -6268,6 +6337,144 @@ window.addEventListener('load',()=>{
   try{if(localStorage.getItem('gkOfferSeen')!==msg){toast('🎉 '+msg);localStorage.setItem('gkOfferSeen',msg);}}catch(e){}
  },e=>console.warn('Banner:',e.message));
 });
+</script>
+<style>
+#view-home.gk-searching>*:not(.search-results-section){display:none!important}
+.fk-vtimeline{margin-left:10px!important}
+.fk-vtimeline .fk-vstep{min-height:62px}
+.fk-vtimeline .fk-vstep .fk-vdot{left:-41px!important;width:46px!important;height:46px!important}
+.fk-vtimeline .fk-vdot .gk-ico,.fk-vtimeline .fk-vdot svg{width:30px!important;height:30px!important}
+.wks svg{width:30px!important;height:30px!important;flex:none}
+</style>
+<script>
+const gkHome=renderHomeProducts;
+renderHomeProducts=function(){
+ gkHome();
+ const q=(document.getElementById('searchInput')?.value||'').trim().toLowerCase();
+ document.getElementById('view-home').classList.toggle('gk-searching',!!q);
+ if(!q)return;
+ const hit=uniqueCatalogProducts(products.filter(p=>productSearchText(p).includes(q)));
+ if(!hit.length)return;
+ const cats=new Set(hit.map(p=>p.category)),ids=new Set(hit.map(p=>p.id));
+ const all=hit.concat(uniqueCatalogProducts(products.filter(p=>cats.has(p.category)&&!ids.has(p.id))));
+ document.getElementById('homeProductHeading').textContent=`Search results (${hit.length})`;
+ document.getElementById('homeProductSub').textContent=`Related products from ${[...cats].join(', ')} are shown below the matches`;
+ document.getElementById('homeProductGrid').innerHTML=all.slice(0,visibleLimit).map(productCardHTML).join('');
+ document.getElementById('loadMoreWrap').style.display=all.length>visibleLimit?'block':'none';
+};
+</script>
+<style id="gk-search-mode">
+#gkBack,#gkSort{display:none}
+body:has(#view-home.active.gk-searching) :is(.header,#quickCategories,.search-results-section>.sectionhead){display:none!important}
+body:has(#view-home.active.gk-searching) .searchrow{position:sticky;top:0;z-index:60;flex-wrap:wrap;justify-content:space-between;background:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;box-shadow:0 4px 12px #102a4c1a}
+body:has(#view-home.active.gk-searching) .searchrow .cartbtn{order:-1;margin-left:auto;height:44px}
+body:has(#view-home.active.gk-searching) #gkBack{display:block;order:-2;border:0;background:none;font-size:28px;font-weight:800;color:#102a4c;padding:0 8px}
+body:has(#view-home.active.gk-searching) #unifiedSearchBar{flex:1 0 100%;min-height:60px;font-size:17px}
+body:has(#view-home.active.gk-searching) #gkSort{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+#gkSort select,#gkSort button{flex:none;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:99px;background:#fff;color:#102a4c;font:700 13px inherit}
+#gkSort .on{background:#102a4c;color:#ffd84d;border-color:#102a4c}
+</style>
+<script>
+(function(){
+ const f={sort:'',brand:'',price:'',disc:'',stock:false};
+ const off=p=>p.mrp>p.price?Math.round((p.mrp-p.price)/p.mrp*100):0;
+ const row=document.querySelector('.searchrow'),grid=document.getElementById('homeProductGrid'),input=document.getElementById('searchInput');
+ row.insertAdjacentHTML('afterbegin','<button type="button" id="gkBack" aria-label="Back">←</button>');
+ document.getElementById('gkBack').onclick=()=>{clearSearchFilter();window.scrollTo(0,0);};
+ const bar=document.createElement('div');bar.id='gkSort';
+ grid.closest('.section').prepend(bar);
+ const sel=(k,label,list)=>`<select data-k="${k}" class="${f[k]?'on':''}" aria-label="${label}"><option value="">${label}</option>${list.map(([v,t])=>`<option value="${safeText(v)}" ${String(v)===f[k]?'selected':''}>${safeText(t)}</option>`).join('')}</select>`;
+ bar.onchange=e=>{f[e.target.dataset.k]=e.target.value;visibleLimit=40;renderHomeProducts();};
+ bar.onclick=e=>{
+  const id=e.target.dataset.act;if(!id)return;
+  if(id==='stock')f.stock=!f.stock;else Object.assign(f,{sort:'',brand:'',price:'',disc:'',stock:false});
+  renderHomeProducts();
+ };
+
+ const words=t=>String(t).toLowerCase().split(/[\s,.&()\/+—-]+/).filter(Boolean);
+ const SYN={pant:'pant pants jeans trouser trousers lower pajama',shirt:'shirt shirts tshirt',dawai:'medicines',dawa:'medicines',medicine:'medicines',medicines:'medicines',khana:'restaurant',food:'restaurant',restaurant:'restaurant',grocery:'grocery',kirana:'grocery',worker:'worker',workers:'worker',mistri:'worker',bijli:'electrician',nal:'plumber',badhai:'carpenter',clothes:'clothing',kapda:'clothing','पैंट':'pant pants jeans trouser','दवाई':'medicines','खाना':'restaurant','किराना':'grocery'};
+ const alias=q=>SYN[q]||SYN[q.replace(/s$/,'')]||q;
+ function match(q,list,text){
+  const want=words(q);
+  const exact=list.filter(x=>{const w=words(text(x));return want.every(t=>w.includes(t)||w.includes(t+'s'));});
+  return exact.length?exact:list.filter(x=>{const w=words(text(x));return want.every(t=>w.some(v=>v.startsWith(t)));});
+ }
+ function gkFind(q){
+  const a=alias(q),cat=p=>String(p.category||'').toLowerCase();
+  let l;
+  if(a==='grocery'){const keys=HUB_GROUPS.find(g=>g.label==='Grocery').keys.map(k=>k.toLowerCase());l=products.filter(p=>!p.restaurantId&&keys.some(k=>cat(p).includes(k)));}
+  else if(a==='restaurant')l=products.filter(p=>p.restaurantId||cat(p).includes('restaurant'));
+  else if(a==='medicines'||a==='clothing')l=products.filter(p=>cat(p).includes(a));
+  else if(a!==q&&a.includes(' '))l=products.filter(p=>a.split(' ').some(t=>words(p.name+' '+(p.description||'')).includes(t)));
+  else l=match(a,products,p=>productSearchText(p)+' '+(p.description||''));
+  return uniqueCatalogProducts(l.filter(p=>p.active!==false));
+ }
+ function gkExtra(q){
+  const a=alias(q);
+  const w=a==='worker'?WK:match(a,WK,x=>x.name+' '+x.type);
+  const all=window.gkRestaurants?window.gkRestaurants():[];
+  const r=a==='restaurant'?all:match(a,all,x=>x.name+' '+(x.place||''));
+  return r.map(x=>`<button type="button" class="wk" style="grid-column:1/-1" data-rest="${safeText(x.id)}"><i>${wkIcon('Restaurant')}</i><span><b>${safeText(x.name)}</b><small>Restaurant, ${safeText(x.place||'')}</small></span></button>`).join('')
+   +w.map(x=>`<div style="grid-column:1/-1">${wkCard(x,`requestWorker('${x.id}')`)}</div>`).join('');
+ }
+ grid.addEventListener('click',e=>{const b=e.target.closest('[data-rest]');if(!b)return;const id=b.dataset.rest;clearSearchFilter();selectHubGroup('Restaurant');window.gkOpenRestaurant(id);});
+ input.placeholder='Search grocery, food, medicine, worker...';
+ let last='';
+ const base=renderHomeProducts;
+ renderHomeProducts=function(){
+  base();
+  const q=input.value.trim().toLowerCase();
+  if(q!==last){last=q;Object.assign(f,{sort:'',brand:'',price:'',disc:'',stock:false});}
+  if(!q)return;
+  const hit=gkFind(q),extra=gkExtra(q),none=!hit.length&&!extra;
+  const cats=new Set(hit.map(p=>p.category)),ids=new Set(hit.map(p=>p.id));
+  const rel=uniqueCatalogProducts(none?products.filter(p=>p.active!==false&&!p.pricePending&&!/out/i.test(p.stock||'')).sort((a,b)=>off(b)-off(a)).slice(0,20):products.filter(p=>cats.has(p.category)&&!ids.has(p.id)&&p.active!==false));
+  const brandsList=[...new Set(hit.concat(rel).map(p=>p.brand).filter(Boolean))].sort();
+  bar.innerHTML=sel('sort','Sort',[['low','Price: Low to High'],['high','Price: High to Low'],['disc','Discount'],['az','Name: A to Z']])
+   +sel('price','Price',[50,100,200,500,1000].map(n=>[n,'Under ₹'+n]))
+   +sel('brand','Brand',brandsList.map(b=>[b,b]))
+   +sel('disc','Offers',[10,25,50].map(n=>[n,n+'% off or more']))
+   +`<button type="button" data-act="stock" class="${f.stock?'on':''}">In stock</button><button type="button" data-act="clear">Clear</button>`;
+  const keep=p=>(!f.brand||p.brand===f.brand)&&(!f.price||(!p.pricePending&&p.price<=+f.price))&&(!f.disc||off(p)>=+f.disc)&&(!f.stock||!/out/i.test(p.stock||''));
+  const cmp={low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,disc:(a,b)=>off(b)-off(a),az:(a,b)=>String(a.name).localeCompare(b.name)}[f.sort];
+  const order=l=>{l=l.filter(keep);if(cmp)l.sort((a,b)=>(a.pricePending?1:0)-(b.pricePending?1:0)||cmp(a,b));return l;};
+  const all=order(hit).concat(order(rel));
+  grid.innerHTML=(none?`<div style="grid-column:1/-1;text-align:center;padding:18px;border:1.5px solid #fca5a5;border-radius:16px;background:#fef2f2;color:#991b1b"><b style="display:block;font-size:18px">Not available</b>"${safeText(input.value.trim())}" is not available right now.</div><h3 style="grid-column:1/-1;margin:8px 0 0">Suggested products</h3>`:extra)+all.slice(0,visibleLimit).map(productCardHTML).join('');
+  document.getElementById('loadMoreWrap').style.display=all.length>visibleLimit?'block':'none';
+ };
+ renderHomeProducts();
+})();
+</script>
+<style id="gk-shine">
+#gkSort select[data-k="sort"],#gkSort select[data-k="price"]{appearance:none;-webkit-appearance:none;border:2px solid #ffd84d;color:#fff;font-size:15px;font-weight:900;padding:12px 18px 12px 42px;min-width:128px}
+#gkSort select option{color:#102a4c;background:#fff}
+#gkSort select[data-k="sort"]{background:linear-gradient(105deg,transparent 40%,#ffffffa6 50%,transparent 60%) 0 0/250% 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4'/%3E%3C/svg%3E") 14px 50%/20px 20px no-repeat,linear-gradient(115deg,#7c3aed,#2563eb)!important;animation:gkSel 2.4s linear infinite}
+#gkSort select[data-k="price"]{background:linear-gradient(105deg,transparent 40%,#ffffffa6 50%,transparent 60%) 0 0/250% 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12M6 9h12M9 4c8 0 8 10 0 10H6l9 7'/%3E%3C/svg%3E") 14px 50%/20px 20px no-repeat,linear-gradient(115deg,#047857,#0d9488)!important;animation:gkSel 2.4s linear infinite}
+@keyframes gkSel{from{background-position:160% 0,14px 50%,0 0}to{background-position:-60% 0,14px 50%,0 0}}
+#searchAction,.cartbtn,#gkSort button,#gkSort select:not([data-k="sort"]):not([data-k="price"]),#view-home .hero-cta,#quickCategories .quick-cat,.productgrid .addbtn{position:relative;overflow:hidden}
+#searchAction::after,.cartbtn::after,#gkSort button::after,#view-home .hero-cta::after,#quickCategories .quick-cat::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,#ffffffb3,transparent);transform:skewX(-20deg);animation:gkBtnShine 2.4s linear infinite;pointer-events:none}
+#quickCategories .quick-cat::after,#gkSort button::after{background:linear-gradient(90deg,transparent,#60a5fa66,transparent)}
+#gkSort select:not([data-k="sort"]):not([data-k="price"]){animation:gkRing 2.4s ease-in-out infinite}
+@keyframes gkBtnShine{0%{left:-60%}70%,100%{left:140%}}
+@keyframes gkRing{50%{box-shadow:0 0 10px #38bdf8;border-color:#38bdf8}}
+@media(prefers-reduced-motion:reduce){#gkSort select,#searchAction::after,.cartbtn::after,#gkSort button::after,#view-home .hero-cta::after,#quickCategories .quick-cat::after{animation:none!important}#searchAction::after,.cartbtn::after,#gkSort button::after,#view-home .hero-cta::after,#quickCategories .quick-cat::after{display:none}}
+</style>
+<style id="gk-search-pulse">
+#searchAction{background:linear-gradient(135deg,#ff9800,#f43f5e)!important;color:#fff!important;overflow:visible!important;animation:gkPulse 1.4s ease-out infinite}
+#searchAction::after{display:none!important}
+#searchAction svg{animation:gkWiggle 2.8s ease-in-out infinite}
+@keyframes gkPulse{0%{box-shadow:0 0 0 0 #f43f5eaa}100%{box-shadow:0 0 0 12px #f43f5e00}}
+@keyframes gkWiggle{0%,60%,100%{transform:none}70%{transform:rotate(-20deg) scale(1.2)}85%{transform:rotate(18deg) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){#searchAction,#searchAction svg{animation:none!important}}
+</style>
+<script src="catalogue.js"></script>
+<script>
+(function(){
+ (window.GK_CATALOGUE||[]).forEach(c=>{if(!products.some(p=>p.id===c.id))products.push({...c,brand:'',unit:'1 pc',price:0,mrp:0,pricePending:true,stock:'In Stock',active:true,img:c.img||PLACEHOLDER_SVG});});
+ const base=productDescription;
+ productDescription=p=>base(p)+(p.license?` Photo: ${p.author||'Wikimedia Commons'}, ${p.license}. Source: ${p.source}`:'');
+ renderHomeProducts();renderQuickCategories();
+})();
 </script>
 </body>
 </html>
