@@ -6476,5 +6476,100 @@ body:has(#view-home.active.gk-searching) #gkSort{display:flex;gap:8px;overflow-x
  renderHomeProducts();renderQuickCategories();
 })();
 </script>
+<style id="gk-cart-shine">
+#view-cart .sectionhead{padding:16px;border-radius:20px;background:linear-gradient(120deg,#102a4c,#1f6fd1);border-bottom:5px solid #ffd84d}
+#view-cart .sectionhead h2{color:#ffd84d!important}#view-cart .sectionhead .subline{color:#e0ecff!important}
+#view-cart .fk-cart-item{margin:12px 0;border:2px solid transparent!important;border-radius:20px!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#f43f5e,#ffb300,#22c55e,#38bdf8,#a855f7,#f43f5e) border-box!important;background-size:100% 100%,300% 100%!important;box-shadow:0 10px 24px #1f6fd126;animation:gkRim 4s linear infinite;overflow:hidden}
+@keyframes gkRim{to{background-position:0 0,300% 0}}
+#view-cart .fk-cart-img{border-radius:14px;background:linear-gradient(145deg,#eef6ff,#fdf2f8)}
+#view-cart .fk-cart-price{color:#15803d!important;font-size:20px!important;font-weight:900}
+#view-cart .fk-cart-disc{color:#e11d48!important;font-weight:900}
+#view-cart .fk-cart-addr-bar,#view-cart .fk-cart-delivery{border-radius:14px;background:linear-gradient(120deg,#ecfdf5,#eff6ff)!important}
+#view-cart .fk-coupon-box,#view-cart .card{border:1.5px solid #c4b5fd!important;border-radius:20px!important;background:linear-gradient(140deg,#faf5ff,#fff 55%,#fff7ed)!important;box-shadow:0 8px 20px #7c3aed1f}
+#view-cart :is(.btnprimary,.fk-buy-mini,.fk-coupon-apply-btn){position:relative;overflow:hidden;border:0!important;color:#fff!important;font-weight:900;background:linear-gradient(100deg,#ff7a00,#f43f5e)!important;box-shadow:0 8px 18px #f43f5e55}
+#view-cart :is(.btnprimary,.fk-buy-mini,.fk-coupon-apply-btn)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,#fff9,transparent);transform:skewX(-20deg);animation:gkBtnShine 2.4s linear infinite;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#view-cart .fk-cart-item{animation:none}#view-cart button::after{display:none}}
+</style>
+<style id="gk-ticket">
+.gk-tk{position:relative;min-height:92px;margin:0 0 12px!important;border:0!important;border-radius:16px!important;background:linear-gradient(110deg,#fff7d1,#fff 70%)!important;box-shadow:0 8px 18px #b4530926!important}
+.gk-tk::before,.gk-tk::after{content:"";position:absolute;left:76px;width:18px;height:18px;border-radius:50%;background:#faf5ff;z-index:2;box-shadow:inset 0 0 4px #b4530955}
+.gk-tk::before{top:-9px}.gk-tk::after{bottom:-9px}
+.gk-tk .gk-tk-off{min-width:85px!important;box-sizing:border-box;background:linear-gradient(160deg,#f43f5e,#ff7a00)!important;color:#fff!important;border-right:3px dashed #fff}
+.gk-tk .gk-tk-off b{font-size:22px}
+.gk-tk .gk-tk-info b{display:inline-block;padding:3px 9px;border:1.5px dashed #b45309;border-radius:7px;color:#92400e;font-size:14px;letter-spacing:1px}
+.gk-tk .gk-tk-info small{display:block;margin-top:5px}
+.gk-tk .gk-tk-info::after{content:"";display:block;width:88px;height:12px;margin-top:6px;opacity:.55;background:repeating-linear-gradient(90deg,#1d3555 0 2px,#0000 2px 4px,#1d3555 4px 5px,#0000 5px 8px)}
+.gk-tk.used .gk-tk-off{background:linear-gradient(160deg,#22c55e,#047857)!important}
+.gk-tk.locked .gk-tk-off{background:linear-gradient(160deg,#94a3b8,#64748b)!important}
+body:not(:has(#view-home.active)) .footer,body:has(#view-home.active.gk-searching) .footer{display:none!important}
+.gk-pol{margin:10px 0;border:1.5px solid #dbe3ee;border-radius:16px;background:#fff;overflow:hidden}
+.gk-pol summary{padding:15px;font-weight:900;font-size:16px;color:#102a4c;cursor:pointer;background:linear-gradient(120deg,#eff6ff,#fffbeb)}
+.gk-pol ul{margin:0;padding:12px 16px 14px 32px;line-height:1.75;color:#334155}
+</style>
+<script>
+(function(){
+ const P=[
+ ['refund','↩️ Return और Refund',['हमारी तरफ़ से कोई technical error हो, तो <b>24 घंटे के अंदर</b> संपर्क करें। जाँच के बाद return दिया जाएगा।','गलत, टूटा या खराब सामान मिले, तो भी 24 घंटे के अंदर बताएँ और फोटो रखें।','जिस प्रोडक्ट पर return लिखा है, उसमें delivery के 7 दिन के अंदर return request कर सकते हैं।','जिस प्रोडक्ट पर <b>No Returns</b> लिखा है, उसमें मन बदलने पर return नहीं होगा।','कपड़ों पर refund नहीं है, delivery के 3 दिन के अंदर एक बार exchange होता है।','Refund बनता हो, तो जाँच के बाद हमारी टीम तरीका और समय बताएगी।']],
+ ['cancel','❌ Order Cancel',['Packing शुरू होने से पहले आप order cancel कर सकते हैं।','Packing या Out for delivery के बाद cancel नहीं होगा।','Order 2 घंटे तक deliver न हो, तो वह अपने-आप cancel हो सकता है।']],
+ ['delivery','🛵 Delivery',['समय: लगभग 30–45 मिनट। यह अंदाज़ा है, गारंटी नहीं।','Delivery charge: Gumani ₹50, Barharwa और Kotalpokhar ₹100।','दुकान का समय: सुबह 6 बजे से रात 9 बजे तक।','सही पता और चालू मोबाइल नंबर दें।']],
+ ['pay','💵 Payment और Bill',['भुगतान Cash on Delivery से होता है।','पैसे देने से पहले सामान और bill मिला लें।','Delivered होने के बाद My Orders से invoice download कर सकते हैं।']],
+ ['coupon','🎟️ Coupon और Mega Coin',['हर coupon की अपनी minimum order राशि होती है।','Delivery के बाद Mega Coin मिलते हैं: सामान की कीमत के हिसाब से 2, 4 या 5।','Mega Coin 15 दिन तक चलते हैं।']],
+ ['worker','🧰 Worker Booking',['Visit fee काम के बाद दें। सामान और अतिरिक्त काम का पैसा अलग है।','काम शुरू होने से पहले खर्च पूछ लें।','Requested या Confirmed होने तक booking cancel कर सकते हैं।','काम पूरा होने पर अपना सच्चा feedback दें।']],
+ ['privacy','🔒 आपकी जानकारी',['नाम, मोबाइल और पता order व booking पूरी करने के लिए लिए जाते हैं।','Delivery या काम के लिए यह जानकारी rider या worker को दिखाई जा सकती है।','अपना OTP या password किसी को न बताएँ।']],
+ ['help','📞 मदद',['Order खोलकर <b>Need Help</b> दबाएँ, या Profile से support chat खोलें।','Order ID या Tracking ID साथ में लिखें, इससे जल्दी मदद होगी।']]
+ ];
+ window.gkPolicy=function(k){openSheet('Gumani kart Policies','नियम पढ़ने के लिए किसी भी हिस्से पर दबाएँ',P.map(([id,t,l])=>`<details class="gk-pol" ${id===k?'open':''}><summary>${t}</summary><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join(''));};
+ document.querySelector('.footergrid')?.insertAdjacentHTML('beforeend','<div><h3>Policies</h3>'+[['refund','Refund & Return'],['cancel','Cancellation'],['delivery','Delivery Rules'],['privacy','Privacy'],['','All Rules']].map(([k,t])=>`<a href="#" onclick="gkPolicy('${k}');return false">${t}</a>`).join('')+'</div>');
+})();
+</script>
+<style id="gk-footer-popup">
+.footer{background:linear-gradient(165deg,#1b1350,#102a4c 55%,#0f766e)!important;border-top:5px solid #ffd84d;border-radius:34px 34px 0 0!important;padding:26px 14px!important}
+.footergrid{grid-template-columns:1fr 1fr!important;gap:12px!important}
+.footergrid>div{padding:14px;border-radius:20px;background:#ffffff14;border:1px solid #ffffff2e}
+.footergrid>div:first-child{grid-column:1/-1;text-align:center}
+.footergrid>div:first-child h3{font-size:28px!important;color:#ffd84d}
+.footergrid>div:first-child p{font-size:13px!important;color:#e0f2fe!important}
+.footergrid h3{font-size:17px!important;color:#fff}
+.footergrid a{display:flex!important;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding:11px 12px;border-radius:14px;background:#fff;color:#102a4c!important;font-size:12.5px!important;font-weight:800;text-decoration:none}
+.footergrid a::after{content:"›";font-size:18px;color:#f43f5e}
+.footergrid>div:nth-child(4){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:start}
+.footergrid>div:nth-child(4) h3{grid-column:1/-1;margin:0}
+.copyright{text-align:center;color:#cbd5e1!important;font-size:11px!important}
+#toast{top:50%!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-50%)!important;width:min(84vw,360px);box-sizing:border-box;padding:24px 20px!important;border-radius:26px!important;background:#fff!important;color:#102a4c!important;border:3px solid #ffd84d;font-size:17px!important;font-weight:800;line-height:1.45;text-align:center;z-index:100060!important;pointer-events:none;box-shadow:0 0 0 100vmax #0f172a4d,0 22px 50px #0f172a55}
+#toast::before{content:"🔔";display:grid;place-items:center;width:58px;height:58px;margin:0 auto 12px;border-radius:50%;font-size:28px;background:linear-gradient(135deg,#38bdf8,#1769c2)}
+.gk-added{inset:0!important;margin:auto!important;width:min(88vw,400px);height:fit-content;box-shadow:0 0 0 100vmax #0f172a66,0 22px 50px #0f172a66!important}
+.gk-added div{grid-template-columns:1fr!important;justify-items:center;text-align:center;padding:24px 18px!important}
+.gk-added img{width:120px!important;height:120px!important}
+.gk-added b{font-size:23px!important}.gk-added span{font-size:16px!important}
+.gk-added button{justify-self:stretch}
+#celebration{align-items:center!important;padding:18px!important}
+#celebration .celebration-card{border-radius:28px!important;max-width:420px!important}
+</style>
+<style id="gk-clean">
+#view-cart :is(.fk-cart-item,.fk-coupon-box,.card,.fk-cart-addr-bar,.fk-cart-delivery,.fk-sticky-checkout-bar,.fk-cart-img){border:0!important;animation:none!important}
+#view-cart .fk-cart-item{background:#fff!important;box-shadow:0 6px 18px #102a4c14!important}
+#view-cart .sectionhead{border:0!important}
+.gk-tk,.gk-tk .gk-tk-off,.gk-tk .gk-tk-info b{border:0!important}
+.gk-tk .gk-tk-info b{background:#fef3c7}
+#toast{border:0!important}
+.gk-added{padding:0!important;background:#fff!important}
+#celebration .celebration-card,#celebrationIcon,#celebrationRef,#celebrationPrimary,#celebrationSecondary{border:0!important}
+#celebrationSecondary{background:#eef2f7!important}
+.footer{border:0!important}
+.footergrid>div{padding:4px!important;border:0!important;background:none!important}
+.footergrid a,.footergrid>div:nth-child(4) a{display:block!important;margin:0!important;padding:8px 0!important;border:0!important;border-radius:0!important;background:none!important;font-size:14px!important;font-weight:600}
+.footergrid a::after{content:none!important}
+.footergrid>div:nth-child(2) a{color:#7dd3fc!important}
+.footergrid>div:nth-child(3) a{color:#86efac!important}
+.footergrid>div:nth-child(4) a{color:#fda4af!important}
+.footergrid>div:not(:first-child) h3{color:#ffd84d!important}
+.copyright{border:0!important}
+</style>
+<style id="gk-footer-one">
+.footer{background:#102a4c!important}
+.footer .footergrid h3,.footer .footergrid>div:nth-child(n) a{color:#ffd84d!important}
+.footer .footergrid a{font-weight:500!important;opacity:.92}
+.footer p,.footer .copyright{color:#ffd84dcc!important}
+</style>
 </body>
 </html>
