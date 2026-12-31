@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="Gumani kart — Grocery, daily essentials and restaurant food delivered locally in 25–30 minutes.">
+<meta name="description" content="Gumani kart — Grocery, daily essentials and restaurant food delivered locally in 30–45 minutes.">
 <title>Gumani Kart | Grocery, Medicines &amp; Daily Essentials</title>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1672,6 +1672,8 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
 </style>
 </head>
 <body class="fk-theme">
+<div id="gkSplash" role="status" aria-label="Loading"><style>#gkSplash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(140deg,#102a4c,#1f6fd1);color:#ffd84d;font:900 24px sans-serif}#gkSplash svg{width:190px;height:95px}#gkSplash i{width:34px;height:34px;border:4px solid #ffffff40;border-top-color:#ffd84d;border-radius:50%;animation:gkSpin .8s linear infinite}@keyframes gkSpin{to{transform:rotate(360deg)}}</style><svg class="gk-art gk-bike" viewBox="0 0 96 48" aria-hidden="true"><g stroke="none"><g class="gk-speed" fill="#fff"><rect x="2" y="12" width="18" height="2.5" rx="1.2"/><rect x="7" y="20" width="16" height="2.5" rx="1.2"/><rect x="0" y="28" width="19" height="2.5" rx="1.2"/></g><g class="gk-dust" fill="#e8d3a8"><circle cx="26" cy="41" r="5"/><circle cx="18" cy="43" r="4"/><circle cx="11" cy="44" r="2.8"/><circle cx="23" cy="36" r="3"/></g><rect x="31" y="11" width="18" height="17" rx="3" fill="#ff7a00"/><path d="M38 11h4v7h-4z" fill="#ffe14d"/><path d="M36 30h16l7 7h12l4-15h6l4 15H73a9 9 0 0 0-17 3H49a9 9 0 0 0-17-2z" fill="#ffd12e"/><path d="M50 29l5-15 11 2 9 9-4 3-8-6-2 8 8 7-5 3-10-9z" fill="#1d4f91"/><circle cx="62" cy="8" r="6" fill="#f2b48a"/><path d="M55 8a7 7 0 0 1 14-1h-7z" fill="#e5243f"/><path d="M75 22l-2-7h7v3h-4l2 5z" fill="#223"/><g fill="#17202e"><circle cx="40" cy="40" r="7"/><circle cx="80" cy="40" r="7"/></g><g fill="#fff"><circle cx="40" cy="40" r="2.5"/><circle cx="80" cy="40" r="2.5"/></g></g></svg><b>Gumani kart</b><i></i></div>
+<script>(function(){var t=Date.now(),done=function(){setTimeout(function(){var e=document.getElementById("gkSplash");if(e)e.remove();},Math.max(0,1500-(Date.now()-t)));};window.addEventListener("load",done);setTimeout(done,5000);})();</script>
 <div id="gkBoot" aria-label="Loading"></div>
 <script>(function(){var done=function(){var b=document.getElementById('gkBoot');if(b)b.remove()};window.addEventListener('load',function(){setTimeout(done,600)});setTimeout(done,5000)})();</script>
 
@@ -1777,7 +1779,7 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
     <div class="herohead">
       <div>
         <div class="eta-label">ESTIMATED DELIVERY</div>
-        <div class="eta">25–30 <small>minutes (estimate)</small></div>
+        <div class="eta">30–45 <small>minutes (estimate)</small></div>
         <div class="locline" id="headerVillage" onclick="openVillagePicker()" style="cursor:pointer">⌖ Srikund · Gumani　⌄</div>
       </div>
     </div>
@@ -1807,7 +1809,7 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
           <h1>Everything for your home, delivered to your door</h1>
           <p>Groceries, fresh fruits, restaurant meals and local services — all in one place.</p>
           <button class="hero-cta" onclick="switchView('categories')">Shop Now</button>
-          <div class="gk-trust"><span><b>25–30 min</b>delivery estimate</span><span><b>Cash</b>on delivery</span><span><b>6 AM–9 PM</b>open daily</span></div>
+          <div class="gk-trust"><span><b>30–45 min</b>delivery estimate</span><span><b>Cash</b>on delivery</span><span><b>6 AM–9 PM</b>open daily</span></div>
         </div>
       </div>
 
@@ -1911,7 +1913,6 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
 
     <!-- PROFILE VIEW -->
     <section class="view" id="view-profile">
-      <button type="button" class="gk-task-entry" onclick="gkOpenTasks()"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f5b700"/><circle cx="32" cy="32" r="23" fill="#ffd84d" stroke="#fff3b0" stroke-width="2"/><path d="M36 13 19 36h11l-3 16 18-25H34z" fill="#132a4f"/></svg><span><b>Mega Coin Tasks</b><small>Complete orders and earn up to 105 coins</small></span><i>›</i></button>
       <div class="sectionhead">
         <div><h2>My Profile</h2><div class="subline">Manage your account and saved delivery address</div></div>
       </div>
@@ -1924,9 +1925,9 @@ body, body.fk-theme, #view-home, #view-orders, #view-categories, #view-cart, #vi
 
   <footer class="footer">
     <div class="footergrid">
-      <div><h3>Gumani kart</h3><p>Your local grocery, medicine &amp; food marketplace serving 15 villages around Gumani, Srikund &amp; Barharwa. Cash on Delivery only.</p></div>
+      <div><h3>Gumani kart</h3><p>Your local grocery, medicine &amp; food marketplace serving villages around Gumani, Barharwa &amp; Kotalpokhar. Cash on Delivery only.</p></div>
       <div><h3>Explore</h3><a href="#" onclick="switchView('home');return false">Home</a><a href="#" onclick="switchView('categories');return false">Categories</a><a href="#" onclick="switchView('categories');return false">Shop by Category</a></div>
-      <div><h3>Support</h3><a href="#" onclick="toast('Estimated delivery: 25–30 minutes (not guaranteed)');return false">Delivery Info</a><a href="#" onclick="switchView('orders');return false">Track Order</a><a href="#" onclick="toast('Support: Gumani kart Local Desk');return false">Contact Support</a></div>
+      <div><h3>Support</h3><a href="#" onclick="toast('Estimated delivery: 30–45 minutes (not guaranteed)');return false">Delivery Info</a><a href="#" onclick="switchView('orders');return false">Track Order</a><a href="#" onclick="toast('Support: Gumani kart Local Desk');return false">Contact Support</a></div>
     </div>
     <div class="copyright">© 2026 Gumani kart. Local shopping, made simple.</div>
   </footer>
@@ -2030,11 +2031,12 @@ async function toggleWishlist(id){
 
 let hasLeftHomeOnce=false;
 
-const VILLAGES=[
-  'Srikund, Gumani','Gumani Bazar','Barharwa','Sahibganj Town','Ratanpur',
-  'Kotalpukur','Barmasia','Dharampur','Kalyanpur','Mirzachowki',
-  'Pakur Road','Bhagalpur Chowk','Naya Bazar','Pathna','Tinpahar'
-];
+const VILLAGE_AREAS={
+ Gumani:['Srikund, Gumani','Gumani Bazar',...'Gumani Station,Agloi,Madhuapara,Chandpur,Juhibana,Palasbana,New Palasbana,Andharkotha,Jamalpur,Kankjol,Dariapur,Chakpara,Islampur,Mirzapur'.split(',').map(n=>n+', Gumani')],
+ Barharwa:['Barharwa',...'Abratola,Agloi,Anguthia,Anitikar,Arazi Rampur,Asanpur,Ataulla,Autgram,Badrudinpur,Baikunthpur,Banidanga,Bansikata,Bara Asila,Bara Gargama,Bara Sonakar,Barari,Basantpur,Basna,Batail,Behbatpur,Beldanga,Beliadanga,Belpahari,Bhagbatpur,Bhatpokhria,Bhaurabandh,Bhawanandpur,Bhimpara,Bijaipur,Binapara,Bindupara,Binodpur,Birkendua,Birnathpur,Bishunpur,Chak Lodhwa,Chakitwakanaidanga,Chakjitwakanaidanga,Chanda,Chandalipara,Chandanpur,Chanddighi,Chandijhaparia,Chandipur,Chandpur,Chapujan,Chaulchhola,Chhota Asila,Chhota Sonakar,Dariapur,Debu,Dhatapara,Dhurpal Mahabatpur,Dompara,Dudhijol,Dulampur,Durgapur,Faridpur,Fatehpur,Ganeshpur,Garjanpara,Gaurang,Gauripur Chhit,Ghat Mahabatpur,Goalkhor,Goalpara,Gopalpur,Gora,Gramsir,Harihara,Harispur,Haropara,Hastipara,Jagannathpur,Jagarnathpur,Jagatbati,Jalalpur,Jalapur Urf Jaipur,Jalkargati,Jamalpur,Jambad,Jampur,Jhiktia,Jot Mahesh,Jotbeseswar,Jotjagat,Jotraghu,Jotudhab,Juhibana,Kalinagar,Kalu,Kamalpur,Kankjol,Kans Newada,Kasbasirasin,Kasipara,Kesabpur,Kishnapur,Kistobati,Kora Tola,Kuskhetra,Kusmi Lakhipur,Ladopar,Ladopara,Lohatia,Madhoapara,Madhuapara,Madhupur,Mahadevpur,Maharajpur,Mahatapur,Mahdipur,Maheshghati,Majurkol,Malin,Maslandpur,Mehedipur,Milik Bindupara,Milik Goalkhor,Milik Gopalpur,Milik Mahabatpur,Milik Rajballabhpur,Mirigpur,Mirjapur,Mirjapur Khurd,Mogalpara,Mohanpur,Nagripara,Naksimal,Narainpur,Nayapara,Nijampur,Nijband,Nijgram Mahabatpur,Nijol,Nischintapur,Nurai,Nurpur,Obhirampur,Paharpur,Palasbana,Paruliabilan,Paruliadangal,Patharia,Patna,Phulchua,Pipra,Pipurojori,Pitambarpur,Rameshwarpur,Ramnagar,Ranigram,Rasulpur,Ratanpur,Risor,Rupas,Ruppur,Sabda Chhota Gargram,Salalpur,Salapur,Salema,Satgachhi,Satrampur,Shamjot,Shamnagar,Shampur,Sibpur,Simla,Sirampur,Sirasing,Siulidanga,Sriballabhpur,Srikantpara,Sudkhor,Tamkundi,Tetulia,Thopgram'.split(',').filter(n=>!['Jamalpur','Agloi','Madhuapara','Chandpur','Juhibana','Palasbana','Andharkotha','Kankjol','Dariapur'].includes(n)).map(n=>n+', Barharwa')],
+ Kotalpokhar:['Kotalpukur','Jibanpur, Kotalpokhar']
+};
+const VILLAGES=Object.values(VILLAGE_AREAS).flat();
 function getDeliveryFeeInfo(village){
   const v = String(village||'').toLowerCase();
   if(v.includes('gumani')) return { available:true, fee:50, label:'₹50' };
@@ -2143,47 +2145,47 @@ let selectedWorkerType='All Workers';
 const brands=['Surf Excel','Ariel','Tide','Ghadi','Fena','Rin','Wheel','Harpic','Lizol','Vim','Exo','Aashirvaad','Fortune','Patanjali','Pillsbury','India Gate','Daawat','Kohinoor','Tata Sampann','MDH','Everest','Amul','Mother Dairy','Britannia','Parle',"Haldiram's",'Kurkure',"Lay's",'Bingo','Balaji','MAGGI','YiPPee!','Sunfeast','Coca-Cola','Pepsi','Thums Up','Sprite'];
 
 const restaurants=[
-  {name:'Gumani Kitchen',item:'Chicken Biryani — Half Plate',unit:'Half Plate',price:60,rating:'4.8',time:'25–30 min',img:'https://images.unsplash.com/photo-1563379091339-03246963d96c?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Kitchen',item:'Chicken Biryani — Full Plate',unit:'Full Plate',price:100,rating:'4.8',time:'25–30 min',img:'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Kitchen',item:'Chicken Lollipop',unit:'6 Pieces',price:110,rating:'4.7',time:'25–30 min',img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Kitchen',item:'Chicken Tandoori',unit:'Half Portion',price:200,rating:'4.8',time:'30–35 min',img:'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Kitchen',item:'Tandoori Roti',unit:'1 Piece',price:20,rating:'4.7',time:'20–25 min',img:'https://images.unsplash.com/photo-1628294895950-9805252327bc?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Kitchen',item:'Butter Tandoori Roti',unit:'1 Piece',price:25,rating:'4.7',time:'20–25 min',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&auto=format&fit=crop&q=90'},
-  {name:'Local Snacks Corner',item:'Veg Momos — Half Plate',unit:'Half Plate',price:30,rating:'4.7',time:'20–25 min',img:'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=900&auto=format&fit=crop&q=90'},
-  {name:'Local Snacks Corner',item:'Veg Momos — Full Plate',unit:'Full Plate',price:60,rating:'4.7',time:'20–25 min',img:'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Kitchen',item:'Mughlai Paratha',unit:'1 Piece',price:80,rating:'4.7',time:'25–30 min',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Kitchen',item:'Mutton Biryani',price:260,rating:'4.8',time:'35–40 min',img:'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Kitchen',item:'Chicken Dum Biryani',price:190,rating:'4.8',time:'30–35 min',img:'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Kitchen',item:'Veg Hyderabadi Biryani',price:130,rating:'4.6',time:'25–30 min',img:'https://images.unsplash.com/photo-1642821373181-696a54913e93?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Kitchen',item:'Egg Biryani',price:120,rating:'4.7',time:'25–30 min',img:'https://images.unsplash.com/photo-1563379091339-03246963d96c?w=900&auto=format&fit=crop&q=90'},
-  {name:'The Tandoori Table',item:'Paneer Tikka & Roti',price:140,rating:'4.7',time:'25–30 min',img:'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=900&auto=format&fit=crop&q=90'},
-  {name:'The Tandoori Table',item:'Butter Chicken',price:210,rating:'4.9',time:'30–35 min',img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=900&auto=format&fit=crop&q=90'},
-  {name:'The Tandoori Table',item:'Paneer Butter Masala',price:175,rating:'4.8',time:'25–30 min',img:'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=900&auto=format&fit=crop&q=90'},
-  {name:'The Tandoori Table',item:'Kadai Paneer',price:170,rating:'4.7',time:'25–30 min',img:'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=900&auto=format&fit=crop&q=90'},
-  {name:'The Tandoori Table',item:'Dal Makhani',price:130,rating:'4.8',time:'25–30 min',img:'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=900&auto=format&fit=crop&q=90'},
-  {name:'The Tandoori Table',item:'Tandoori Chicken (Half)',price:220,rating:'4.8',time:'30–35 min',img:'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=900&auto=format&fit=crop&q=90'},
-  {name:'The Tandoori Table',item:'Butter Naan',price:35,rating:'4.7',time:'20–25 min',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&auto=format&fit=crop&q=90'},
-  {name:'The Tandoori Table',item:'Garlic Naan',price:45,rating:'4.8',time:'20–25 min',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Royal Thali',item:'Veg Deluxe Thali',price:150,rating:'4.8',time:'25–30 min',img:'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=900&auto=format&fit=crop&q=90'},
-  {name:'Gumani Royal Thali',item:'Non-Veg Special Thali',price:230,rating:'4.9',time:'30–35 min',img:'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=900&auto=format&fit=crop&q=90'},
-  {name:'Pizza Point',item:'Veg Loaded Pizza',price:189,rating:'4.6',time:'25–30 min',img:'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900&auto=format&fit=crop&q=90'},
-  {name:'Pizza Point',item:'Margherita Pizza',price:149,rating:'4.5',time:'25–30 min',img:'https://images.unsplash.com/photo-1579751626657-72bc17010498?w=900&auto=format&fit=crop&q=90'},
-  {name:'Pizza Point',item:'Paneer Tikka Pizza',price:219,rating:'4.8',time:'30–35 min',img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&auto=format&fit=crop&q=90'},
-  {name:'Pizza Point',item:'Cheese Burst Pizza',price:249,rating:'4.7',time:'30–35 min',img:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=900&auto=format&fit=crop&q=90'},
-  {name:'Burger House',item:'Classic Crispy Burger',price:99,rating:'4.7',time:'25–30 min',img:'https://images.unsplash.com/photo-1568901346375-23c9450c58bd?w=900&auto=format&fit=crop&q=90'},
-  {name:'Burger House',item:'Double Cheese Burger',price:139,rating:'4.8',time:'25–30 min',img:'https://images.unsplash.com/photo-1550547660-d9450f859349?w=900&auto=format&fit=crop&q=90'},
-  {name:'Burger House',item:'Crispy French Fries',price:79,rating:'4.6',time:'20–25 min',img:'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=900&auto=format&fit=crop&q=90'},
-  {name:'Burger House',item:'Peri Peri Fries',price:95,rating:'4.7',time:'20–25 min',img:'https://images.unsplash.com/photo-1576107232684-1279f390859f?w=900&auto=format&fit=crop&q=90'},
-  {name:'Local Snacks Corner',item:'Samosa (2 pcs)',price:35,rating:'4.6',time:'20–25 min',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&auto=format&fit=crop&q=90'},
-  {name:'Local Snacks Corner',item:'Paneer Pakora',price:85,rating:'4.6',time:'20–25 min',img:'https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?w=900&auto=format&fit=crop&q=90'},
-  {name:'Local Snacks Corner',item:'Chicken Momos (8 pcs)',price:85,rating:'4.8',time:'20–25 min',img:'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=900&auto=format&fit=crop&q=90'},
-  {name:'Chinese Wok Gumani',item:'Veg Chowmein',price:70,rating:'4.6',time:'20–25 min',img:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=900&auto=format&fit=crop&q=90'},
-  {name:'Chinese Wok Gumani',item:'Chicken Chowmein',price:110,rating:'4.8',time:'25–30 min',img:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=900&auto=format&fit=crop&q=90'},
-  {name:'Chinese Wok Gumani',item:'Veg Manchurian Dry',price:95,rating:'4.7',time:'25–30 min',img:'https://images.unsplash.com/photo-1563379091339-03246963d96c?w=900&auto=format&fit=crop&q=90'},
-  {name:'Chinese Wok Gumani',item:'Chilli Chicken',price:155,rating:'4.8',time:'25–30 min',img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=900&auto=format&fit=crop&q=90'},
-  {name:'Chinese Wok Gumani',item:'Veg Fried Rice',price:85,rating:'4.6',time:'20–25 min',img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=900&auto=format&fit=crop&q=90'},
-  {name:'South Express',item:'Masala Dosa',price:80,rating:'4.8',time:'20–25 min',img:'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=900&auto=format&fit=crop&q=90'},
-  {name:'South Express',item:'Idli Sambar (4 pcs)',price:60,rating:'4.7',time:'20–25 min',img:'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Chicken Biryani — Half Plate',unit:'Half Plate',price:60,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1563379091339-03246963d96c?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Chicken Biryani — Full Plate',unit:'Full Plate',price:100,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Chicken Lollipop',unit:'6 Pieces',price:110,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Chicken Tandoori',unit:'Half Portion',price:200,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Tandoori Roti',unit:'1 Piece',price:20,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1628294895950-9805252327bc?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Butter Tandoori Roti',unit:'1 Piece',price:25,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&auto=format&fit=crop&q=90'},
+  {name:'Local Snacks Corner',item:'Veg Momos — Half Plate',unit:'Half Plate',price:30,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=900&auto=format&fit=crop&q=90'},
+  {name:'Local Snacks Corner',item:'Veg Momos — Full Plate',unit:'Full Plate',price:60,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Mughlai Paratha',unit:'1 Piece',price:80,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Mutton Biryani',price:260,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Chicken Dum Biryani',price:190,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Veg Hyderabadi Biryani',price:130,rating:'4.6',time:'30–45 min',img:'https://images.unsplash.com/photo-1642821373181-696a54913e93?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Kitchen',item:'Egg Biryani',price:120,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1563379091339-03246963d96c?w=900&auto=format&fit=crop&q=90'},
+  {name:'The Tandoori Table',item:'Paneer Tikka & Roti',price:140,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=900&auto=format&fit=crop&q=90'},
+  {name:'The Tandoori Table',item:'Butter Chicken',price:210,rating:'4.9',time:'30–45 min',img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=900&auto=format&fit=crop&q=90'},
+  {name:'The Tandoori Table',item:'Paneer Butter Masala',price:175,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=900&auto=format&fit=crop&q=90'},
+  {name:'The Tandoori Table',item:'Kadai Paneer',price:170,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=900&auto=format&fit=crop&q=90'},
+  {name:'The Tandoori Table',item:'Dal Makhani',price:130,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=900&auto=format&fit=crop&q=90'},
+  {name:'The Tandoori Table',item:'Tandoori Chicken (Half)',price:220,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=900&auto=format&fit=crop&q=90'},
+  {name:'The Tandoori Table',item:'Butter Naan',price:35,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&auto=format&fit=crop&q=90'},
+  {name:'The Tandoori Table',item:'Garlic Naan',price:45,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Royal Thali',item:'Veg Deluxe Thali',price:150,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=900&auto=format&fit=crop&q=90'},
+  {name:'Gumani Royal Thali',item:'Non-Veg Special Thali',price:230,rating:'4.9',time:'30–45 min',img:'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=900&auto=format&fit=crop&q=90'},
+  {name:'Pizza Point',item:'Veg Loaded Pizza',price:189,rating:'4.6',time:'30–45 min',img:'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900&auto=format&fit=crop&q=90'},
+  {name:'Pizza Point',item:'Margherita Pizza',price:149,rating:'4.5',time:'30–45 min',img:'https://images.unsplash.com/photo-1579751626657-72bc17010498?w=900&auto=format&fit=crop&q=90'},
+  {name:'Pizza Point',item:'Paneer Tikka Pizza',price:219,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&auto=format&fit=crop&q=90'},
+  {name:'Pizza Point',item:'Cheese Burst Pizza',price:249,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=900&auto=format&fit=crop&q=90'},
+  {name:'Burger House',item:'Classic Crispy Burger',price:99,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1568901346375-23c9450c58bd?w=900&auto=format&fit=crop&q=90'},
+  {name:'Burger House',item:'Double Cheese Burger',price:139,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1550547660-d9450f859349?w=900&auto=format&fit=crop&q=90'},
+  {name:'Burger House',item:'Crispy French Fries',price:79,rating:'4.6',time:'30–45 min',img:'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=900&auto=format&fit=crop&q=90'},
+  {name:'Burger House',item:'Peri Peri Fries',price:95,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1576107232684-1279f390859f?w=900&auto=format&fit=crop&q=90'},
+  {name:'Local Snacks Corner',item:'Samosa (2 pcs)',price:35,rating:'4.6',time:'30–45 min',img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&auto=format&fit=crop&q=90'},
+  {name:'Local Snacks Corner',item:'Paneer Pakora',price:85,rating:'4.6',time:'30–45 min',img:'https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?w=900&auto=format&fit=crop&q=90'},
+  {name:'Local Snacks Corner',item:'Chicken Momos (8 pcs)',price:85,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=900&auto=format&fit=crop&q=90'},
+  {name:'Chinese Wok Gumani',item:'Veg Chowmein',price:70,rating:'4.6',time:'30–45 min',img:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=900&auto=format&fit=crop&q=90'},
+  {name:'Chinese Wok Gumani',item:'Chicken Chowmein',price:110,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=900&auto=format&fit=crop&q=90'},
+  {name:'Chinese Wok Gumani',item:'Veg Manchurian Dry',price:95,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1563379091339-03246963d96c?w=900&auto=format&fit=crop&q=90'},
+  {name:'Chinese Wok Gumani',item:'Chilli Chicken',price:155,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=900&auto=format&fit=crop&q=90'},
+  {name:'Chinese Wok Gumani',item:'Veg Fried Rice',price:85,rating:'4.6',time:'30–45 min',img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=900&auto=format&fit=crop&q=90'},
+  {name:'South Express',item:'Masala Dosa',price:80,rating:'4.8',time:'30–45 min',img:'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=900&auto=format&fit=crop&q=90'},
+  {name:'South Express',item:'Idli Sambar (4 pcs)',price:60,rating:'4.7',time:'30–45 min',img:'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=900&auto=format&fit=crop&q=90'},
   {name:'Sweet & Treats',item:'Gulab Jamun (4 pcs)',price:60,rating:'4.9',time:'15–20 min',img:'https://images.unsplash.com/photo-1551024506-0bccd828d307?w=900&auto=format&fit=crop&q=90'},
   {name:'Sweet & Treats',item:'Rasmalai (2 pcs)',price:70,rating:'4.8',time:'15–20 min',img:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=900&auto=format&fit=crop&q=90'},
   {name:'Sweet & Treats',item:'Chocolate Pastry',price:65,rating:'4.7',time:'15–20 min',img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=900&auto=format&fit=crop&q=90'},
@@ -2561,13 +2563,13 @@ function productCardHTML(p){
     <div class="productphoto">
       ${disc>0?`<span class="discount">${disc}% OFF</span>`:''}
       <span class="stocktag ${p.stock==='Low Stock'?'low':''}">${p.stock||'In Stock'}</span>
-      <img loading="lazy" src="${p.img}" alt="${p.brand} ${p.name}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'">
+      <img loading="lazy" src="${p.img}" alt="${p.name}" onerror="this.onerror=null;this.src='${PLACEHOLDER_SVG}'">
       <button type="button" class="wish-btn ${isWishlisted(p.id)?'active':''}" data-wid="${p.id}" aria-label="Wishlist" onclick="event.stopPropagation();toggleWishlist('${p.id}')">${isWishlisted(p.id)?'♥':'♡'}</button>
     </div>
-    ${(()=>{const rt=getProductRatingInfo(p);return `<div class="brandlabel">${p.brand} · <span style="color:#15803d">${rt.rating} ★ (${rt.count})</span></div>`;})()}
+    ${(()=>{const rt=getProductRatingInfo(p);return `<div class="brandlabel">${p.brand?p.brand+' · ':''}<span style="color:#15803d">${rt.rating} ★ (${rt.count})</span></div>`;})()}
     <div class="productname">${p.name}</div>
     <div class="productunit">${p.unit} · ${p.category}</div>
-    <div class="product-policy-mini"><span>↩ No returns</span><span>💵 COD</span><span>⚡ 20–30 min*</span></div>
+    <div class="product-policy-mini"><span class="gk-eta"><svg class="gk-art gk-bike" viewBox="0 0 96 48" aria-hidden="true"><g stroke="none"><g class="gk-speed" fill="#fff"><rect x="2" y="12" width="18" height="2.5" rx="1.2"/><rect x="7" y="20" width="16" height="2.5" rx="1.2"/><rect x="0" y="28" width="19" height="2.5" rx="1.2"/></g><g class="gk-dust" fill="#e8d3a8"><circle cx="26" cy="41" r="5"/><circle cx="18" cy="43" r="4"/><circle cx="11" cy="44" r="2.8"/><circle cx="23" cy="36" r="3"/></g><rect x="31" y="11" width="18" height="17" rx="3" fill="#ff7a00"/><path d="M38 11h4v7h-4z" fill="#ffe14d"/><path d="M36 30h16l7 7h12l4-15h6l4 15H73a9 9 0 0 0-17 3H49a9 9 0 0 0-17-2z" fill="#ffd12e"/><path d="M50 29l5-15 11 2 9 9-4 3-8-6-2 8 8 7-5 3-10-9z" fill="#1d4f91"/><circle cx="62" cy="8" r="6" fill="#f2b48a"/><path d="M55 8a7 7 0 0 1 14-1h-7z" fill="#e5243f"/><path d="M75 22l-2-7h7v3h-4l2 5z" fill="#223"/><g fill="#17202e"><circle cx="40" cy="40" r="7"/><circle cx="80" cy="40" r="7"/></g><g fill="#fff"><circle cx="40" cy="40" r="2.5"/><circle cx="80" cy="40" r="2.5"/></g></g></svg><em><b>30–45 min</b></em></span><span class="gk-cod"><svg class="gk-art " viewBox="0 0 48 48" aria-hidden="true"><g stroke="none"><g transform="rotate(-14 24 22)"><rect x="9" y="5" width="20" height="28" rx="2" fill="#2e9e5b"/><circle cx="19" cy="14" r="5" fill="#bff0cf"/></g><g transform="rotate(10 26 22)"><rect x="18" y="4" width="20" height="29" rx="2" fill="#49c477"/><circle cx="28" cy="14" r="6" fill="#e4ffec"/><text x="28" y="17.5" text-anchor="middle" font-size="10" font-weight="900" fill="#14653a">₹</text></g><path d="M11 26q0-4 5-4h18q6 0 6 6v5q0 9-12 9H18q-7 0-7-8z" fill="#f2b48a"/><g fill="#ffd0ac"><rect x="9" y="25" width="21" height="5" rx="2.5"/><rect x="9" y="31" width="21" height="5" rx="2.5"/><rect x="11" y="37" width="18" height="4.5" rx="2.2"/></g><path d="M28 23q9 0 10 9l-5 3q-2-6-7-7z" fill="#e79c70"/><path d="M17 42h16v6H17z" fill="#1d4f91"/></g></svg><em>Cash on delivery</em></span><span class="gk-nr"><svg class="gk-art " viewBox="0 0 48 48" aria-hidden="true"><g stroke="none"><path d="M5 15l17-8 17 8-17 8z" fill="#f4c27a"/><path d="M5 15l17 8v19L5 34z" fill="#d99a4e"/><path d="M39 15l-17 8v19l17-8z" fill="#c4833a"/><path d="M12 12l17 8v7l-4 2v-7L8 14z" fill="#fff1d6"/><circle cx="34" cy="33" r="13" fill="#fff"/><circle cx="34" cy="33" r="11" fill="#e5243f"/><path d="M29 31l5-5v3h1a7 7 0 0 1 0 13h-4v-3h4a3.5 3.5 0 0 0 0-7h-1v4z" fill="#fff"/><path d="M26 26l16 14" style="stroke:#fff;stroke-width:3;stroke-linecap:round"/></g></svg><em>No returns</em></span></div>
     <div class="productbottom">
       <div><div class="price">${p.pricePending?'Price on verification':money(p.price)}</div>${p.mrp>p.price?`<div class="mrp">${money(p.mrp)}</div>`:''}</div>
       ${p.pricePending?'<span class="addbtn" style="font-size:9px">VERIFY FIRST</span>':`<button class="addbtn" onclick="event.stopPropagation();addToCart('${p.id}')">ADD TO CART</button>`}
@@ -2628,7 +2630,7 @@ async function openProductDetail(id){
         
         <div class="fk-trust-item gk-express gk-cod"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="62" cy="45" r="42" fill="#fef3c7"/><g transform="rotate(-18 62 46)"><rect x="34" y="18" width="62" height="34" rx="5" fill="#86efac" stroke="#15803d" stroke-width="2"/></g><g transform="rotate(-6 62 46)"><rect x="34" y="24" width="64" height="36" rx="5" fill="#22c55e" stroke="#166534" stroke-width="2"/><circle cx="66" cy="42" r="11" fill="#dcfce7"/><text x="66" y="48" text-anchor="middle" font-size="17" font-weight="900" fill="#166534">₹</text></g><path d="M4 62h22v26H4z" fill="#1769c2"/><path d="M26 64c10-6 18-5 26-1l12 6c6 3 3 9-3 8l-14-2 18 1c6 1 6 8-1 10H46L26 84z" fill="#f2b98a"/><path d="M38 52c6-3 11 2 10 8l-3 9-8-3z" fill="#f2b98a"/><path d="M104 14v10M99 19h10M20 24v8M16 28h8" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/></svg><div><b>Cash on Delivery</b><strong>Pay at Your Door</strong><small>Pay cash when your parcel arrives</small></div></div>
         ${gkIsClothingItem(p)?`<div class="fk-trust-item gk-express gk-exch"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="45" r="42" fill="#ede9fe"/><path fill="#7c3aed" d="M48 30l8-4q4 5 8 0l8 4 9 11-8 6-3-3v22H50V44l-3 3-8-6z"/><path d="M27 36a35 35 0 0 1 52-19M93 54a35 35 0 0 1-52 19" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/><path fill="#16a34a" d="M84 10v15H69zM36 80V65h15z"/><text x="60" y="55" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">3D</text></svg><div><b>Exchange Policy</b><strong>3-Day Exchange</strong><small>Clothing only · no refund</small></div></div>`:`<div class="fk-trust-item gk-express gk-noret"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="45" r="42" fill="#fee2e2"/><path d="M40 34l20-10 20 10v24L60 68 40 58z" fill="#d9a066"/><path d="M40 34l20 10 20-10M60 44v24" fill="none" stroke="#92400e" stroke-width="2.5"/><path d="M31 29a33 33 0 1 1-3 26" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/><path d="M22 27l13-4 1 14z" fill="#dc2626"/><circle cx="90" cy="68" r="14" fill="#dc2626"/><path d="M84 62l12 12M96 62l-12 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><div><b>No Return Policy</b><strong>No Returns</strong><small>This item cannot be returned</small></div></div>`}
-        <div class="fk-trust-item gk-express"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="66" cy="45" r="42" fill="#dcfce7"/><path d="M6 34h20M2 48h18M10 62h16" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/><path d="M62 56L48 70 36 68M64 56l14 12-2 16" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30q12-7 20 3L68 60 54 55z" fill="#16a34a"/><circle cx="73" cy="18" r="10" fill="#f2b98a"/><path d="M62 16q1-13 13-12t10 12h7v4H62z" fill="#facc15"/><circle cx="78" cy="20" r="1.5" fill="#1e293b"/><path d="M84 36h24v22H84z" fill="#c98a4b"/><path d="M93 36h6v9h-6z" fill="#fde68a"/><path d="M65 38l8 14 15 1" fill="none" stroke="#f2b98a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Express Delivery</b><strong>${(h=>h>=6&&h<21?'Delivery Today':h<6?'Delivery Today after 6 AM':'Delivery Tomorrow')(Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Kolkata'}).format(new Date())))}</strong><small>About 25–30 minutes* · 6 AM–9 PM</small></div></div>
+        <div class="fk-trust-item gk-express"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="66" cy="45" r="42" fill="#dcfce7"/><path d="M6 34h20M2 48h18M10 62h16" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/><path d="M62 56L48 70 36 68M64 56l14 12-2 16" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30q12-7 20 3L68 60 54 55z" fill="#16a34a"/><circle cx="73" cy="18" r="10" fill="#f2b98a"/><path d="M62 16q1-13 13-12t10 12h7v4H62z" fill="#facc15"/><circle cx="78" cy="20" r="1.5" fill="#1e293b"/><path d="M84 36h24v22H84z" fill="#c98a4b"/><path d="M93 36h6v9h-6z" fill="#fde68a"/><path d="M65 38l8 14 15 1" fill="none" stroke="#f2b98a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Express Delivery</b><strong>${(h=>h>=6&&h<21?'Delivery Today':h<6?'Delivery Today after 6 AM':'Delivery Tomorrow')(Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Asia/Kolkata'}).format(new Date())))}</strong><small>About 30–45 minutes* · 6 AM–9 PM</small></div></div>
       </div>
       <div class="detail-actions detail-sticky-actions">
         ${p.pricePending?'<button class="btnsecondary fk-add-btn" disabled>Verification pending</button><button class="btnprimary fk-buy-btn" disabled>Not available to order yet</button>':`<button class="btnsecondary fk-add-btn" onclick="addToCart('${p.id}');this.textContent='Added ✓'">Add to Cart</button><button class="btnprimary buy-shine fk-buy-btn" onclick="gkBuySelectedClothingNow('${p.id}')">Buy Now <small>${money(p.price)}</small></button>`}
@@ -3012,13 +3014,39 @@ document.getElementById('searchInput').addEventListener('focus',renderSearchSugg
 document.addEventListener('click',e=>{if(!e.target.closest('.searchrow')&&!e.target.closest('.search-suggestions')){const box=document.getElementById('searchSuggestions');if(box)box.hidden=true;}});
 document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')runProductSearch()});
 
+let gkHasOrder=false;
 function openVillagePicker(){
-  openSheet('Select Delivery Village','Gumani: ₹50 · Barharwa: ₹100 · Kotalpokhar: ₹100 · Others: Coming Soon',
-    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${VILLAGES.map(v=>{
-      const info=getDeliveryFeeInfo(v);
-      return `<button class="${v===selectedVillage?'btnprimary':'btnsecondary'}" style="margin:0;padding:10px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px" onclick="setVillage('${v}')"><span>${v}</span><small style="opacity:.85">${info.label}</small></button>`;
-    }).join('')}</div>`
+  const start=Object.keys(VILLAGE_AREAS).find(k=>VILLAGE_AREAS[k].includes(selectedVillage))||'Gumani';
+  openSheet('Select Delivery Village','Choose your village',
+    `<div class="gk-vtabs">${Object.keys(VILLAGE_AREAS).map(k=>`<button type="button" data-area="${k}" onclick="gkShowArea('${k}')">${k}</button>`).join('')}</div>
+    <button type="button" class="gk-vcta" onclick="gkVillageCta()"></button>
+    <input class="gk-vsearch" placeholder="Search village..." oninput="gkFindVillage(this.value)">`+
+    Object.entries(VILLAGE_AREAS).map(([area,list])=>`<section class="gk-varea" data-area="${area}"><h4>📍 ${area}<small>Available here</small></h4><div>${list.map(v=>`<button type="button" class="${v===selectedVillage?'on':''}" onclick="setVillage('${v}')"><span>${v.split(',')[0]}</span><small>✔ Available here</small></button>`).join('')}</div></section>`).join('')
   );
+  gkShowArea(start);gkPaintCta();
+  if(currentUser&&db){
+    const uid=currentUser.uid;
+    db.collection('gumaniHubOrders').where('customerUid','==',uid).limit(1).get().then(snap=>{if(currentUser&&currentUser.uid===uid){gkHasOrder=!snap.empty;gkPaintCta();}}).catch(e=>console.warn(e));
+  }else gkHasOrder=false;
+}
+function gkPaintCta(){
+  const c=document.querySelector('.gk-vcta');
+  if(c)c.textContent=!currentUser?'Sign in with Google':gkHasOrder?'Order now':'Place your first order';
+}
+function gkVillageCta(){
+  closeSheet();
+  if(!currentUser){openAuthOptions();return;}
+  switchView('categories');
+}
+function gkShowArea(area){
+  const q=document.querySelector('.gk-vsearch');if(q)q.value='';
+  document.querySelectorAll('.gk-vtabs button').forEach(x=>x.classList.toggle('on',x.dataset.area===area));
+  document.querySelectorAll('.gk-varea').forEach(sec=>{sec.hidden=sec.dataset.area!==area;sec.querySelectorAll('button').forEach(x=>x.hidden=false);});
+}
+function gkFindVillage(q){
+  q=q.trim().toLowerCase();
+  const area=document.querySelector('.gk-vtabs button.on')?.dataset.area;
+  document.querySelectorAll('.gk-varea[data-area="'+area+'"] div button').forEach(x=>{x.hidden=!x.querySelector('span').textContent.toLowerCase().includes(q);});
 }
 function setVillage(v){
   const info=getDeliveryFeeInfo(v);
@@ -3027,7 +3055,9 @@ function setVillage(v){
   document.getElementById('headerVillage').textContent=v+' ⌄';
   closeSheet();
   if(currentUser&&db)db.collection('gumaniHubUsers').doc(currentUser.uid).set({village:v},{merge:true}).catch(e=>{console.error(e);toast('Village could not be saved')});
-  toast('Delivery village set to '+v+' ('+info.label+')');
+  toast('Delivery village set to '+v);
+  selectedCategory='';activeHubGroup='All';
+  renderQuickCategories();switchView('categories');renderCategoriesView();window.scrollTo(0,0);
 }
 
 function addToCart(id,opts={}){
@@ -3375,7 +3405,7 @@ function renderCartView(){
             <div class="fk-cart-coin-line">Earn <b>+${coinsEarn} Mega Coin</b> on this item</div>
           </div>
         </div>
-        <div class="fk-cart-delivery">🚚 Delivery in 25–30 minutes (estimate)</div>
+        <div class="fk-cart-delivery">🚚 Delivery in 30–45 minutes (estimate)</div>
         <div class="fk-cart-actions">
           <button type="button" onclick="removeCartItem('${x.id}')">Remove</button>
           <button type="button" onclick="moveCartToWishlist('${x.id}')">Move to Wishlist</button>
@@ -3672,7 +3702,7 @@ function gumaniDeliverySchedule(now=new Date()){
   const yyyy=deliveryDate.getFullYear();
   const mm=String(deliveryDate.getMonth()+1).padStart(2,'0');
   const dd=String(deliveryDate.getDate()).padStart(2,'0');
-  return {deliveryDate:`${yyyy}-${mm}-${dd}`,deliveryLabel:nextDay?'Arriving tomorrow':'Arriving today',deliveryWindow:nextDay?'Next day delivery':'25–35 minutes'};
+  return {deliveryDate:`${yyyy}-${mm}-${dd}`,deliveryLabel:nextDay?'Arriving tomorrow':'Arriving today',deliveryWindow:nextDay?'Next day delivery':'30–45 minutes'};
 }
 
 // Remove undefined values before sending payloads to Firestore.
@@ -3833,7 +3863,7 @@ function getOrderDelayInfo(o){
   const isFinal=(normalizedStatus==='Delivered'||normalizedStatus==='Cancelled');
   const isAutoCancelDue=!isFinal && elapsedMins>=120;
   const explicitEta=gkTrackingDate(o.estimatedDeliveryAt||o.deliveryEta||o.etaAt);
-  const baseEta=explicitEta||new Date(createdMs+30*60*1000);
+  const baseEta=explicitEta||new Date(createdMs+45*60*1000);
   const delayMs=Math.max(0,now-baseEta.getTime());
   const delayedByMinutes=Math.floor(delayMs/60000);
   const isDelayed=!isFinal && delayMs>=60000 && !isAutoCancelDue;
@@ -4193,7 +4223,7 @@ function renderVerticalTimeline(status, orderObj={}, ex=null){
   }
   const idx=Math.max(0,ORDER_STEPS.indexOf(status));
   const hist=orderObj.statusHistory||{};
-  const durations=[2,orderObj.returnOrder?0:4,5,8,8]; // estimated minutes for each active stage; total 27 minutes
+  const durations=[3,orderObj.returnOrder?0:7,10,10,15]; // total 45 minutes
   const created=gkTrackingDate(orderObj.createdAt)||gkTrackingDate(orderObj.createdAtIso)||gkTrackingDate(hist.Pending);
   let currentStart=gkTrackingDate(hist[ORDER_STEPS[idx]]) || (idx===0?created:null);
   if(!currentStart && idx>0){
@@ -4203,7 +4233,7 @@ function renderVerticalTimeline(status, orderObj={}, ex=null){
   const scene=status==='Delivered'
     ? ''
     : status==='Out for delivery'
-      ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">DISPATCHED</div><div class="gk-scene-title">Delivery boy parcel lekar aapke ghar aa raha hai</div></div></div><svg class="gk-walk" viewBox="0 0 320 150" role="img" aria-label="Delivery boy bringing your parcel home"><rect width="320" height="150" rx="14" fill="#e0f2fe"/><rect y="128" width="320" height="22" fill="#94a3b8"/><path fill="#fde8c8" d="M232 62h70v66h-70z"/><path fill="#b91c1c" d="M224 66l43-34 43 34z"/><path fill="#7c2d12" d="M256 90h22v38h-22z"/><path fill="#bfe3f5" d="M238 78h13v14h-13zM284 78h12v14h-12z"/><g class="gk-boy"><path class="gk-leg" d="M60 96v31" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/><path class="gk-leg two" d="M60 96v31" stroke="#334155" stroke-width="8" stroke-linecap="round"/><path fill="#1769c2" d="M48 62q12-8 24 0v38H48z"/><circle cx="60" cy="46" r="12" fill="#f2b98a"/><path fill="#e8a000" d="M48 43q1-15 12-15t12 13h8v4H48z"/><circle cx="66" cy="48" r="1.6" fill="#193b66"/><path fill="#c98a4b" d="M70 68h30v25H70z"/><path fill="#f4d29a" d="M82 68h6v11h-6z"/><path d="M57 70l8 18h17" fill="none" stroke="#f2b98a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>`
+      ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">DISPATCHED</div><div class="gk-scene-title">Delivery boy parcel lekar aapke ghar aa raha hai</div></div></div><div class="gk-road"><svg class="gk-art gk-bike gk-ride" viewBox="0 0 96 48" aria-hidden="true"><g stroke="none"><g class="gk-speed" fill="#fff"><rect x="2" y="12" width="18" height="2.5" rx="1.2"/><rect x="7" y="20" width="16" height="2.5" rx="1.2"/><rect x="0" y="28" width="19" height="2.5" rx="1.2"/></g><g class="gk-dust" fill="#e8d3a8"><circle cx="26" cy="41" r="5"/><circle cx="18" cy="43" r="4"/><circle cx="11" cy="44" r="2.8"/><circle cx="23" cy="36" r="3"/></g><rect x="31" y="11" width="18" height="17" rx="3" fill="#ff7a00"/><path d="M38 11h4v7h-4z" fill="#ffe14d"/><path d="M36 30h16l7 7h12l4-15h6l4 15H73a9 9 0 0 0-17 3H49a9 9 0 0 0-17-2z" fill="#ffd12e"/><path d="M50 29l5-15 11 2 9 9-4 3-8-6-2 8 8 7-5 3-10-9z" fill="#1d4f91"/><circle cx="62" cy="8" r="6" fill="#f2b48a"/><path d="M55 8a7 7 0 0 1 14-1h-7z" fill="#e5243f"/><path d="M75 22l-2-7h7v3h-4l2 5z" fill="#223"/><g fill="#17202e"><circle cx="40" cy="40" r="7"/><circle cx="80" cy="40" r="7"/></g><g fill="#fff"><circle cx="40" cy="40" r="2.5"/><circle cx="80" cy="40" r="2.5"/></g></g></svg></div></div>`
       : status==='Packing'
         ? `<div class="gk-track-scene"><div class="gk-scene-top"><div><div class="gk-scene-kicker">CAREFULLY PACKED</div><div class="gk-scene-title">Your order is being prepared</div></div><span style="font-size:25px">🧾</span></div><div class="gk-scene-art"><span class="gk-scene-emoji">📦</span><span class="gk-scene-emoji small">🛍️</span><span class="gk-scene-emoji small">✨</span></div></div>`
         : status==='Confirmed'
@@ -4614,36 +4644,36 @@ function renderProfileView(){
   const recentItems=uniqueCatalogProducts(products).slice(0,6);
   box.innerHTML=`
     <div class="fk-acc-top">
-      <div class="fk-acc-hello">Hey, ${safeText(firstName)}</div>
-      <button type="button" class="fk-help-btn" onclick="openSupportChat()">🎧 Help</button>
+      <span class="gk-avatar">${safeText(firstName.charAt(0).toUpperCase())}</span><div class="fk-acc-hello">Hey, ${safeText(firstName)}</div>
+      <div style="display:flex;align-items:center;gap:8px"><button type="button" class="fk-help-btn" onclick="openSupportChat()">🎧 Help</button></div>
     </div>
     <div class="fk-quick-2col">
-      <button type="button" class="fk-quick-tile" onclick="switchView('orders')">📦 My Orders</button>
-      <button type="button" class="fk-quick-tile" onclick="switchView('categories')">🤍 Wishlist</button>
+      <button type="button" class="fk-quick-tile" onclick="switchView('orders')"><svg class="gk-pi" viewBox="0 0 24 24" aria-hidden="true" style="--c:#ea7a00"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg> My Orders</button>
+      <button type="button" class="fk-quick-tile" onclick="switchView('categories')"><svg class="gk-pi" viewBox="0 0 24 24" aria-hidden="true" style="--c:#db2777"><path d="M12 20S3 14.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14.500 12 20 12 20z"/></svg> Wishlist</button>
     </div>
     <div class="fk-option-list">
       <button type="button" class="fk-option-row" onclick="openProfileSection('profile')">
-        <div class="fk-option-left"><span class="fk-option-ico">👤</span><div><b>Profile</b></div></div>
+        <div class="fk-option-left"><span class="fk-option-ico"><svg class="gk-pi" viewBox="0 0 24 24" aria-hidden="true" style="--c:#4f46e5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.500 8 7"/></svg></span><div><b>Profile</b></div></div>
         <span>›</span>
       </button>
       <button type="button" class="fk-option-row" onclick="switchView('orders')">
-        <div class="fk-option-left"><span class="fk-option-ico">📦</span><div><b>Orders</b></div></div>
+        <div class="fk-option-left"><span class="fk-option-ico"><svg class="gk-pi" viewBox="0 0 24 24" aria-hidden="true" style="--c:#ea7a00"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg></span><div><b>Orders</b></div></div>
         <span>›</span>
       </button>
       <button type="button" class="fk-option-row" onclick="openAddressSection()">
-        <div class="fk-option-left"><span class="fk-option-ico">📍</span><div><b>Address</b></div></div>
+        <div class="fk-option-left"><span class="fk-option-ico"><svg class="gk-pi" viewBox="0 0 24 24" aria-hidden="true" style="--c:#e5243f"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>Address</b></div></div>
         <span>›</span>
       </button>
       <button type="button" class="fk-option-row" onclick="openSupportChat()">
-        <div class="fk-option-left"><span class="fk-option-ico">🎧</span><div><b>Help</b></div></div>
+        <div class="fk-option-left"><span class="fk-option-ico"><svg class="gk-pi" viewBox="0 0 24 24" aria-hidden="true" style="--c:#0891b2"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></span><div><b>Help</b></div></div>
         <span>›</span>
       </button>
       <button type="button" class="fk-option-row" onclick="openProfileSection('payments')">
-        <div class="fk-option-left"><span class="fk-option-ico">💳</span><div><b>Payments</b></div></div>
+        <div class="fk-option-left"><span class="fk-option-ico"><svg class="gk-pi" viewBox="0 0 24 24" aria-hidden="true" style="--c:#15803d"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg></span><div><b>Payments</b></div></div>
         <span>›</span>
       </button>
       <button type="button" class="fk-option-row" onclick="openProfileSection('security')">
-        <div class="fk-option-left"><span class="fk-option-ico">🔒</span><div><b>Privacy</b></div></div>
+        <div class="fk-option-left"><span class="fk-option-ico"><svg class="gk-pi" viewBox="0 0 24 24" aria-hidden="true" style="--c:#9333ea"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><div><b>Privacy</b></div></div>
         <span>›</span>
       </button>
       <button type="button" class="gk-mission-chip" onclick="gkOpenTasks()"><span aria-hidden="true">⚡</span> Mega Coin Mission <b>${coins}</b></button>
@@ -5933,5 +5963,111 @@ button[onclick="openAuthOptions()"].btnprimary::after{content:"";position:absolu
 @keyframes gkBar{from{background-position:-150% 0,0 0}to{background-position:250% 0,0 0}}
 @media(prefers-reduced-motion:reduce){.loader.show::before,#gkBoot::before,.gk-orders-loading::after{animation:none}}
 </style>
+<style id="gk-card">
+body .productgrid .product{display:flex;flex-direction:column;padding:8px!important;border:2px solid transparent!important;border-radius:20px!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(150deg,#ffc928,#ffe9a3 35%,#e3eaf3 65%,#1f6fd1) border-box!important;box-shadow:0 10px 24px #1d35551f!important;transition:transform .15s}
+body .productgrid .product:active{transform:scale(.97)}
+body .productgrid .productphoto{background:#fff!important;border-radius:14px;aspect-ratio:1;height:auto!important}
+body .productgrid .productphoto img{width:100%;height:100%;object-fit:contain!important}
+body .productgrid .discount{background:linear-gradient(135deg,#ff3d54,#ff8a00)!important;color:#fff!important;border-radius:9px!important;box-shadow:0 4px 10px #ff3d5455}
+body .productgrid .product-policy-mini{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+body .productgrid .product-policy-mini span{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:4px 7px;border-radius:8px;background:#f1f5f9;color:#475569;border:0}
+body .productgrid .product-policy-mini svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body .productgrid .product-policy-mini .gk-eta{width:100%;justify-content:center;background:linear-gradient(90deg,#067a4b,#11a866);color:#fff;font-size:10.5px;padding:6px 3px}
+body .productgrid .gk-eta svg{fill:#ffe14d;stroke:#ffe14d}
+body .productgrid .productbottom{margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:7px}
+body .productgrid .productbottom>div{display:flex;align-items:baseline;gap:7px}
+body .productgrid .price{font-size:19px;font-weight:900}
+body .productgrid button.addbtn{position:relative;overflow:hidden;width:100%;min-height:42px;border:0!important;border-radius:12px!important;background:linear-gradient(135deg,#ffb300,#ff6a00)!important;color:#fff!important;font-weight:900;box-shadow:0 7px 16px #ff7a0055}
+body .productgrid button.addbtn::after,.gk-banner::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:35%;background:linear-gradient(90deg,transparent,#fff8,transparent);transform:skewX(-20deg);animation:gkGlint 2.8s infinite}
+@keyframes gkGlint{45%,100%{left:140%}}
+.gk-banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:10px 0;padding:13px 16px;border-radius:18px;background:linear-gradient(115deg,#102a4c,#1f6fd1);color:#fff}
+.gk-banner svg{width:34px;height:34px;flex:none;fill:#ffd84d}
+.gk-banner b{display:block;font-size:17px;color:#ffd84d}.gk-banner small{font-size:11px}
+@media(prefers-reduced-motion:reduce){.productgrid .addbtn::after,.gk-banner::after{display:none}}
+</style>
+<style id="gk-art-css">
+body .productgrid .product-policy-mini{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+body .productgrid .product-policy-mini span{flex-direction:column;justify-content:center;text-align:center;gap:3px;padding:7px 3px;border-radius:12px;line-height:1.2}
+body .productgrid .product-policy-mini em{font-style:normal}
+body .productgrid .product-policy-mini .gk-cod{background:linear-gradient(#f0fff5,#d5f7e1);color:#11663a}
+body .productgrid .product-policy-mini .gk-nr{background:linear-gradient(#fff6f6,#ffe0e3);color:#a3152c}
+body .productgrid .product-policy-mini .gk-eta{grid-column:1/-1;flex-direction:row;gap:5px;background:linear-gradient(110deg,#0d2f63,#1f6fd1);color:#fff}
+body .productgrid .gk-eta b{display:block;font-size:13px;color:#ffe14d}
+body .productgrid .product-policy-mini svg.gk-art{width:44px;height:44px;fill:initial;stroke:none}
+body .productgrid .product-policy-mini svg.gk-bike{width:68px;height:34px}
+.gk-banner svg.gk-bike{width:96px;height:48px;fill:initial}
+.gk-speed{animation:gkSpeed .45s linear infinite}.gk-dust{animation:gkDust .6s ease-out infinite}
+@keyframes gkSpeed{from{transform:translateX(5px)}to{transform:translateX(-4px);opacity:.25}}
+@keyframes gkDust{from{transform:translateX(5px)}to{transform:translateX(-6px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.gk-speed,.gk-dust{animation:none}}
+</style>
+<style id="gk-small">
+body .productgrid .product-policy-mini{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:5px 0}
+body .productgrid .product-policy-mini span,body .productgrid .product-policy-mini .gk-eta{grid-column:auto;flex-direction:column;gap:1px;padding:3px 1px;border-radius:8px;font-size:8px;line-height:1.15}
+body .productgrid .product-policy-mini svg.gk-art{width:22px;height:22px}
+body .productgrid .product-policy-mini svg.gk-bike{width:38px;height:22px}
+body .productgrid .gk-eta b{font-size:8.5px;white-space:nowrap}
+.gk-road{position:relative;overflow:hidden;border-radius:14px;padding:14px 0 10px;background:linear-gradient(110deg,#0d2f63,#1f6fd1)}
+.gk-road svg.gk-ride{display:block;width:210px;max-width:80%;height:auto;margin:0 auto;fill:initial;stroke:none;animation:gkBob .35s ease-in-out infinite alternate}
+.gk-road::after{content:"";display:block;height:3px;margin-top:4px;background:repeating-linear-gradient(90deg,#ffe14d 0 22px,transparent 22px 40px);animation:gkRoad .35s linear infinite}
+@keyframes gkBob{to{transform:translateY(-2px)}}
+@keyframes gkRoad{to{background-position:-40px 0}}
+@media(prefers-reduced-motion:reduce){.gk-road svg.gk-ride,.gk-road::after{animation:none}}
+</style>
+<style id="gk-wrap">
+body .productgrid .product-policy-mini span,body .productgrid .product-policy-mini .gk-eta{min-width:0;white-space:normal;overflow-wrap:anywhere;justify-content:flex-start;height:auto}
+body .productgrid .product-policy-mini em{display:block;max-width:100%;white-space:normal}
+body .productgrid .gk-eta b{white-space:normal}
+body .productgrid .product-policy-mini svg.gk-art{flex:none;max-width:100%}
+</style>
+<style id="gk-profile">
+#profileContainer .fk-acc-top{position:relative;overflow:hidden;justify-content:flex-start;gap:12px;padding:18px 14px;border-radius:20px;background:linear-gradient(120deg,#102a4c,#1f6fd1)!important;box-shadow:0 10px 22px #1f6fd140}
+#profileContainer .fk-acc-top .fk-acc-hello{color:#fff;font-size:19px;font-weight:900;flex:1;min-width:0;overflow-wrap:anywhere}
+#profileContainer .fk-acc-top::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:30%;background:linear-gradient(90deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:gkGlint 3.200s infinite;pointer-events:none}
+.gk-avatar{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffd84d,#ff9500);color:#102a4c;font-size:21px;font-weight:900;border:3px solid #fff}
+#profileContainer .fk-quick-tile,#profileContainer .fk-option-row{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#ffc928,#e3eaf3 45%,#1f6fd1) border-box!important;border:1.500px solid transparent!important;border-radius:16px!important;box-shadow:0 6px 14px #1d355517}
+#profileContainer .fk-option-list{display:flex;flex-direction:column;gap:8px;background:transparent!important;border:0!important;box-shadow:none!important}
+#profileContainer .fk-quick-tile{display:flex;align-items:center;justify-content:center;gap:8px}
+#profileContainer .gk-pi{width:36px;height:36px;flex:none;padding:7px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,white);fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#profileContainer .fk-option-ico{display:grid;place-items:center;width:36px;height:36px;background:none}
+#profileContainer .fk-option-row:active,#profileContainer .fk-quick-tile:active{transform:scale(.97)}
+#profileContainer .fk-logout-btn{border-radius:14px!important;border:1.500px solid #ffc4cb!important;background:#fff5f6!important;color:#c81e3a!important;font-weight:800}
+@media(prefers-reduced-motion:reduce){#profileContainer .fk-acc-top::after{display:none}}
+</style>
+<style id="gk-village">
+#headerVillage{position:relative;overflow:hidden;display:inline-block;max-width:100%;padding:7px 12px;border-radius:999px;background:linear-gradient(115deg,#102a4c,#1f6fd1);color:#fff!important;font-weight:900;box-shadow:0 5px 14px #1f6fd155}
+#headerVillage::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:35%;background:linear-gradient(90deg,transparent,#fff7,transparent);transform:skewX(-20deg);animation:gkGlint 2.8s infinite}
+.gk-vsearch{width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid #ffc928;border-radius:14px;font-size:14px}
+.gk-varea h4{display:flex;justify-content:space-between;margin:14px 0 8px;padding:10px 14px;border-radius:14px;background:linear-gradient(115deg,#ffd84d,#ffab2e);color:#102a4c}
+.gk-varea>div{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.gk-varea button{min-width:0;overflow-wrap:anywhere;padding:10px 6px;border:1.5px solid #dbe5f2;border-radius:12px;background:#fff;color:#1d3555;font-weight:700;font-size:12px;box-shadow:0 3px 8px #1d355512}
+.gk-varea button.on{background:linear-gradient(115deg,#067a4b,#11a866);color:#fff;border-color:transparent}
+.gk-varea [hidden],.gk-varea[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#headerVillage::after{display:none}}
+</style>
+<style id="gk-vtab-css">
+.gk-vtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.gk-vtabs button{min-width:0;padding:12px 2px;border:2px solid #dbe5f2;border-radius:14px;background:#fff;color:#1d3555;font-weight:900;font-size:12px}
+.gk-vtabs button.on{background:linear-gradient(115deg,#102a4c,#1f6fd1);color:#ffd84d;border-color:transparent}
+.gk-vcta{width:100%;margin-bottom:10px;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,#ffb300,#ff6a00);color:#fff;font-weight:900;font-size:14px}
+.gk-varea button small{display:block;margin-top:3px;font-size:9px;color:#15803d}
+.gk-varea button.on small{color:#fff}
+</style>
+<script id="gk-extra">
+(function(){
+document.querySelectorAll('.productgrid').forEach(g=>g.insertAdjacentHTML('beforebegin','<div class="gk-banner"><svg class="gk-art gk-bike" viewBox="0 0 96 48" aria-hidden="true"><g stroke="none"><g class="gk-speed" fill="#fff"><rect x="2" y="12" width="18" height="2.5" rx="1.2"/><rect x="7" y="20" width="16" height="2.5" rx="1.2"/><rect x="0" y="28" width="19" height="2.5" rx="1.2"/></g><g class="gk-dust" fill="#e8d3a8"><circle cx="26" cy="41" r="5"/><circle cx="18" cy="43" r="4"/><circle cx="11" cy="44" r="2.8"/><circle cx="23" cy="36" r="3"/></g><rect x="31" y="11" width="18" height="17" rx="3" fill="#ff7a00"/><path d="M38 11h4v7h-4z" fill="#ffe14d"/><path d="M36 30h16l7 7h12l4-15h6l4 15H73a9 9 0 0 0-17 3H49a9 9 0 0 0-17-2z" fill="#ffd12e"/><path d="M50 29l5-15 11 2 9 9-4 3-8-6-2 8 8 7-5 3-10-9z" fill="#1d4f91"/><circle cx="62" cy="8" r="6" fill="#f2b48a"/><path d="M55 8a7 7 0 0 1 14-1h-7z" fill="#e5243f"/><path d="M75 22l-2-7h7v3h-4l2 5z" fill="#223"/><g fill="#17202e"><circle cx="40" cy="40" r="7"/><circle cx="80" cy="40" r="7"/></g><g fill="#fff"><circle cx="40" cy="40" r="2.5"/><circle cx="80" cy="40" r="2.5"/></g></g></svg><div><b>30–45 min delivery</b><small>Cash on delivery available</small></div></div>'));
+const EN={"इस Restaurant का Food Menu अभी अपलोड नहीं हुआ है। जल्द उपलब्ध होगा।": "This restaurant's food menu is not uploaded yet. Coming soon.", "एक ऑर्डर में एक ही रेस्टोरेंट चुनें": "Choose only one restaurant per order", "इस रेस्टोरेंट की डिलीवरी जगह सेट नहीं है": "Delivery location is not set for this restaurant", "दूसरा रेस्टोरेंट": "another restaurant", "यह रेस्टोरेंट": "this restaurant", "Pin confirm करें; फिर सड़क की दूरी और ₹20/km डिलीवरी चार्ज निकलेगा।": "Confirm the pin; road distance and the ₹20/km delivery charge will then be calculated.", "Firestore connection उपलब्ध नहीं है।": "Firestore connection is not available.", "Customer pin set. अब Confirm Map Location & Calculate Road Distance दबाएँ।": "Customer pin set. Now tap Confirm Map Location & Calculate Road Distance.", "OpenRouteService से सड़क की दूरी निकाली जा रही है…": "Calculating road distance with OpenRouteService…", "इस लोकेशन के लिए सड़क का रास्ता नहीं मिला। Map पर pin दूसरी जगह रखें।": "No road route found for this location. Move the pin on the map.", "Road distance calculate नहीं हो पाया।": "Could not calculate road distance.", "Map load नहीं हुआ। Internet connection जाँचें।": "Map did not load. Check your internet connection.", "GPS address प्राप्त हो रहा है…": "Getting GPS address…", "पहले GPS road distance calculate करें": "Calculate GPS road distance first", "पहले Map Location confirm करके Road Distance calculate करें।": "First confirm the map location and calculate road distance.", "Payment से पहले GPS road distance calculate करना जरूरी है।": "Calculate GPS road distance before payment.", "Road distance calculate नहीं हुआ। Order अभी place नहीं होगा।": "Road distance not calculated. The order will not be placed yet.", "Chrome menu ⋮ खोलें और “Install app” या “Add to Home screen” चुनें।": "Open the Chrome menu ⋮ and choose “Install app” or “Add to Home screen”."};
+function en(t){
+  if((document.documentElement.lang||'en')!=='en')return t;
+  t=t.replace(/आपके Cart में (.+?) का Food है। (.+?) जोड़ने से पहले पुराना Food हटाएँ।/,'Your cart has food from $1. Remove it before adding from $2.');
+  for(const k in EN)t=t.split(k).join(EN[k]);
+  return t;
+}
+function walk(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('script,style,textarea'))continue;const v=en(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}}
+new MutationObserver(walk).observe(document.body,{childList:true,subtree:true,characterData:true});
+['alert','confirm'].forEach(f=>{const o=window[f].bind(window);window[f]=m=>o(en(String(m)));});
+walk();
+})();
+</script>
 </body>
 </html>
