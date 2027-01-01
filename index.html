@@ -6785,13 +6785,45 @@ async function book(id,btn){
   }catch(e){btn.disabled=false;say(e.message==='full'?'All slots are full for this day. Choose another date.':'Booking failed: '+(e.code||e.message))}
 }
 function drawBooks(){
+ if(!ADM)$('slList').innerHTML='';else
   $('slList').innerHTML='<h3>'+(ADM?'All bookings':'My bookings')+'</h3>'+(Object.entries(books).sort((a,b)=>(b[1].date+b[1].time).localeCompare(a[1].date+a[1].time)).map(([id,b])=>{
     const i=FLOW.indexOf(b.status),next=FLOW[i+1];
     return `<div class="slC">${ticket(id,b)}${b.status==='Cancelled'?'❌ Cancelled':FLOW.map((x,k)=>(k<=i?'✅ ':'⬜ ')+x).join(' → ')}${ADM?`<br>UTR: ${esc(b.utr)}<br>${next&&i>=0?`<button data-a="next" data-id="${id}">${next}</button><button data-a="cancel" data-id="${id}">Cancel</button>`:''}`:''}${i>0?`<br><button data-a="inv" data-id="${id}">⬇ Invoice</button>`:''}</div>`;
   }).join('')||'<p>No bookings yet.</p>');
-  const o=$('slOrders');
-  if(o)o.innerHTML=Object.entries(books).sort((a,b)=>(b[1].date+b[1].time).localeCompare(a[1].date+a[1].time)).map(([id,b])=>`<div class="slC">${ticket(id,b)}Status: <b>${esc(b.status)}</b>${okd(b)?`<br><button data-a="inv" data-id="${id}">⬇ Invoice</button>`:''}</div>`).join('');
+ renderCustomerOrdersFromCache();
 }
+const slIcon='<svg class="gki2" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 8l12 10M8 16L20 6"/><circle cx="5.5" cy="6.5" r="2.8"/><circle cx="5.5" cy="17.5" r="2.8"/></svg>';
+function slOpen(id){
+ const b=books[id];if(!b)return;
+ const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>',n=Math.max(0,FLOW.indexOf(b.status)),off=b.status==='Cancelled';
+ const st=FLOW.map((x,i)=>`<div class="fk-vstep ${i<n||n===FLOW.length-1?'done':i===n?'current':''}"><span class="fk-vdot">${ico}</span><b>${x}</b></div>`).join('');
+ const track=off?gkTrackBox(ico,'Cancelled','<div class="gk-cx"><p>This booking was cancelled.</p></div>',true)
+  :gkTrackBox(ico,b.status,`<div class="fk-vtimeline" data-stage-index="${n}" data-stage-start="0"><div class="fk-vtimeline-fill"></div>${st}</div>`);
+ openSheet('My Orders','',`<div class="gk-order-detail-clean">${ticket(id,b)}${track}${okd(b)?'<button type="button" class="wkb" id="slInv">⬇ Invoice</button>':''}</div>`);
+ $('overlay').classList.remove('order-more');$('overlay').classList.add('order-fullscreen');
+ if($('slInv'))$('slInv').onclick=()=>invoice(id);
+}
+const slPrev=renderCustomerOrdersFromCache;
+renderCustomerOrdersFromCache=function(){
+ slPrev();const box=$('ordersContainer');if(!box||!user())return;
+ const q=orderSearchQuery.trim().toLowerCase(),time=b=>gkTrackingDate(b.createdAt)?.getTime()||Date.parse(b.date)||0;
+ const rows=Object.entries(books).filter(([id,b])=>{
+  const done=b.status==='Cancelled'||b.status===FLOW[FLOW.length-1];
+  if(orderFilterState==='Active'&&done)return false;
+  if(orderFilterState==='Delivered'&&b.status!==FLOW[FLOW.length-1])return false;
+  if(orderFilterState==='Cancelled'&&b.status!=='Cancelled')return false;
+  return !q||`${id} salon ${b.salon} ${b.status}`.toLowerCase().includes(q);
+ });
+ if(!rows.length)return;
+ let list=box.querySelector('.gk-fk-list');
+ if(!list){box.querySelector('.card')?.remove();list=document.createElement('div');list.className='gk-fk-list';box.append(list);}
+ rows.sort((x,y)=>time(x[1])-time(y[1])).forEach(([id,b])=>{
+  const ts=time(b),row=document.createElement('button');
+  row.type='button';row.className='gk-fk-row';row.dataset.ts=ts;row.onclick=()=>slOpen(id);
+  row.innerHTML=`<span class="gk-fk-pic" style="display:grid;place-items:center;box-sizing:content-box;height:64px;flex-basis:64px">${slIcon}</span><span class="gk-fk-text"><span class="fk-order-status ${b.status==='Cancelled'?'cancelled':b.status===FLOW[FLOW.length-1]?'delivered':''}">${esc(b.status)}</span><span class="gk-fk-name">Salon: ${esc(b.salon)}</span></span>`;
+  list.insertBefore(row,[...list.children].find(r=>Number(r.dataset.ts)<=ts)||null);
+ });
+};
 function invoice(id){
   const b=books[id],c=document.createElement('canvas');c.width=720;c.height=960;const g=c.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,720,960);g.textAlign='center';
@@ -6807,8 +6839,6 @@ function watch(){
   off?.();off=null;books={};drawBooks();
   if(user())off=firebase.firestore().collection('gumaniSalonBookings').where('uid','==',user().uid).onSnapshot(q=>{books={};q.forEach(d=>books[d.id]=d.data());drawBooks()},e=>console.warn('Salon bookings:',e));
 }
-$('ordersContainer')?.insertAdjacentHTML('beforebegin','<div id="slOrders"></div>');
-$('slOrders')?.addEventListener('click',e=>{const x=e.target.closest('[data-a="inv"]');if(x)invoice(x.dataset.id)});
 try{firebase.auth().onAuthStateChanged(watch)}catch(e){console.warn(e)}
 $('slBox').onclick=async e=>{
   const btn=e.target.closest('[data-a]');if(!btn)return;const {a,id}=btn.dataset,ref=id&&db.collection('gumaniSalonBookings').doc(id);
