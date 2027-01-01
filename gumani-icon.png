@@ -1,0 +1,58 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024" height="1024" viewBox="0 0 1024 1024">
+
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#087BFF"/>
+      <stop offset="0.5" stop-color="#0024C9"/>
+      <stop offset="1" stop-color="#00065B"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF900"/>
+      <stop offset="1" stop-color="#FF9D00"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF7A00"/>
+      <stop offset="1" stop-color="#F52200"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="190" fill="url(#blue)"/>
+  <rect x="18" y="18" width="988" height="988"
+        rx="175" fill="none" stroke="url(#gold)" stroke-width="18"/>
+
+  <g fill="url(#gold)">
+    <rect x="105" y="340" width="230" height="42" rx="21"/>
+    <rect x="85" y="425" width="270" height="42" rx="21"/>
+    <rect x="110" y="510" width="230" height="42" rx="21"/>
+    <path d="M250 215 H360 Q390 215 410 245 L455 300
+             H890 Q925 300 910 340 L820 650
+             Q810 690 770 690 H450 Q420 690 410 655
+             L315 280 Q305 250 275 250 H250 Z"/>
+    <circle cx="520" cy="755" r="67"/>
+    <circle cx="755" cy="755" r="67"/>
+  </g>
+
+  <path d="M450 555
+           C450 385 555 290 700 315
+           L770 345 L715 415
+           C650 370 550 410 545 510
+           C540 600 640 625 700 560
+           L675 650 H590
+           C505 650 450 610 450 555 Z"
+        fill="#0024B8"/>
+
+  <path d="M700 360
+           C805 245 930 280 875 410
+           C835 500 745 555 620 575
+           C770 515 830 425 810 380
+           C790 340 735 345 700 360 Z"
+        fill="url(#orange)"/>
+
+  <path d="M390 820 Q620 965 900 820
+           Q730 990 460 880 Z"
+        fill="url(#gold)"/>
+
+</svg>
