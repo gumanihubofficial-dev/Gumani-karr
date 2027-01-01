@@ -1,3 +1,4 @@
+) 
 name: Build Gumani Kart APK
 
 on:
@@ -45,28 +46,56 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/
+
           find . -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.svg' \) -exec cp {} www/ \;
+
           cat > patch.js <<'JS'
           const fs = require('fs');
 
           const c = JSON.parse(fs.readFileSync('capacitor.config.json'));
+
           c.webDir = 'www';
           c.plugins = c.plugins || {};
-          c.plugins.FirebaseAuthentication = { skipNativeAuth: true, providers: ['google.com'] };
-          fs.writeFileSync('capacitor.config.json', JSON.stringify(c, null, 2));
+          c.plugins.FirebaseAuthentication = {
+            skipNativeAuth: true,
+            providers: ['google.com']
+          };
+
+          fs.writeFileSync(
+            'capacitor.config.json',
+            JSON.stringify(c, null, 2)
+          );
 
           let h = fs.readFileSync('www/index.html', 'utf8');
+
           if (!h.includes('src="auth-bridge.js"')) {
             const tag = /<script src="https:\/\/www\.gstatic\.com\/firebasejs\/[^"]*firebase-app-compat\.js"/;
-            if (!tag.test(h)) throw new Error('Firebase script tag not found in index.html');
-            h = h.replace(tag, m => '<script src="auth-bridge.js"></script>\n' + m);
+
+            if (!tag.test(h)) {
+              throw new Error('Firebase script tag not found in index.html');
+            }
+
+            h = h.replace(
+              tag,
+              m => '<script src="auth-bridge.js"></script>\n' + m
+            );
           }
-          h = h.replace("toast(firebaseAuthErrorMessage(e)+' Error: '+(e.code||'unknown'));",
-            () => "toast('Error: '+(e.code||'')+' '+(e.message||JSON.stringify(e)));");
+
+          h = h.replace(
+            "toast(firebaseAuthErrorMessage(e)+' Error: '+(e.code||'unknown'));",
+            () => "toast('Error: '+(e.code||'')+' '+(e.message||JSON.stringify(e)));"
+          );
+
           fs.writeFileSync('www/index.html', h);
           JS
+
           node patch.js
-          npx --yes esbuild@0.25.12 auth-bridge.js --bundle --platform=browser --format=iife --outfile=www/auth-bridge.js
+
+          npx --yes esbuild@0.25.12 auth-bridge.js \
+            --bundle \
+            --platform=browser \
+            --format=iife \
+            --outfile=www/auth-bridge.js
 
       - name: Restore stable Android debug key
         uses: actions/cache@v4
@@ -77,42 +106,149 @@ jobs:
       - name: Check Android debug key
         run: |
           mkdir -p "$HOME/.android"
+
           if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
           fi
-          SHA1=$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android | grep -E 'SHA1:|SHA-1:' | awk '{print $2}')
+
+          SHA1=$(keytool -list -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -alias androiddebugkey \
+            -storepass android | grep -E 'SHA1:|SHA-1:' | awk '{print $2}')
+
           echo "APK SHA-1: $SHA1"
+
           if [ "${SHA1,,}" != "${EXPECTED_SHA1,,}" ]; then
-            echo "::warning::SHA-1 badal gaya hai. Firebase mein yeh naya SHA-1 jodein: $SHA1"
+            echo "::warning::SHA-1 changed. Firebase fingerprint check may fail."
           fi
+
           echo "APK_SHA1=$SHA1" >> "$GITHUB_ENV"
 
-      - name: Create Android Project
-        run: npx cap add android
-
-      - name: Enable native Google Sign-In
+      - name: Create or Update Android Project
         run: |
-          grep -q 'rgcfaIncludeGoogle' android/variables.gradle || sed -i '/^ext {/a\    rgcfaIncludeGoogle = true' android/variables.gradle
+          if [ ! -d android ]; then
+            npx cap add android
+          else
+            echo "Existing Android project found. Keeping existing project."
+          fi
 
-      - name: Check and add Firebase Configuration
+      - name: Enable Native Google Sign-In
+        run: |
+          if ! grep -q 'rgcfaIncludeGoogle' android/variables.gradle; then
+            sed -i '/^ext {/a\    rgcfaIncludeGoogle = true' android/variables.gradle
+          fi
+
+          npx cap update android
+
+      - name: Check and Add Firebase Configuration
         run: |
           cat > check.js <<'JS'
           const fs = require('fs');
-          const g = JSON.parse(fs.readFileSync('google-services.json'));
-          const appId = JSON.parse(fs.readFileSync('capacitor.config.json')).appId;
-          const app = g.client.find(x => x.client_info.android_client_info.package_name === appId);
-          if (!app) throw new Error('google-services.json mein package ' + appId + ' nahi hai');
-          const sha = process.env.APK_SHA1.replace(/:/g, '').toLowerCase();
-          const ok = (app.oauth_client || []).some(o => o.client_type === 1 &&
-            (o.android_info?.certificate_hash || '').toLowerCase() === sha);
-          if (!ok) throw new Error('google-services.json purani hai. Firebase mein SHA-1 ' + process.env.APK_SHA1 + ' jodkar nayi file download karein');
-          console.log('google-services.json sahi hai');
+
+          const g = JSON.parse(
+            fs.readFileSync('google-services.json')
+          );
+
+          const appId = JSON.parse(
+            fs.readFileSync('capacitor.config.json')
+          ).appId;
+
+          const app = g.client.find(
+            x => x.client_info.android_client_info.package_name === appId
+          );
+
+          if (!app) {
+            throw new Error(
+              'Package name not found in google-services.json: ' + appId
+            );
+          }
+
+          const sha = process.env.APK_SHA1
+            .replace(/:/g, '')
+            .toLowerCase();
+
+          const ok = (app.oauth_client || []).some(
+            o => o.client_type === 1 &&
+            (o.android_info?.certificate_hash || '').toLowerCase() === sha
+          );
+
+          if (!ok) {
+            throw new Error(
+              'SHA-1 fingerprint does not match google-services.json'
+            );
+          }
+
+          console.log('Firebase package name and SHA-1 verified.');
           JS
+
           node check.js
+
           cp google-services.json android/app/google-services.json
 
       - name: Sync Android
         run: npx cap sync android
+
+      - name: Apply Gumani Kart PNG App Icon
+        run: |
+          if [ ! -f gumani-icon.png ]; then
+            echo "ERROR: gumani-icon.png not found in repository root"
+            exit 1
+          fi
+
+          python3 -m venv /tmp/icon-env
+          /tmp/icon-env/bin/pip install --quiet pillow
+
+          /tmp/icon-env/bin/python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps
+
+          source = Path("gumani-icon.png")
+          res = Path("android/app/src/main/res")
+
+          with Image.open(source) as img:
+              icon = ImageOps.fit(
+                  img.convert("RGBA"),
+                  (1024, 1024),
+                  method=Image.Resampling.LANCZOS
+              )
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192
+          }
+
+          for folder, size in sizes.items():
+              target = res / folder
+              target.mkdir(parents=True, exist_ok=True)
+
+              resized = icon.resize(
+                  (size, size),
+                  Image.Resampling.LANCZOS
+              )
+
+              resized.save(target / "ic_launcher.png")
+              resized.save(target / "ic_launcher_round.png")
+
+          adaptive = res / "mipmap-anydpi-v26"
+
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              file = adaptive / name
+              if file.exists():
+                  file.unlink()
+
+          print("Gumani Kart launcher icon applied successfully.")
+          PY
 
       - name: Build APK
         run: |
