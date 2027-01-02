@@ -2655,7 +2655,7 @@ async function openProductDetail(id){
 function gkSelectedClothingOptions(p){if(!(p?.isClothing||p?.availableSizes?.length||p?.availableColors?.length))return {};const size=document.getElementById('gkClothingSize')?.value||p.availableSizes?.[0]||'',color=document.getElementById('gkClothingColor')?.value||p.availableColors?.[0]||'';if(!size||!color){toast('Please select size and colour');return null;}const stockMap=p.sizeStock||{},colorMap=p.colorStock||{};const inv=(p.variantInventory||[]).find(v=>String(v.size)===String(size)&&String(v.color)===String(color));const stock=Number(inv?.stock??stockMap[size]??colorMap[color]??p.stockCount??999999);if(stock<=0){toast('Selected size/colour is out of stock');return null;}return {selectedSize:size,selectedColor:color,variantKey:`${p.id}__${size}__${color}`,id:`${p.id}__${size}__${color}`,baseProductId:p.id,stock};}
 function gkAddSelectedClothingToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const opts=gkSelectedClothingOptions(p);if(opts===null)return;addToCart(id,opts);}
 function gkBuySelectedClothingNow(id){const p=products.find(x=>x.id===id);if(!p)return;const opts=gkSelectedClothingOptions(p);if(opts===null)return;buyNow(id,opts);}
-function buyNow(id,opts={}){const p=products.find(x=>x.id===id);if(!p)return;const key=opts.variantKey||id;const found=cart.find(x=>x.id===key);if(found)found.qty++;else cart.push({...p,...opts,id:key,qty:1});updateCartCount();saveCartToFirestore();closeSheet();openCheckout(2);}
+function buyNow(id,opts={}){const p=products.find(x=>x.id===id);if(!p)return;const key=opts.variantKey||id;const found=cart.find(x=>x.id===key);if(found)found.qty++;else cart.push({...p,...opts,id:key,qty:1});updateCartCount();saveCartToFirestore();closeSheet();window.gkDirectBuy=true;openCheckout(2);}
 async function loadProductReviews(id){
   const box=document.getElementById('productReviews-'+id)||document.getElementById('reviewsList');if(!box)return;
   if(!db){box.textContent='Reviews are temporarily unavailable.';return;}
@@ -3276,9 +3276,9 @@ function computeCouponDiscount(coupon, subtotal){
   return Math.max(0, Math.min(disc, Math.max(0, subtotal - 1)));
 }
 
-async function applyCartCoupon(){
+async function applyCartCoupon(codeArg){
   const inp = document.getElementById('cartCouponInput');
-  const code = String(inp ? inp.value : (appliedCoupon?.code || '')).trim().toUpperCase();
+  const code = String(codeArg || (inp ? inp.value : (appliedCoupon?.code || ''))).trim().toUpperCase();
   couponErrorMsg = '';
   couponBoomJustApplied = false;
   if(!code){
@@ -3382,7 +3382,7 @@ function renderCartView(){
   const totalCoins=cart.reduce((a,b)=>a+gkCoinsForItem(b)*Number(b.qty||1),0);
   const addrPreview=userProfile.address?`${safeText(selectedVillage)} · ${safeText(userProfile.address)}`:safeText(selectedVillage);
   box.innerHTML=`
-    <div class="fk-cart-addr-bar" onclick="openCheckout(2)">
+    <div class="fk-cart-addr-bar" onclick="window.gkDirectBuy=false;openCheckout(2)">
       <b>📍 ${addrPreview}</b>
       <span>Change</span>
     </div>
@@ -3419,7 +3419,7 @@ function renderCartView(){
         <div class="fk-cart-actions">
           <button type="button" onclick="removeCartItem('${x.id}')">Remove</button>
           <button type="button" onclick="moveCartToWishlist('${x.id}')">Move to Wishlist</button>
-          <button type="button" class="fk-buy-mini" onclick="openCheckout(2)">Buy Now</button>
+          <button type="button" class="fk-buy-mini" onclick="window.gkDirectBuy=false;openCheckout(2)">Buy Now</button>
         </div>
       </article>`;
     }).join('')}
@@ -3455,7 +3455,7 @@ function renderCartView(){
           <div class="net-tot">${money(finalBill)}</div>
           <div class="save-note">Earn +${totalCoins} Mega Coin${couponDisc>0?` · Coupon -${money(couponDisc)}`:(totalSaved>0?` · Save ${money(totalSaved)}`:'')}</div>
         </div>
-        <button type="button" class="fk-proceed-btn" onclick="openCheckout(2)">Proceed to buy</button>
+        <button type="button" class="fk-proceed-btn" onclick="window.gkDirectBuy=false;openCheckout(2)">Proceed to buy</button>
       </div>`;
     })()}`;
 }
@@ -3527,6 +3527,7 @@ function renderAddressStep(){
   }
   openSheet('Checkout · Step 2 of 3','Saved address chunein ya + dabakar naya address banayein.',`
     ${renderCkStepper(2)}
+    <div class="gk-top" id="gkTop">📍 लोकेशन जाँची जा रही है…</div><button type="button" class="gk-top-map" onclick="gkOpenMap()">🗺️ मैप खोलें</button>
     ${hasSaved?`<div style="margin-bottom:10px">
       <div style="font-size:12px;font-weight:900;color:#0f172a;margin-bottom:7px">Saved Addresses</div>
       ${savedList.map((a,i)=>{
@@ -3546,7 +3547,7 @@ function renderAddressStep(){
       <span style="font-size:18px;line-height:1">+</span>
       <span>Add New Address</span>
     </button>
-    <div class="ck-new-addr-panel" id="ckNewAddrPanel" ${hasSaved?'hidden':''}>
+    <div class="ck-new-addr-panel" id="ckNewAddrPanel" hidden>
       <label class="field"><span>Full Name *</span><input id="ckName" value="${safeText(ckState.name)}" placeholder="Enter full name"></label>
       <label class="field"><span>Mobile Number *</span><input id="ckPhone" type="tel" value="${safeText(ckState.phone)}" placeholder="10-digit mobile number"></label>
       <label class="field"><span>Delivery Village *</span><select id="ckVillage">${VILLAGES.map(v=>{
@@ -3569,13 +3570,14 @@ function renderAddressStep(){
       </button>
     </div>
   `);
+  gkAddrInit();
   setTimeout(()=>window.gkAttachGpsPanel&&window.gkAttachGpsPanel(),150);
 }
 function toggleNewAddressForm(){
   const panel=document.getElementById('ckNewAddrPanel');
   if(!panel) return;
   panel.hidden = !panel.hidden;
-  if(!panel.hidden) document.getElementById('ckName')?.focus();
+  if(!panel.hidden){const a=document.getElementById('ckAddress');if(a)a.value='';ckState.address='';document.querySelectorAll('.ck-addr-card').forEach(e=>e.classList.remove('selected'));gkOpenMap();}
 }
 function selectSavedAddrOption(idx){
   const list = normalizeSavedAddresses();
@@ -3657,12 +3659,13 @@ function renderPaymentStep(){
     ${renderCkStepper(3)}
     <div class="gk-total">
       <div><small>Amount to pay</small><b>${money(checkoutPaymentMethod==='UPI'?upiPayable:payable)}</b></div>
-      <div class="gk-total-side">Items ${money(rawSubtotal)}<br>Delivery ${money(deliveryFee)}${couponDisc?`<br>Coupon −${money(couponDisc)}`:''}${redeemableCoins?`<br>Coins −${money(redeemableCoins)}`:''}</div>
+      <div class="gk-total-side">Items ${money(rawSubtotal)}<br>Delivery ${deliveryFee?money(deliveryFee):'FREE'}${couponDisc?`<br>Coupon −${money(couponDisc)}`:''}${redeemableCoins?`<br>Coins −${money(redeemableCoins)}`:''}</div>
     </div>
     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:8px">
       <div><b>Deliver to:</b> ${safeText(ckState.name)} · ${safeText(ckState.village)}<div style="color:#64748b">${safeText(ckState.address)}</div></div>
       <button type="button" onclick="renderAddressStep()" style="border:0;background:none;color:#1769c2;font-weight:800;font-size:11px">Edit</button>
     </div>
+    ${window.gkDirectBuy?gkPayCouponBox(rawSubtotal):''}
     <label class="ck-coin-redeem" style="${currentCoins>0?'':'opacity:.65'}">
       <div>
         <b style="font-size:13px;color:#0f172a">Use Mega Coin</b>
@@ -5197,11 +5200,13 @@ const ORS_API_KEY = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6ImI0YTU
 const ORS_DIRECTIONS_URL = 'https://api.heigit.org/openrouteservice/v2/directions/driving-car';
 const $ = id => document.getElementById(id);
 let customerPoint=null, officePoint=null, map=null, customerMarker=null, officeMarker=null, routeKm=null, routeFee=null, mapReady=false, routeBusy=false;
+const gkOfferDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())==='2027-01-05';
+const gkFee=km=>km<=1?(gkOfferDay()?0:15):km<=3?20:km<=4?30:[40,50,55,65,70,80,90,100,110,120,130][Math.ceil(km)-5];
 const moneySafe=n=>'₹'+Number(n||0).toFixed(2).replace(/\.00$/,'');
 const isBarharwaRestaurant=()=>{const r=window.gkGetRestaurantCartInfo?.();return !!(r&&!r.invalid&&String(r.restaurantPlace||'').toLowerCase().includes('barharwa'))};
 function showStatus(message){const el=$('gkGpsStatus');if(el){el.textContent=message;el.style.cssText='margin-top:10px;padding:12px 13px;border-radius:13px;background:linear-gradient(135deg,#fff7cc,#ffec8a);border:1px solid #f4c542;color:#754900;font-size:13px;font-weight:900;line-height:1.5;box-shadow:0 5px 16px #eab30830'}}
 function showRouteInfo(message){let el=$('gkRouteFeeInfo');const panel=$('gkGpsPanel');if(!el&&panel){el=document.createElement('div');el.id='gkRouteFeeInfo';el.style.cssText='margin-top:9px;padding:10px;border-radius:12px;background:#ecfdf5;color:#166534;font-size:12px;font-weight:800';panel.appendChild(el)}if(el)el.textContent=message}
-function clearRoute(){routeKm=null;routeFee=null;window.gkRoadDistanceKm=null;window.gkGpsDeliveryFee=null;showRouteInfo('Pin confirm करें; फिर सड़क की दूरी और ₹30/km डिलीवरी चार्ज निकलेगा।')}
+function clearRoute(){routeKm=null;routeFee=null;window.gkRoadDistanceKm=null;window.gkGpsDeliveryFee=null;showRouteInfo('Pin confirm करें। 1 km तक ₹15 (5 जनवरी को FREE), उसके आगे ₹20 से ₹130 (15 km तक)।')}
 function loadLeaflet(){return new Promise((resolve,reject)=>{if(window.L)return resolve();if(!document.querySelector('link[data-gk-leaflet]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';l.dataset.gkLeaflet='1';document.head.appendChild(l)}let sc=document.querySelector('script[data-gk-leaflet]');if(sc){if(window.L)return resolve();sc.addEventListener('load',resolve,{once:true});sc.addEventListener('error',reject,{once:true});return}sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.dataset.gkLeaflet='1';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)})}
 async function readOffice(){
   try{if(typeof db==='undefined'||!db)throw new Error('Firestore connection उपलब्ध नहीं है।');const d=await db.collection('gumaniHubSettings').doc('officeLocation').get();if(d.exists){const x=d.data()||{};if(Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lng)))officePoint={lat:Number(x.lat),lng:Number(x.lng),label:x.address||'Gumani Kart Office'}}}catch(e){console.warn('Office location unavailable:',e)}
@@ -5221,10 +5226,10 @@ async function calculateRoadRoute(){
     if(!response.ok){const detail=data.error?.message||data.error||data.message||('HTTP '+response.status);throw new Error('OpenRouteService error: '+detail)}
     const meters=Number(data.routes?.[0]?.summary?.distance);
     if(!Number.isFinite(meters)||meters<=0)throw new Error('इस लोकेशन के लिए सड़क का रास्ता नहीं मिला। Map पर pin दूसरी जगह रखें।');
-    routeKm=meters/1000;routeFee=Math.max(30,Math.ceil(routeKm)*30);
+    if(meters>15000)throw new Error('Coming Soon 🚚 आपके इलाके में डिलीवरी जल्द शुरू होगी। अभी हम 15 km तक डिलीवरी करते हैं।');routeKm=meters/1000;routeFee=gkFee(routeKm);
     window.gkRoadDistanceKm=routeKm;window.gkGpsDeliveryFee=routeFee;
     if(window.ckState){ckState.lat=customerPoint.lat;ckState.lng=customerPoint.lng;ckState.locationAccuracy=customerPoint.accuracy||null;ckState.gpsVerified=true;ckState.deliveryDistanceKm=routeKm;ckState.deliveryFee=routeFee;ckState.deliveryOrigin='office'}
-    showRouteInfo(`Road distance: ${routeKm.toFixed(2)} km · Delivery charge: ${moneySafe(routeFee)} (minimum ₹30)`);
+    showRouteInfo(`Road distance: ${routeKm.toFixed(2)} km · ${routeFee?'Delivery charge: '+moneySafe(routeFee):'🎉 FREE Delivery, कोई चार्ज नहीं'}`);
     showStatus('Road distance calculated successfully. You can continue.');
     return routeFee;
   }catch(e){console.error('OpenRouteService route failed:',e);showStatus(e.message||'Road distance calculate नहीं हो पाया।');throw e}
@@ -5274,9 +5279,9 @@ async function runDetect(){
   if(saved&&dist<=SAME_M){
     customerPoint={lat:saved.lat,lng:saved.lng,accuracy:c.accuracy};moveMarker();
     const a=$('ckAddress');if(a&&!a.value.trim()&&saved.address)a.value=saved.address;
-    const cached=officePoint&&saved.routeKm>0&&Date.now()-saved.routedAt<ROUTE_TTL&&meters(officePoint,{lat:saved.officeLat,lng:saved.officeLng})<5;
+    const cached=officePoint&&saved.routeKm>0&&saved.routeKm<=15&&Date.now()-saved.routedAt<ROUTE_TTL&&meters(officePoint,{lat:saved.officeLat,lng:saved.officeLng})<5;
     if(cached){
-      routeKm=saved.routeKm;routeFee=Math.max(30,Math.ceil(routeKm)*30);applyRoute();
+      routeKm=saved.routeKm;routeFee=gkFee(routeKm);applyRoute();
       checkedAt=Date.now();persist({...saved,verifiedAt:checkedAt,routeFee});setLock(true);
       showStatus('✅ Same location verified. आप सीधे order कर सकते हैं।');
     }else{
@@ -5295,7 +5300,7 @@ async function runDetect(){
 function applyRoute(){
   window.gkRoadDistanceKm=routeKm;window.gkGpsDeliveryFee=routeFee;
   if(window.ckState)Object.assign(ckState,{lat:customerPoint.lat,lng:customerPoint.lng,locationAccuracy:customerPoint.accuracy||null,gpsVerified:true,deliveryDistanceKm:routeKm,deliveryFee:routeFee,deliveryOrigin:'office'});
-  showRouteInfo(`Road distance: ${routeKm.toFixed(2)} km · Delivery charge: ${moneySafe(routeFee)} (₹30/km, minimum ₹30)`);
+  showRouteInfo(`Road distance: ${routeKm.toFixed(2)} km · ${routeFee?'Delivery charge: '+moneySafe(routeFee):'🎉 FREE Delivery, कोई चार्ज नहीं'}`);
 }
 async function initMap(){
   const el=$('gkCustomerMap');if(!el||mapReady)return;
@@ -5319,7 +5324,7 @@ window.gkAttachGpsPanel=attachGpsPanel;
 window.gkGetGpsDeliveryFee=()=>routeFee;
 window.gkGetGpsRoadDistance=()=>routeKm;
 const oldFee=window.getDeliveryFeeInfo||getDeliveryFeeInfo;
-window.getDeliveryFeeInfo=function(village){if(isBarharwaRestaurant())return {available:true,fee:100,label:'₹100 · Barharwa Restaurant fixed delivery'};if(routeKm!==null&&routeFee!==null)return {available:true,fee:routeFee,label:`${routeKm.toFixed(2)} km × ₹30/km`};return {available:false,fee:0,label:'पहले GPS road distance calculate करें'}};
+window.getDeliveryFeeInfo=function(village){if(routeKm!==null&&routeFee!==null){routeFee=gkFee(routeKm);window.gkGpsDeliveryFee=routeFee}if(isBarharwaRestaurant())return {available:true,fee:100,label:'₹100 · Barharwa Restaurant fixed delivery'};if(routeKm!==null&&routeFee!==null)return {available:true,fee:routeFee,label:routeFee?`${routeKm.toFixed(2)} km · ₹${routeFee}`:'FREE Delivery'};return {available:false,fee:0,label:'पहले GPS road distance calculate करें'}};
 try{getDeliveryFeeInfo=window.getDeliveryFeeInfo}catch(e){}
 const oldAddress=window.renderAddressStep;
 if(typeof oldAddress==='function'){window.renderAddressStep=function(){try{if(map)map.remove()}catch(e){}map=null;customerMarker=null;officeMarker=null;mapReady=false;oldAddress();setTimeout(attachGpsPanel,180)};try{renderAddressStep=window.renderAddressStep}catch(e){}}
@@ -6943,6 +6948,268 @@ setTimeout(()=>{clearInterval(wait);css.remove();document.body.classList.remove(
 }
 if(preview||Date.now()>=START)go();
 else{const t=setInterval(()=>{if(Date.now()>=START){clearInterval(t);if(Date.now()<END)go();}},1000);}
+})();
+</script>
+<style id="gk-addr-v2">
+.ck-add-addr-toggle{width:100%;display:flex!important;justify-content:center;align-items:center;gap:8px;padding:16px!important;border:0!important;border-radius:16px!important;color:#fff!important;font-weight:900;font-size:15px;background:linear-gradient(110deg,#1769c2 30%,#5cc8ff 48%,#ffd23f 55%,#1769c2 72%)!important;background-size:260% 100%!important;animation:gkShine 2.6s linear infinite;box-shadow:0 8px 22px #1769c260}
+@keyframes gkShine{from{background-position:100% 0}to{background-position:-60% 0}}
+.ck-new-addr-panel:not([hidden]),.gk-pay-cpn{margin-top:12px;padding:14px;border-radius:18px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#1769c2,#ffd23f,#3ddc97) border-box;box-shadow:0 10px 26px #1769c22e}
+.ck-addr-card.selected{box-shadow:0 0 0 3px #1769c233,0 8px 20px #1769c230}
+.gk-top{padding:13px;border-radius:15px;font-weight:900;font-size:13px;color:#754900;background:linear-gradient(135deg,#fff7cc,#ffe37a)}
+.gk-top-map{border:0;background:none;color:#1769c2;font-weight:900;padding:8px 2px}
+#gkGpsPanel{display:none}
+#gkGpsPanel.gk-full{display:flex!important;flex-direction:column;position:fixed;inset:0;z-index:100000;margin:0!important;border:0!important;border-radius:0!important;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))!important;background:#f8fbff}
+#gkGpsPanel.gk-full #gkCustomerMap{flex:1 0 55vh;height:auto!important}
+.gk-full-btn{flex:none;border:0;border-radius:14px;padding:15px;margin-top:8px;font-weight:900;font-size:15px;color:#fff;background:#15803d}
+.gk-full-x{background:#475569}
+.gk-pay-cpn{margin:0 0 12px}.gk-pay-cpn input{flex:1;min-width:0;padding:10px;border:1px dashed #1769c2;border-radius:10px;text-transform:uppercase}
+.gk-pay-cpn button{border:0;border-radius:10px;padding:10px 14px;background:#1769c2;color:#fff;font-weight:900}
+.gk-pop{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;padding:22px;background:#0f172a99}
+.gk-pop>div{background:#fff;color:#0f172a;border-radius:22px;padding:22px;max-width:340px;text-align:center;display:grid;gap:8px}
+@media(prefers-reduced-motion:reduce){.ck-add-addr-toggle{animation:none}}
+</style>
+<script id="gk-addr-v2-js">
+(function(){
+const $=id=>document.getElementById(id);let slot=null,timer=null;
+const hi=()=>{try{return localStorage.getItem('gkLang')==='hi'}catch(e){return false}};
+window.gkOpenMap=function(){
+  const p=$('gkGpsPanel');if(!p||p.classList.contains('gk-full'))return;
+  slot=document.createComment('gps');p.before(slot);document.body.appendChild(p);p.classList.add('gk-full');
+  const add=(text,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='gk-full-btn '+cls;b.textContent=text;b.onclick=fn;p.appendChild(b)};
+  add('✅ यह लोकेशन भरें','',fill);add('✕ बंद करें','gk-full-x',close);
+  setTimeout(()=>dispatchEvent(new Event('resize')),200);
+};
+function close(){
+  const p=$('gkGpsPanel');if(!p)return;
+  p.querySelectorAll('.gk-full-btn').forEach(b=>b.remove());p.classList.remove('gk-full');
+  if(slot&&slot.isConnected)slot.replaceWith(p);else p.remove();
+}
+async function fill(){
+  const c=$('gkConfirmGps');if(c&&!c.disabled)c.click();
+  for(let i=0;i<40&&window.gkRoadDistanceKm==null;i++)await new Promise(r=>setTimeout(r,500));
+  if(window.gkRoadDistanceKm==null){toast('पहले GPS लोकेशन सेट करें');return}
+  const a=$('ckAddress');
+  if(a&&!a.value.trim()&&ckState.lat){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${ckState.lat}&lon=${ckState.lng}`);const j=await r.json();if(!a.value.trim())a.value=j.display_name||''}catch(e){}}
+  close();$('ckNewAddrPanel')?.scrollIntoView({behavior:'smooth'});
+}
+function mismatch(){
+  const d=document.createElement('div');d.className='gk-pop';d.setAttribute('role','alertdialog');
+  d.innerHTML=`<div><div style="font-size:42px">📍</div><b>${hi()?'आपका एड्रेस मिसमैच हो रहा है':'Your address does not match'}</b><p>${hi()?'कृपया नया एड्रेस डालें।':'Please add your new address.'}</p><button type="button" class="gk-full-btn">${hi()?'नया एड्रेस डालें':'Add new address'}</button></div>`;
+  d.querySelector('button').onclick=()=>{d.remove();const n=$('ckNewAddrPanel');if(!n)return;if(n.hidden)toggleNewAddressForm();else gkOpenMap()};
+  document.body.appendChild(d);
+}
+window.gkAddrInit=function(){
+  document.querySelectorAll('body>#gkGpsPanel,.gk-pop').forEach(e=>e.remove());
+  clearInterval(timer);let warned=false;
+  timer=setInterval(()=>{
+    const top=$('gkTop');if(!top||!top.isConnected){clearInterval(timer);return}
+    const s=$('gkGpsStatus')?.textContent;if(s)top.textContent=s;
+    if(!warned&&$('gkConfirmGps')?.textContent.includes('UPDATE LOCATION')){warned=true;mismatch()}
+  },700);
+};
+window.gkPayCouponBox=function(sub){
+  gkLoadCoupons();
+  const list=gkSortedCoupons(sub).map(c=>{const need=Number(c.minOrderAmount||0)-sub,used=appliedCoupon?.code===c.code;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span><b>${safeText(c.code)}</b> · ${c.discountType==='percent'?Number(c.discountValue)+'%':money(Number(c.discountValue))} OFF</span><button type="button" data-c="${safeText(c.code)}" onclick="gkPayApply(this.dataset.c)" ${need>0||used?'disabled style="opacity:.5"':''}>${used?'Applied ✓':need>0?'Add '+money(need):'Apply'}</button></div>`}).join('');
+  return `<div class="gk-pay-cpn"><b>🎟️ Coupons</b><div style="display:flex;gap:8px;margin-top:8px"><input id="gkPayCode" placeholder="Coupon code" value="${safeText(appliedCoupon?.code||'')}"><button type="button" onclick="gkPayApply(document.getElementById('gkPayCode').value)">Apply</button></div>${list}</div>`;
+};
+window.gkPayApply=async function(code){
+  if(!String(code||'').trim()){toast('Coupon code डालें');return}
+  await applyCartCoupon(code);
+  if(couponErrorMsg)toast(couponErrorMsg);
+  renderPaymentStep();
+};
+})();
+</script>
+<script id="gk-order-limit">
+(function(){
+const ok=()=>{const t=cart.reduce((a,b)=>a+Number(b.price)*b.qty,0);
+  if(t<49){toast('कम से कम ₹49 का ऑर्डर करें। ₹'+Math.ceil(49-t)+' का सामान और जोड़ें।');return false}
+  if(t>2000){toast('एक ऑर्डर ज़्यादा से ज़्यादा ₹2000 का हो सकता है। कुछ सामान कम करें।');return false}
+  return true};
+['openCheckout','renderPaymentStep','placeOrderCOD'].forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=function(...a){if(cart.length&&!ok())return;return f.apply(this,a)}});
+})();
+</script>
+<style id="gk-rd-css">
+body.gk-rd .header{background:linear-gradient(180deg,#ff9933 0 33%,#fff 33% 66%,#138808 66%) bottom/100% 6px no-repeat,#000080!important;padding-bottom:12px}
+.gk-rd-flags{height:22px;background:repeating-linear-gradient(90deg,#ff9933 0 26px,#fff 26px 52px,#138808 52px 78px);clip-path:polygon(0 0,100% 0,100% 20%,97% 100%,94% 20%,91% 100%,88% 20%,85% 100%,82% 20%,79% 100%,76% 20%,73% 100%,70% 20%,67% 100%,64% 20%,61% 100%,58% 20%,55% 100%,52% 20%,49% 100%,46% 20%,43% 100%,40% 20%,37% 100%,34% 20%,31% 100%,28% 20%,25% 100%,22% 20%,19% 100%,16% 20%,13% 100%,10% 20%,7% 100%,4% 20%,0 100%)}
+.gk-rd-hero{margin:12px;border-radius:24px;padding:24px 16px;text-align:center;color:#000080;background:linear-gradient(180deg,#ffb45c,#fff 38% 62%,#2fa52a);box-shadow:0 12px 30px #00008033}
+.gk-rd-chakra{width:76px;height:76px;margin:0 auto 8px;border-radius:50%;border:5px solid #000080;background:radial-gradient(circle,#000080 0 9px,transparent 10px),repeating-conic-gradient(#000080 0 3deg,transparent 3deg 15deg);animation:gkSpin 18s linear infinite}
+@keyframes gkSpin{to{transform:rotate(360deg)}}
+.gk-rd-hero h2{margin:4px 0;font-size:25px}.gk-rd-hero strong{display:block;font-size:38px;line-height:1.2}
+.gk-rd-hero p{margin:8px 0 0;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 3px #0009}
+body.gk-rd .btnprimary{background:linear-gradient(90deg,#e06c00,#138808)!important;color:#fff}
+@media(prefers-reduced-motion:reduce){.gk-rd-chakra{animation:none}}
+</style>
+<script id="gk-rd-js">
+(function(){
+function mode(){
+  const q=window.GK_RD_PREVIEW||new URLSearchParams(location.search).get('preview');
+  if(q==='teaser'||q==='sale')return q;
+  const d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
+  return d==='2027-01-26'?'sale':(d==='2027-01-24'||d==='2027-01-25')?'teaser':'';
+}
+window.gkRepublic=function(){
+  const m=mode();document.querySelectorAll('.gk-rd-el').forEach(e=>e.remove());
+  document.body.classList.toggle('gk-rd',!!m);
+  const main=document.querySelector('main');if(!m||!main)return;
+  const w=document.createElement('div');w.className='gk-rd-el';
+  w.innerHTML='<div class="gk-rd-flags"></div><div class="gk-rd-hero"><div class="gk-rd-chakra"></div><h2>'+(m==='sale'?'गणतंत्र दिवस महा ऑफ़र':'26 जनवरी को आ रहा है बड़ा ऑफ़र')+'</h2><strong>20% तक की छूट</strong><p>'+(m==='sale'?'सिर्फ़ आज, 26 जनवरी को':'तैयार रहिए, सिर्फ़ 26 जनवरी को')+'</p></div>';
+  main.prepend(w);
+};
+gkRepublic();setInterval(()=>{if(!!mode()!==document.body.classList.contains('gk-rd'))gkRepublic()},60000);
+})();
+</script>
+<style id="gk-fest-css">
+body.gk-rd{background:linear-gradient(180deg,#ffe2bf,#fff 45%,#d9f3d6) fixed!important}
+body.gk-rd main{border-top:6px solid #ff9933}
+body.gk-rd .card,body.gk-rd .category,body.gk-rd .restaurant,body.gk-rd .worker-card{border:2px solid transparent!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#ff9933,#fff,#138808) border-box!important;box-shadow:0 8px 20px #00008022!important}
+body.gk-rd .product{position:relative;border:2.5px solid #ff9933!important;border-bottom-color:#138808!important;box-shadow:0 8px 18px #ff993340!important}
+body.gk-rd .product::after{content:"🇮🇳 26 जनवरी";position:absolute;top:6px;left:6px;z-index:5;padding:4px 8px;border-radius:20px;border:1.5px solid #fff;font:900 10px sans-serif;color:#fff;background:linear-gradient(90deg,#d96500,#000080,#138808);pointer-events:none}
+body.gk-rd main h2,body.gk-rd main h3{color:#000080}
+body.gk-rd main h2::before,body.gk-rd main h3::before{content:"🇮🇳 "}
+.gk-jet{position:fixed;left:-260px;width:250px;height:34px;z-index:9000;pointer-events:none;animation:gkFly 7s linear infinite}
+.gk-jet i{position:absolute;left:0;top:12px;width:205px;height:10px;border-radius:10px;filter:blur(2px);background:linear-gradient(90deg,transparent,var(--c))}
+.gk-jet b{position:absolute;right:0;top:0;width:50px;height:34px;background:#3f5238;clip-path:polygon(100% 50%,70% 38%,42% 0,30% 0,42% 38%,14% 40%,4% 20%,0 20%,6% 50%,0 80%,4% 80%,14% 60%,42% 62%,30% 100%,42% 100%,70% 62%)}
+@keyframes gkFly{0%{transform:translate(0,0) rotate(-6deg)}70%,100%{transform:translate(calc(100vw + 520px),-14vh) rotate(-6deg)}}
+.gk-splash{position:fixed;z-index:8999;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:gkBurst 1.3s ease-out forwards}
+@keyframes gkBurst{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.gk-jai{margin:16px 12px;padding:18px;border-radius:20px;text-align:center;font-weight:900;font-size:22px;color:#000080;background:linear-gradient(180deg,#ff9933,#fff,#138808)}
+@media(prefers-reduced-motion:reduce){.gk-jet,.gk-splash{display:none}}
+</style>
+<script id="gk-fest-js">
+(function(){
+function burst(){
+  if(!document.body.classList.contains('gk-rd')||document.hidden)return;
+  const x=10+Math.random()*80,y=12+Math.random()*60;
+  for(let i=0;i<24;i++){const p=document.createElement('span'),a=i/24*6.283,r=50+Math.random()*60;p.className='gk-splash';
+    p.style.cssText=`left:${x}vw;top:${y}vh;background:${['#ff9933','#138808','#000080','#ffd23f'][i%4]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),1400)}
+}
+function decorate(){
+  document.querySelectorAll('.gk-jet,.gk-jai').forEach(e=>e.remove());
+  if(!document.body.classList.contains('gk-rd'))return;
+  ['#ff9933','#e8e8ff','#138808'].forEach((c,i)=>{const j=document.createElement('div');j.className='gk-jet';j.style.cssText=`top:${14+i*6}vh;--c:${c};animation-delay:${i*.18}s`;j.innerHTML='<i></i><b></b>';j.setAttribute('aria-hidden','true');document.body.appendChild(j)});
+  const m=document.querySelector('main');if(m){const d=document.createElement('div');d.className='gk-jai';d.innerHTML='🇮🇳 जय हिन्द 🇮🇳<br><small>गणतंत्र दिवस की शुभकामनाएँ</small>';m.appendChild(d)}
+}
+const old=window.gkRepublic;window.gkRepublic=()=>{old();decorate()};
+decorate();setInterval(burst,1100);
+})();
+</script>
+<style id="gk-mala-css">body.gk-rd main{padding-left:20px!important;padding-right:20px!important}
+body.gk-rd main h2::after,body.gk-rd main h3::after{content:"";display:inline-block;width:27px;height:18px;margin-left:8px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%3E%3Cpath%20fill%3D%22%23f93%22%20d%3D%22M0%200h30v7H0z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%207h30v6H0z%22/%3E%3Cpath%20fill%3D%22%23138808%22%20d%3D%22M0%2013h30v7H0z%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2210%22%20r%3D%222.6%22%20fill%3D%22none%22%20stroke%3D%22%23008%22/%3E%3C/svg%3E") center/contain no-repeat}
+body.gk-rd .card,body.gk-rd .category{position:relative}
+body.gk-rd .card::after,body.gk-rd .category::after{content:"";position:absolute;top:6px;right:6px;width:24px;height:16px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%3E%3Cpath%20fill%3D%22%23f93%22%20d%3D%22M0%200h30v7H0z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%207h30v6H0z%22/%3E%3Cpath%20fill%3D%22%23138808%22%20d%3D%22M0%2013h30v7H0z%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2210%22%20r%3D%222.6%22%20fill%3D%22none%22%20stroke%3D%22%23008%22/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+body.gk-rd .product{border-radius:20px!important;overflow:hidden;padding-bottom:8px;background:linear-gradient(180deg,#fff 70%,#eaf7e8)!important}
+body.gk-rd .product::before{content:"";position:absolute;top:6px;right:6px;width:27px;height:18px;z-index:5;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%3E%3Cpath%20fill%3D%22%23f93%22%20d%3D%22M0%200h30v7H0z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%207h30v6H0z%22/%3E%3Cpath%20fill%3D%22%23138808%22%20d%3D%22M0%2013h30v7H0z%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2210%22%20r%3D%222.6%22%20fill%3D%22none%22%20stroke%3D%22%23008%22/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+body.gk-rd .product img{border-radius:16px}
+</style>
+<style id="gk-toran-css">
+#gkToran{position:absolute;top:0;left:0;width:100%;height:190px;overflow:hidden;z-index:8990;pointer-events:none}
+#gkToran .s{transform-origin:top;animation:gkSway 3.2s ease-in-out infinite alternate}
+@keyframes gkSway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+body.gk-rd .header{padding-top:96px!important}
+.gk-balloon{position:fixed;bottom:-80px;width:30px;height:38px;border-radius:50%;z-index:8980;pointer-events:none;box-shadow:inset -6px -7px 0 #0002;animation:gkUp 11s linear infinite}
+.gk-balloon::after{content:"";position:absolute;left:50%;top:38px;height:34px;border-left:1px solid #777}
+@keyframes gkUp{to{transform:translate(30px,-115vh)}}
+.gk-rd-hero{border:4px double #000080;position:relative;overflow:hidden}
+.gk-rd-hero strong{background:#000080;color:#fff;border-radius:16px;display:inline-block;padding:6px 18px;box-shadow:0 0 0 4px #ff9933,0 0 0 8px #138808;margin:10px}
+@media(prefers-reduced-motion:reduce){#gkToran .s{animation:none}.gk-balloon{display:none}}
+</style>
+<script id="gk-toran-js">
+(function(){
+const COL=[['#ff8a00','#ffb300'],['#fffdf2','#ffe082'],['#1e9e2c','#7ed957']];
+function flower(x,y,r,k){const [a,b]=COL[k%3];let o='';
+  for(const [R,c,off] of [[r,a,0],[r*.65,b,22]])for(let i=0;i<8;i++){const t=(i*45+off)*Math.PI/180;o+=`<circle cx="${(x+Math.cos(t)*R*.62).toFixed(1)}" cy="${(y+Math.sin(t)*R*.62).toFixed(1)}" r="${(R*.46).toFixed(1)}" fill="${c}" stroke="#0000001f"/>`}
+  return o+`<circle cx="${x}" cy="${y}" r="${r*.28}" fill="#c75a00"/>`}
+const leaf=(x,y)=>`<path d="M${x} ${y}q-9 11 0 24q9-13 0-24z" fill="#2e7d32"/>`;
+function toran(){
+  document.querySelectorAll('#gkToran,.gk-balloon').forEach(e=>e.remove());
+  if(!document.body.classList.contains('gk-rd'))return;
+  const W=document.documentElement.clientWidth,n=Math.max(4,Math.round(W/90)),step=W/n;let s='';
+  for(let i=0;i<n;i++){const x0=i*step;for(let j=0;j<=6;j++){const t=j/6;s+=flower(x0+t*step,11+Math.sin(t*Math.PI)*30,10,i+j)}}
+  for(let i=0;i<=n;i++){const x=Math.min(W-9,Math.max(9,i*step)),len=(i===0||i===n)?6:2;let g=`<line x1="${x}" y1="0" x2="${x}" y2="${26+len*19}" stroke="#2e7d32" stroke-width="2"/>`;
+    for(let j=0;j<len;j++)g+=flower(x,30+j*19,10,j+i);
+    s+=`<g class="s" style="transform-origin:${x}px 0;animation-delay:-${i*.4}s">${g}${leaf(x,35+len*19)}</g>`}
+  const d=document.createElement('div');d.id='gkToran';d.setAttribute('aria-hidden','true');d.innerHTML=`<svg width="${W}" height="190">${s}</svg>`;document.body.appendChild(d);
+  ['#ff9933','#ffffff','#138808','#ff9933','#138808'].forEach((c,i)=>{const b=document.createElement('div');b.className='gk-balloon';b.style.cssText=`left:${6+i*21}%;background:${c};animation-delay:${i*1.9}s`;document.body.appendChild(b)});
+}
+const old=window.gkRepublic;window.gkRepublic=()=>{old();toran()};toran();
+addEventListener('orientationchange',()=>setTimeout(toran,300));
+})();
+</script>
+<style id="gk-rd2-css">
+body.gk-rd .gk-rd-hero{margin:12px 0;padding:0 0 14px;border:3px solid #ffc83d;border-radius:22px;background:#0a0f5c;color:#fff;box-shadow:0 0 0 3px #ff9933,0 0 0 6px #138808,0 14px 34px #0a0f5c66}
+.gk2-top{position:relative;padding:20px 12px 14px;background:repeating-conic-gradient(from 0deg at 50% 38%,#ffffff12 0 7deg,transparent 7deg 15deg),radial-gradient(circle at 50% 38%,#2b3bd0,#0a0f5c 70%)}
+.gk2-top .gk-rd-chakra{border-color:#fff;background:radial-gradient(circle,#fff 0 9px,transparent 10px),repeating-conic-gradient(#fff 0 3deg,transparent 3deg 15deg);box-shadow:0 0 28px #8fa2ff}
+.gk2-top h2,body.gk-rd main .gk2-top h2{color:#fff;font-size:24px;margin:6px 0}
+body.gk-rd main .gk2-top h2::before,body.gk-rd main .gk2-top h2::after{content:none}
+.gk2-top .off{display:block;font-size:36px;font-weight:900;color:#ffd84d;text-shadow:0 3px 0 #b85400}
+.gk2-band{height:12px;background:linear-gradient(#f93 33%,#fff 33% 66%,#138808 66%)}
+.gk2-spark{position:absolute;color:#ffd84d;animation:gk2Tw 1.6s ease-in-out infinite alternate}
+@keyframes gk2Tw{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}
+.gk2-snd{margin-top:10px;border:0;border-radius:30px;padding:10px 20px;font-weight:800;background:#fff;color:#0a0f5c;cursor:pointer}
+.gk2-title{margin:12px 12px 8px;font-weight:900;font-size:16px;text-align:left}
+.gk2-row{display:flex;gap:10px;overflow-x:auto;padding:0 12px 4px}
+.gk2-item{flex:0 0 124px;border:2px solid #ffc83d;border-radius:16px;background:#fff;color:#0a0f5c;padding:8px;cursor:pointer;font-size:12px;font-weight:700;text-align:center}
+.gk2-item img{width:100%;height:90px;object-fit:contain}
+.gk2-item span{display:block;height:30px;overflow:hidden}
+.gk2-item b{display:block;font-size:15px;color:#138808}
+body.gk-rd:not(.gk-hi) .product::after{content:"🇮🇳 26 January"}
+.gk-balloon{opacity:.6;width:18px!important;height:23px!important}.gk-balloon::after{top:23px!important}.gk-balloon:nth-of-type(odd){left:1%!important}.gk-balloon:nth-of-type(even){left:94%!important}
+@media(prefers-reduced-motion:reduce){.gk2-spark{animation:none}}
+</style>
+<script id="gk-rd2-js">
+(function(){
+// अपने खास प्रोडक्ट की id यहाँ डालें, जैसे ['gh-001']; खाली रहने पर सबसे ज़्यादा छूट वाले दिखेंगे
+const SPECIAL=[];
+const hi=()=>{try{return localStorage.getItem('gkLang')==='hi'}catch(e){return false}};
+let ac,muted=false,played=false;
+function tune(){
+  if(muted)return false;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const t0=ac.currentTime+.05;
+    const note=(f,t,d,type,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+t);
+      g.gain.setValueAtTime(.001,t0+t);g.gain.exponentialRampToValueAtTime(v,t0+t+.03);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);
+      o.connect(g);g.connect(ac.destination);o.start(t0+t);o.stop(t0+t+d)};
+    [[392,0],[523,.25],[659,.5],[784,.75,.5],[659,1.3],[784,1.55],[1047,1.8,1.2]].forEach(([f,t,d=.3])=>{note(f,t,d,'triangle',.25);note(f/2,t,d,'sine',.15)});
+    for(let i=0;i<8;i++)note(i%2?160:95,i*.25,.18,'sine',.3);
+    return true;
+  }catch(e){return false}
+}
+function hero(){
+  const h=document.querySelector('.gk-rd-hero');if(!h)return;
+  const H=hi(),d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
+  const q=window.GK_RD_PREVIEW||new URLSearchParams(location.search).get('preview');
+  const sale=q?q==='sale':d==='2027-01-26';
+  h.closest('.gk-rd-el').setAttribute('data-noi18n','');
+  let list=[];
+  try{list=SPECIAL.length?SPECIAL.map(id=>products.find(p=>p.id===id)).filter(Boolean)
+    :products.filter(p=>p.img&&p.mrp>p.price&&p.stock==='In Stock').sort((a,b)=>b.price/b.mrp<a.price/a.mrp?1:-1).slice(0,8)}catch(e){}
+  h.innerHTML='<div class="gk2-top">'+[[8,12],[86,10],[15,55],[82,50],[70,25],[27,22]].map(([x,y],i)=>`<i class="gk2-spark" style="left:${x}%;top:${y}%;animation-delay:${i*.3}s">✦</i>`).join('')
+   +`<div class="gk-rd-chakra"></div><h2>${sale?(H?'गणतंत्र दिवस महा ऑफ़र':'Republic Day Mega Sale'):(H?'26 जनवरी को आ रहा है बड़ा ऑफ़र':'Big offer coming on 26 January')}</h2><span class="off">${H?'20% तक की छूट':'Up to 20% off'}</span><button type="button" class="gk2-snd">${muted?'🔇':'🔊'} ${H?'देशभक्ति धुन':'Festive tune'}</button></div><div class="gk2-band"></div>`
+   +(list.length?`<div class="gk2-title">${H?'🎁 खास प्रोडक्ट':'🎁 Special products'}</div><div class="gk2-row"></div>`:'');
+  const row=h.querySelector('.gk2-row');
+  list.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='gk2-item';
+    const im=new Image();im.src=p.img;im.alt='';const n=document.createElement('span');n.textContent=p.name;
+    const pr=document.createElement('b');pr.textContent='₹'+p.price;b.append(im,n,pr);b.onclick=()=>openProductDetail(p.id);row.appendChild(b)});
+  h.querySelector('.gk2-snd').onclick=e=>{
+    e.stopPropagation();
+    if(!played){muted=false;played=tune()}else{muted=!muted;if(muted){ac&&ac.close();ac=null}else tune()}
+    e.currentTarget.textContent=(muted?'🔇':'🔊')+' '+(hi()?'देशभक्ति धुन':'Festive tune');
+  };
+}
+function text(){
+  const H=hi();document.body.classList.toggle('gk-hi',H);
+  const j=document.querySelector('.gk-jai');
+  if(j){j.setAttribute('data-noi18n','');j.innerHTML=H?'🇮🇳 जय हिन्द 🇮🇳<br><small>गणतंत्र दिवस की शुभकामनाएँ</small>':'🇮🇳 Jai Hind 🇮🇳<br><small>Happy Republic Day</small>'}
+}
+const all=()=>{hero();text()};
+const old=window.gkRepublic;window.gkRepublic=()=>{old();all()};all();
+const tl=window.gkToggleLang;if(tl)window.gkToggleLang=function(){tl.apply(this,arguments);all()};
+// ब्राउज़र बिना टच के आवाज़ नहीं चलने देता, इसलिए पहले टच पर एक बार
+addEventListener('click',e=>{if(!played&&document.body.classList.contains('gk-rd')&&!e.target.closest('.gk2-snd'))played=tune()},{capture:true});
 })();
 </script>
 </body>
